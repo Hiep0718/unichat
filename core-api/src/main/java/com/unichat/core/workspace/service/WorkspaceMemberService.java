@@ -189,6 +189,36 @@ public class WorkspaceMemberService {
         workspaceRepository.save(workspace);
     }
 
+    /**
+     * Takes the caller out of a workspace they belong to.
+     *
+     * <p>Removing a member used to be the owner's alone, so someone who had
+     * joined a public group could only leave by asking its owner. The owner of
+     * record cannot leave: a group with no owner is one nobody can administer,
+     * and handing it over is a separate act that does not exist yet.
+     *
+     * @throws NotFoundError if the caller is not an active member, the same
+     *                       answer as for a workspace that does not exist
+     * @throws ConflictError if the caller is the workspace's owner
+     */
+    @Transactional
+    public void leave(UUID currentUserId, UUID workspaceId) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
+        WorkspaceMember member = workspaceMemberRepository
+                .findByWorkspaceIdAndUserIdAndStatus(workspaceId, currentUserId, WorkspaceMemberStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
+
+        if (workspace.getOwnerId().equals(currentUserId)) {
+            throw new ConflictError("Chủ sở hữu không thể rời nhóm. Hãy xóa nhóm nếu không còn dùng.");
+        }
+
+        member.setStatus(WorkspaceMemberStatus.REVOKED);
+        workspaceMemberRepository.save(member);
+        workspace.incrementPermissionVersion();
+        workspaceRepository.save(workspace);
+    }
+
     private Workspace validateOwnerAccess(UUID currentUserId, UUID workspaceId) {
         Workspace workspace = workspaceRepository.findById(workspaceId)
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));

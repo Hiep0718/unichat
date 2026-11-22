@@ -263,4 +263,59 @@ class WorkspaceMemberServiceTest {
                     .thenReturn(Optional.of(member));
         }
     }
+
+    /* ---------- Leaving ---------- */
+
+    @Test
+    void shouldLetAMemberLeaveAGroupTheyJoined() {
+        // Arrange
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        var viewer = user("v@unichat.edu.vn", "Vân");
+        var workspace = new Workspace(workspaceId, ownerId, "Nhóm", "", WorkspaceVisibility.PUBLIC, false, Instant.now());
+        var membership = member(workspaceId, viewer, WorkspaceRole.VIEWER);
+        when(workspaceRepository.findById(workspaceId)).thenReturn(Optional.of(workspace));
+        when(workspaceMemberRepository.findByWorkspaceIdAndUserIdAndStatus(
+                workspaceId, viewer.getId(), WorkspaceMemberStatus.ACTIVE)).thenReturn(Optional.of(membership));
+
+        // Act
+        workspaceMemberService.leave(viewer.getId(), workspaceId);
+
+        // Assert
+        assertEquals(WorkspaceMemberStatus.REVOKED, membership.getStatus());
+        assertEquals(1L, workspace.getPermissionVersion());
+        verify(workspaceMemberRepository).save(membership);
+    }
+
+    @Test
+    void shouldNotLetTheOwnerLeaveTheirOwnGroup() {
+        // Arrange: a group with no owner is one nobody can administer.
+        var owner = user("o@unichat.edu.vn", "Chủ nhóm");
+        var workspaceId = UUID.randomUUID();
+        var workspace = new Workspace(workspaceId, owner.getId(), "Nhóm", "", WorkspaceVisibility.SHARED, false, Instant.now());
+        var membership = member(workspaceId, owner, WorkspaceRole.OWNER);
+        when(workspaceRepository.findById(workspaceId)).thenReturn(Optional.of(workspace));
+        when(workspaceMemberRepository.findByWorkspaceIdAndUserIdAndStatus(
+                workspaceId, owner.getId(), WorkspaceMemberStatus.ACTIVE)).thenReturn(Optional.of(membership));
+
+        // Act and Assert
+        assertThrows(ConflictError.class, () -> workspaceMemberService.leave(owner.getId(), workspaceId));
+        assertEquals(WorkspaceMemberStatus.ACTIVE, membership.getStatus());
+        verify(workspaceMemberRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldAnswerSomeoneWhoIsNotInTheGroupAsIfItDidNotExist() {
+        // Arrange
+        var workspaceId = UUID.randomUUID();
+        var outsiderId = UUID.randomUUID();
+        var workspace = new Workspace(workspaceId, UUID.randomUUID(), "Nhóm", "", WorkspaceVisibility.PUBLIC, false, Instant.now());
+        when(workspaceRepository.findById(workspaceId)).thenReturn(Optional.of(workspace));
+        when(workspaceMemberRepository.findByWorkspaceIdAndUserIdAndStatus(
+                workspaceId, outsiderId, WorkspaceMemberStatus.ACTIVE)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        assertThrows(NotFoundError.class, () -> workspaceMemberService.leave(outsiderId, workspaceId));
+        verify(workspaceRepository, never()).save(any());
+    }
 }

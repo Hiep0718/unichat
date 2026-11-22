@@ -2,8 +2,12 @@ package com.unichat.core.workspace.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -24,6 +28,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 import com.unichat.core.common.error.AuthorizationError;
+import com.unichat.core.common.error.ConflictError;
 import com.unichat.core.common.error.GlobalErrorHandler;
 import com.unichat.core.common.error.NotFoundError;
 import com.unichat.core.common.error.ProblemDetailFactory;
@@ -105,5 +110,25 @@ class WorkspaceMemberControllerTest {
         // Act and Assert
         mockMvc.perform(get("/api/v1/workspaces/{id}/members", WORKSPACE))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldLeaveTheGroupWhenAMemberRemovesThemselves() throws Exception {
+        // Act and Assert: "/me" must not be read as a user id for the owner-only removal.
+        mockMvc.perform(delete("/api/v1/workspaces/{id}/members/me", WORKSPACE))
+                .andExpect(status().isNoContent());
+        verify(memberService).leave(CALLER, WORKSPACE);
+        verify(memberService, never()).removeMember(any(), any(), any());
+    }
+
+    @Test
+    void shouldRefuseTheOwnerLeavingWithConflict() throws Exception {
+        // Arrange
+        doThrow(new ConflictError("Chủ sở hữu không thể rời nhóm."))
+                .when(memberService).leave(CALLER, WORKSPACE);
+
+        // Act and Assert
+        mockMvc.perform(delete("/api/v1/workspaces/{id}/members/me", WORKSPACE))
+                .andExpect(status().isConflict());
     }
 }

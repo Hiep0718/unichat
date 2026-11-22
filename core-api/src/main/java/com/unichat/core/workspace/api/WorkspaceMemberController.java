@@ -88,6 +88,21 @@ public class WorkspaceMemberController {
     }
 
     /**
+     * Leaves a workspace: removes the caller's own membership.
+     *
+     * <p>Mapped to the literal {@code /me}, which Spring prefers over the
+     * {@code /{userId}} pattern below, so this never reaches the owner-only
+     * removal with "me" as an id.
+     */
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> leave(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable("workspaceId") UUID workspaceId) {
+        workspaceMemberService.leave(UUID.fromString(jwt.getSubject()), workspaceId);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
      * Removes a member from a workspace (Owner only).
      */
     @DeleteMapping("/{userId}")
