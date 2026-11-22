@@ -40,11 +40,16 @@ const owner = member({
 });
 
 let getMembers: ReturnType<typeof vi.spyOn>;
+let fetchDirectory: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   // getMembers is typed by the response, which also carries workspaceId.
   getMembers = vi.spyOn(memberApi, 'getMembers')
     .mockResolvedValue([owner, member()].map((m) => ({ ...m, workspaceId: WORKSPACE_ID })));
+  // The directory every non-owner reads: the same people, no email, no inviter.
+  fetchDirectory = vi.spyOn(memberApi, 'fetchMemberDirectory').mockResolvedValue(
+    [owner, member()].map(({ userId, displayName, hasAvatar, avatarColor, role }) => (
+      { userId, displayName, hasAvatar, avatarColor, role })));
   vi.spyOn(authContext, 'useAuth').mockReturnValue({
     user: { id: ME },
   } as ReturnType<typeof authContext.useAuth>);
@@ -116,6 +121,35 @@ describe('MemberPanel', () => {
     expect(screen.queryByLabelText(/khỏi nhóm$/)).toBeNull();
   });
 
+  it('should show an editor or viewer who is in the group instead of an error', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: false });
+
+    // Assert: the directory is read, the owner-only list never asked for.
+    await waitFor(() => expect(screen.getByText('taolahieptqn122')).toBeTruthy());
+    expect(screen.getByText('(2)')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(getMembers).not.toHaveBeenCalled();
+  });
+
+  it('should not show other members’ email addresses to a non-owner', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: false });
+
+    // Assert
+    await waitFor(() => expect(screen.getByText('hungdz1372004')).toBeTruthy());
+    expect(screen.queryByText(/@gmail\.com/)).toBeNull();
+  });
+
+  it('should keep reading the management list for the owner', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: true });
+
+    // Assert
+    await waitFor(() => expect(getMembers).toHaveBeenCalled());
+    expect(fetchDirectory).not.toHaveBeenCalled();
+  });
+
   it('should ask before removing someone, and do nothing if refused', async () => {
     // Arrange
     const removeMember = vi.spyOn(memberApi, 'removeMember').mockResolvedValue(undefined);
@@ -176,7 +210,7 @@ describe('MemberPanel visibility guidance', () => {
     renderPanel({ isOwner: false, visibility: 'PRIVATE' });
 
     // Assert
-    await waitFor(() => expect(getMembers).toHaveBeenCalled());
+    await waitFor(() => expect(fetchDirectory).toHaveBeenCalled());
     expect(screen.queryByText(/chỉ mình bạn truy cập được/)).toBeNull();
   });
 

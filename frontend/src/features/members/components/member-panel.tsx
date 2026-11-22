@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/auth-context';
 import { allowsMembers } from '../../workspaces/workspace-visibility';
 import {
   useInviteMember,
+  useMemberDirectory,
   useMembers,
   useRemoveMember,
   useUpdateMemberRole,
@@ -42,7 +43,13 @@ function messageOf(error: unknown, fallback: string): string {
 
 export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelProps) {
   const { user } = useAuth();
-  const { data, isPending, error: loadError } = useMembers(workspaceId);
+  // The owner reads the management list (with emails); everyone else reads
+  // the directory. Only one of the two is ever requested: the management list
+  // is refused to anyone but the owner, which used to leave editors and
+  // viewers with an error and an empty tab.
+  const managed = useMembers(workspaceId, isOwner);
+  const directory = useMemberDirectory(workspaceId, !isOwner);
+  const { data, isPending, error: loadError } = isOwner ? managed : directory;
   const invite = useInviteMember(workspaceId);
   const updateRole = useUpdateMemberRole(workspaceId);
   const remove = useRemoveMember(workspaceId);

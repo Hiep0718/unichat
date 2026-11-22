@@ -8,9 +8,14 @@ import { z } from 'zod';
 export type MemberRole = 'OWNER' | 'EDITOR' | 'VIEWER';
 export type MemberStatus = 'ACTIVE' | 'REVOKED';
 
-export interface MemberDto {
+/**
+ * What one row of the Thành viên tab needs, whichever list it came from.
+ *
+ * The owner's list carries an email; the directory every other member reads
+ * does not, so `email` is optional here rather than faked as an empty string.
+ */
+export interface MemberRowData {
   readonly userId: string;
-  readonly email: string;
   /** Name to show and to derive a letter avatar from; null when unresolved. */
   readonly displayName: string | null;
   /** Whether to fetch the member's picture or draw the letter avatar. */
@@ -18,6 +23,12 @@ export interface MemberDto {
   /** Chosen letter-avatar colour, null to derive one from the name. */
   readonly avatarColor: string | null;
   readonly role: MemberRole;
+  /** Present only in the owner's list. */
+  readonly email?: string | null;
+}
+
+export interface MemberDto extends MemberRowData {
+  readonly email: string;
   readonly status: MemberStatus;
   readonly invitedById: string | null;
 }
