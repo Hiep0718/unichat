@@ -56,6 +56,7 @@ Change-password yêu cầu mật khẩu hiện tại và mật khẩu mới (12�
 | DELETE | /workspaces/{workspaceId} | OWNER |
 | GET | /workspaces/{workspaceId}/members | OWNER |
 | GET | /workspaces/{workspaceId}/members/directory | Thành viên ACTIVE (mọi vai trò) |
+| DELETE | /workspaces/{workspaceId}/members/me | Thành viên ACTIVE, trừ chủ sở hữu (`owner_id`) |
 | POST | /workspaces/{workspaceId}/members | OWNER |
 | PATCH | /workspaces/{workspaceId}/members/{userId} | OWNER |
 | DELETE | /workspaces/{workspaceId}/members/{userId} | OWNER |
@@ -112,6 +113,8 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 trong mỗi nhóm. Người ngoài nhóm nhận **404** như workspace không tồn tại. Tab
 Thành viên của EDITOR/VIEWER đọc endpoint này; `GET /members` vẫn chỉ cho OWNER
 (trước đây tab gọi nó cho mọi người nên EDITOR/VIEWER chỉ thấy lỗi).
+
+`DELETE /members/me` để thành viên tự rời nhóm: membership chuyển `REVOKED`, tăng `permissionVersion`, trả **204**. Chủ sở hữu ghi trong `workspaces.owner_id` nhận **409** (nhóm không có chủ thì không ai quản trị được); người không phải thành viên nhận **404**. Đường dẫn chữ `/me` được Spring ưu tiên hơn mẫu `/{userId}` nên không rơi vào hàm gỡ thành viên của chủ nhóm.
 
 ### Link mời (ADR-025)
 

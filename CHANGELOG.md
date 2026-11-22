@@ -4,6 +4,7 @@
 
 ### Added
 
+- Members can leave a group: "Rời nhóm" in the group page's "…" menu, after a confirmation, backed by `DELETE /workspaces/{id}/members/me`. The owner of record is refused with 409, and the menu does not offer it to owners or to visitors of a public group.
 - Added hand-run SQL scripts for the Khám phá demo data in `infra/scripts/demo-data/`: removing the placeholder "ainhantao" group, seeding 14 public groups with topics, members and posts (12 seed users that cannot sign in, no documents), and removing that seed again. They are not Flyway migrations, so they never run on other environments.
 - Added shared button and overlay tokens to the web design system (`--btn-*`, `--tren-anh*`, `--tren-giay*`, `--noi-bat-*`, `--font-page-title`) and a shared `ErrorState` screen for 404, 403 and unexpected errors.
 - Gave the mobile Bảng tin tab a header in the same dark style as Trợ lý AI and Tài khoản: title, subtitle, a saved-posts shortcut and tappable "chưa giải đáp" / "bài viết" counts from `/feed/stats`. Bảng tin, Trợ lý AI, Tài khoản and Tin nhắn now share one `UCTabHero` component; Tin nhắn keeps its new-message button and search box inside the band.
@@ -27,6 +28,9 @@
 
 ### Fixed
 
+- Tin nhắn showed only the latest 20 messages of a conversation. A "Xem tin cũ hơn" button at the top of the thread now loads the next page; pages are merged by id, so a page that overlaps newer arrivals shows no duplicates, and reloading after a reconnect keeps the older pages already loaded.
+- The first upload after about fifteen idle minutes failed, because the three progress-reporting uploads (post attachments, documents, Work Chat files) read the access token once and never refreshed it; the post attachment upload and viewer also hard-coded `/api/v1`, bypassing `getApiBaseUrl()`. All three now go through one helper, `lib/upload-with-progress.ts`, which refreshes once on 401 and sends again; viewing an attachment goes through `fetchAuthorized`.
+- Editors and viewers on the mobile app saw "Chỉ chủ sở hữu xem được danh sách thành viên" instead of the group's members. The mobile Thành viên tab now reads the read-only directory for everyone but the owner; only the owner sees the invite row and the remove marker.
 - Mention notifications were never delivered. The listener stores type `MENTION`, which the CHECK on `notifications.type` did not accept, so every insert failed inside the async listener and was only logged; the shared database held no mention notification at all. Migration V50 adds `MENTION` to the constraint, and a test now runs the listener against the newest constraint so a type added in code without a migration fails the build.
 - Reactions can only be added by members of the post's group. Anyone signed in could react to a post in a private group, and read its counts, given the post's id; a random id left a stray row. `POST /reactions` now answers 404 for a missing or deleted post, or one in a group the caller is not in.
 - Changing a reaction (for example Thích to Yêu thích) updates the existing row instead of deleting and re-inserting it, which could hit the unique key because Hibernate flushes inserts before deletes.

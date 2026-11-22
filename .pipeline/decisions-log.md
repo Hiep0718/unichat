@@ -4723,3 +4723,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   5. A5: chỉ đổi chữ gợi ý ô soạn bài, chỉ sang @AI trong bình luận. Cho @AI chạy trong bài để đợt 3 nếu người dùng muốn.
 - Kiểm chứng: Core API `./mvnw -o test` 630/630 qua (thêm `ReactionServiceTest` 7 test, `NotificationTypeConstraintTest`). Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 97 tệp / 676 test qua (thêm `use-reconnect-refresh.test.ts`, `create-post-modal.test.tsx`).
 - Ranh giới: Không commit, không push, không chạy migration lên DB.
+
+## 2026-11-23 — Đợt 2 sửa lỗi dễ thấy: C1, S14, W2 (mobile), W4
+
+- Bối cảnh: Người dùng duyệt commit đợt 1 và làm tiếp đợt 2. Giữa chừng ổ C: đầy 100% (0 MB); được người dùng đồng ý, agent đã dọn npm cache (`npm cache clean --force`) và file trong `%LOCALAPPDATA%\Temp` cũ hơn 2 ngày (chừa thư mục `Temp\claude` của phiên). Không xóa thư mục tạm 2.3 GB của bộ cài Visual Studio/.NET vì có thể đang dùng. C: còn khoảng 2.1 GB.
+- Quyết định:
+  1. C1: hook `useMessageHistory` giữ lịch sử của cuộc đang mở, tải từng trang với `size=20` gửi rõ ràng (trang ngắn hơn nghĩa là hết), gộp theo id vì phân trang theo offset sẽ lặp tin khi có tin mới; bỏ phản hồi đến muộn khi đã đổi cuộc. Nút "Xem tin cũ hơn" thay vì tải khi cuộn, vì khung tin không neo đáy nên trigger cuộn ở đầu sẽ bắn ngay với luồng ngắn. Khi kết nối lại thì gộp trang mới nhất chứ không thay, để giữ các trang cũ. `onError` giữ trong ref: lần đầu viết phụ thuộc trực tiếp khiến callback mới mỗi render gây vòng lặp tải lại (lộ ra khi test crash worker), đã thêm test hồi quy.
+  2. S14: `lib/upload-with-progress.ts` dùng chung cho ba chỗ upload XHR (tệp bài viết, tài liệu, tệp Work Chat), vì cả ba cùng lỗi không làm mới token; theo `getApiBaseUrl()`, `withCredentials`, gặp 401 thì `refreshAccessToken` và gửi lại một lần, lỗi trả `ApiError` với lý do của server. Xem tệp đính kèm dùng `fetchAuthorized`. Upload ảnh bìa (mục 7.7) chưa kiểm tra.
+  3. W2 mobile: kiểu `GroupMemberRow` (email tùy chọn), `getWorkspaceDirectory`, màn hình nhóm nạp danh bạ khi không phải chủ nhóm; tab hiện danh sách cho mọi người, chỉ chủ nhóm thấy hàng mời và dấu gỡ.
+  4. W4: `WorkspaceMemberService.leave` + `DELETE /members/me` (đường chữ `/me` được ưu tiên hơn `/{userId}`, có test controller xác nhận). Chỉ chủ sở hữu ghi trong `owner_id` bị từ chối (409); đồng chủ sở hữu role OWNER vẫn rời được ở API, nhưng web ẩn mục này với mọi role OWNER. Web: mục "Rời nhóm" trong menu "…", `window.confirm` như hành động gỡ thành viên, lỗi hiện ngay trong menu. Mobile chưa có nút rời nhóm.
+- Kiểm chứng: Core API 635/635 qua. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 99 tệp / 699 test qua, Playwright `member-directory.spec.ts` 2/2 qua (thêm kịch bản rời nhóm). Mobile: `tsc --noEmit` 0 lỗi, ESLint sạch, Jest 63 bộ / 408 test qua.
+- Ranh giới: Không commit, không push.
