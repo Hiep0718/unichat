@@ -4734,3 +4734,16 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. W4: `WorkspaceMemberService.leave` + `DELETE /members/me` (đường chữ `/me` được ưu tiên hơn `/{userId}`, có test controller xác nhận). Chỉ chủ sở hữu ghi trong `owner_id` bị từ chối (409); đồng chủ sở hữu role OWNER vẫn rời được ở API, nhưng web ẩn mục này với mọi role OWNER. Web: mục "Rời nhóm" trong menu "…", `window.confirm` như hành động gỡ thành viên, lỗi hiện ngay trong menu. Mobile chưa có nút rời nhóm.
 - Kiểm chứng: Core API 635/635 qua. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 99 tệp / 699 test qua, Playwright `member-directory.spec.ts` 2/2 qua (thêm kịch bản rời nhóm). Mobile: `tsc --noEmit` 0 lỗi, ESLint sạch, Jest 63 bộ / 408 test qua.
 - Ranh giới: Không commit, không push.
+
+## 2026-11-23 — Đợt 3: W3, K1, A7 (S7 chờ người dùng chốt hướng)
+
+- Bối cảnh: Người dùng duyệt commit đợt 2 và làm đợt 3 mà chưa trả lời các câu hỏi hướng làm; agent chọn phương án hẹp, an toàn và nêu lại khi báo cáo.
+- Quyết định:
+  1. W3 (chỉ ẩn, chưa dọn): thay vì tạo bean `WorkspaceAccess` như báo cáo đề xuất (phải sửa ~15 service và 62 chỗ mock trong test), viết lại chính hai truy vấn thành viên dùng chung bằng `@Query` có điều kiện `EXISTS workspace ACTIVE` (`WorkspaceMemberRepository.LIVE_WORKSPACE`). Giữ tên `findByWorkspaceIdAndUserIdAndStatus` vì số nơi gọi; Javadoc ghi rõ bộ lọc. Đã rà mọi nơi gọi: không chỗ nào cần tư cách thành viên trong nhóm đã xóa. Thêm lọc `ACTIVE` ở nhánh PUBLIC của `getWorkspace`. Test hợp đồng `WorkspaceMemberRepositoryContractTest` chặn việc đổi lại thành truy vấn tự sinh. JPQL được Hibernate parse với metadata thật (test tạm, đã xóa, không thực thi).
+  2. K1: `PresenceTracker` (thêm `Clock`) ghi thời điểm mất kết nối cuối; người chưa từng thấy từ khi tiến trình khởi động coi như mất kết nối từ lúc khởi động, để cuộc gọi treo từ tiến trình trước vẫn được dọn. `AbandonedCallSweeper` kết thúc `CONNECTION_FAILED` (trạng thái `FAILED`) mọi cuộc gọi `ACTIVE` có một bên mất kết nối quá 30 giây, báo cả hai bên. Khoảng chờ để socket tín hiệu chập chờn không cắt cuộc gọi đang có âm thanh P2P. Giới hạn: chỉ đúng với một instance Core API.
+  3. A7: không cần backend; trả lời của trợ lý và ghi chú lỗi đều là reply AI có `parentReplyId` = bình luận hỏi, nên `findUnansweredAiMention` suy ra câu hỏi còn chờ (gọi @AI, chưa có reply AI con, trong hạn 240 s); `useAiReplyWatch` nhận `replies` và chờ tiếp tới đúng hạn server. Chưa đẩy qua WebSocket; mobile chưa có phần tiếp tục chờ.
+  4. S7 chưa làm: cả hai hướng (cột `username` duy nhất cần migration ghi dữ liệu lên DB dùng chung; hoặc nhắc tên theo userId cần đổi cách hiển thị nội dung ở web và mobile) cần người dùng chốt. A5 tùy chọn (@AI trong bài) chưa làm.
+- Kiểm chứng: Core API 648/648 qua (thêm `PresenceTrackerTest`, `AbandonedCallSweeperTest`, `WorkspaceMemberRepositoryContractTest`, test nhóm PUBLIC đã xóa). Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 99 tệp / 706 test qua.
+- Ranh giới: Không commit, không push.
+
+- Cập nhật 23/11: người dùng quyết định **hoãn S7**. Đã đánh dấu ⏸️ "để sau" trong báo cáo rà soát (dòng S7 ở mục 3.6, mục 0.3 và checklist mục 8), kèm ba hệ quả và hai hướng sửa để quay lại sau.
