@@ -16,6 +16,7 @@ import { ConversationList } from './components/conversation-list';
 import { GroupCreateModal } from './components/group-create-modal';
 import { GroupSettingsPanel } from './components/group-settings-panel';
 import { MessageThread } from './components/message-thread';
+import { useMessageHistory } from './use-message-history';
 import { useReconnectRefresh } from './use-reconnect-refresh';
 import { useWorkChatSocket } from './use-work-chat-socket';
 import {
@@ -29,7 +30,6 @@ import {
 } from './group-api';
 import {
   fetchConversations,
-  fetchMessages,
   markConversationRead,
   openConversation,
   sendMessage,
@@ -44,7 +44,6 @@ export function WorkChatPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(
     searchParams.get('conversation'));
-  const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [calls, setCalls] = useState<readonly CallHistoryEntryDto[]>([]);
   const [showPicker, setShowPicker] = useState(false);
   const [showGroupForm, setShowGroupForm] = useState(false);
@@ -53,6 +52,8 @@ export function WorkChatPage() {
   // the reader who wants the width back.
   const [showSettings, setShowSettings] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const history = useMessageHistory(activeId, setError);
+  const { addNewest, refreshNewest, clear: clearHistory } = history;
 
   const active = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId) ?? null,
@@ -99,10 +100,7 @@ export function WorkChatPage() {
   // on screen.
   const onPushed = useCallback((message: DirectMessage) => {
     const isOpen = message.conversationId === activeId;
-    setMessages((previous) =>
-      isOpen && !previous.some((m) => m.id === message.id)
-        ? [message, ...previous]
-        : previous);
+    addNewest(message);
     if (!isOpen) {
       void loadConversations();
       return;
@@ -112,7 +110,7 @@ export function WorkChatPage() {
         // Read receipts are supplementary; the list is refreshed regardless.
       })
       .finally(() => void loadConversations());
-  }, [activeId, loadConversations]);
+  }, [activeId, addNewest, loadConversations]);
 
   /**
    * Someone else changed a conversation. The cached picture is dropped first:
@@ -130,20 +128,15 @@ export function WorkChatPage() {
   // the open thread and the list once it is back.
   const catchUp = useCallback(() => {
     void loadConversations();
-    if (!activeId) return;
-    fetchMessages(activeId)
-      .then(setMessages)
-      .catch(() => setError('Không tải được tin nhắn.'));
-  }, [activeId, loadConversations]);
+    refreshNewest();
+  }, [loadConversations, refreshNewest]);
   useReconnectRefresh(connected, catchUp);
 
   useEffect(() => {
     if (!activeId) {
       return;
     }
-    fetchMessages(activeId)
-      .then(setMessages)
-      .catch(() => setError('Không tải được tin nhắn.'));
+    // The messages themselves are loaded by useMessageHistory.
 
     // Failures are swallowed: a thread without its call history is still a
     // usable thread, and an error banner over the messages would overstate
@@ -178,7 +171,7 @@ export function WorkChatPage() {
       return;
     }
     const sent = await sendMessage(activeId, body, files, onProgress);
-    setMessages((previous) => [sent, ...previous]);
+    addNewest(sent);
     void loadConversations();
   };
 
@@ -230,7 +223,7 @@ export function WorkChatPage() {
     }
     await leaveGroup(activeId);
     selectConversation(null);
-    setMessages([]);
+    clearHistory();
     await loadConversations();
   };
 
@@ -280,7 +273,10 @@ export function WorkChatPage() {
           {active ? (
             <MessageThread
               conversation={active}
-              messages={messages}
+              messages={history.messages}
+              hasOlder={history.hasOlder}
+              loadingOlder={history.loadingOlder}
+              onLoadOlder={history.loadOlder}
               calls={calls}
               onSend={handleSend}
               onToggleSettings={() => setShowSettings((open) => !open)}

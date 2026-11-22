@@ -134,13 +134,20 @@ export async function openConversation(userId: string): Promise<Conversation> {
   });
 }
 
+/**
+ * Messages per page. Sent explicitly rather than left to the server's
+ * default, because a page shorter than this is how the client knows it has
+ * reached the start of the conversation.
+ */
+export const MESSAGE_PAGE_SIZE = 20;
+
 /** Messages newest first, as the server returns them. */
 export async function fetchMessages(
   conversationId: string,
   page = 0,
 ): Promise<DirectMessage[]> {
   return fetchJson<DirectMessage[]>(
-    `/work-chat/conversations/${conversationId}/messages?page=${page}`,
+    `/work-chat/conversations/${conversationId}/messages?page=${page}&size=${MESSAGE_PAGE_SIZE}`,
   );
 }
 

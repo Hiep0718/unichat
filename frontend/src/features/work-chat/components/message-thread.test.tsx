@@ -48,6 +48,65 @@ const message = (overrides: Partial<DirectMessage> = {}): DirectMessage => ({
 });
 
 describe('MessageThread', () => {
+  it('should offer older messages and load them when asked', async () => {
+    // Arrange
+    const onLoadOlder = vi.fn();
+    render(
+      <MessageThread
+        conversation={conversation}
+        messages={[message()]}
+        onSend={async () => {}}
+        onToggleSettings={() => {}}
+        settingsOpen={false}
+        hasOlder
+        onLoadOlder={onLoadOlder}
+      />,
+    );
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: /Xem tin cũ hơn/ }));
+
+    // Assert
+    expect(onLoadOlder).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not offer older messages once the start of the conversation is loaded', () => {
+    // Arrange and Act
+    render(
+      <MessageThread
+        conversation={conversation}
+        messages={[message()]}
+        onSend={async () => {}}
+        onToggleSettings={() => {}}
+        settingsOpen={false}
+        hasOlder={false}
+        onLoadOlder={() => {}}
+      />,
+    );
+
+    // Assert
+    expect(screen.queryByRole('button', { name: /Xem tin cũ hơn/ })).toBeNull();
+  });
+
+  it('should not let older messages be requested twice while a page is loading', () => {
+    // Arrange and Act
+    render(
+      <MessageThread
+        conversation={conversation}
+        messages={[message()]}
+        onSend={async () => {}}
+        onToggleSettings={() => {}}
+        settingsOpen={false}
+        hasOlder
+        loadingOlder
+        onLoadOlder={() => {}}
+      />,
+    );
+
+    // Assert
+    expect(screen.getByRole('button', { name: /Đang tải/ })).toBeDisabled();
+  });
+
   it('should invite the first message in an empty conversation', () => {
     // Arrange and Act
     render(
