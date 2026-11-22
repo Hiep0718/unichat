@@ -250,6 +250,19 @@ class WorkspaceServiceTest {
         verify(workspaceRepository).save(workspace);
     }
 
+    @Test
+    void shouldAnswerADeletedPublicGroupAsMissing() {
+        // Arrange: the public branch reads no membership, so it needs its own check.
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        var workspace = givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.PUBLIC);
+        workspace.setStatus(com.unichat.core.workspace.domain.WorkspaceStatus.DELETING);
+
+        // Act and Assert
+        assertThrows(NotFoundError.class,
+                () -> workspaceService.getWorkspace(UUID.randomUUID(), workspaceId));
+    }
+
     /** A workspace whose owner is an ACTIVE member, as every workspace has. */
     private Workspace givenOwnedWorkspace(UUID workspaceId, UUID ownerId, WorkspaceVisibility visibility) {
         var workspace = new Workspace(

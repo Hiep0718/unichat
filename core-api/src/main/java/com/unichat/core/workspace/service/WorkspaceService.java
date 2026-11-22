@@ -28,6 +28,7 @@ import com.unichat.core.workspace.domain.WorkspaceMemberRepository;
 import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 import com.unichat.core.workspace.domain.WorkspaceRepository;
 import com.unichat.core.workspace.domain.WorkspaceRole;
+import com.unichat.core.workspace.domain.WorkspaceStatus;
 import com.unichat.core.workspace.domain.WorkspaceTopic;
 import com.unichat.core.workspace.domain.WorkspaceTopicAssignment;
 import com.unichat.core.workspace.domain.WorkspaceTopicRepository;
@@ -108,10 +109,15 @@ public class WorkspaceService {
 
     /**
      * Gets workspace by ID, validating ACL.
+     *
+     * <p>A deleted (DELETING) workspace is answered as missing for everyone.
+     * The public branch below reads no membership, so the membership query's
+     * own status filter does not cover it.
      */
     @Transactional(readOnly = true)
     public WorkspaceResponse getWorkspace(UUID userId, UUID workspaceId) {
         Workspace workspace = workspaceRepository.findById(workspaceId)
+                .filter(found -> WorkspaceStatus.ACTIVE.equals(found.getStatus()))
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
 
         WorkspaceRole userRole = null;
