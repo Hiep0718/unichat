@@ -1,5 +1,8 @@
 package com.unichat.core.workchat.ws;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -29,17 +32,64 @@ public class PresenceTracker {
 
     private final Map<UUID, Integer> sessionsPerUser = new ConcurrentHashMap<>();
 
+    /**
+     * When each person lost their last connection. Read by the sweep that ends
+     * calls whose participant vanished without hanging up.
+     */
+    private final Map<UUID, Instant> offlineSince = new ConcurrentHashMap<>();
+
+    private final Clock clock;
+
+    /**
+     * Stands in for "offline since" for anyone this process has not seen
+     * disconnect: after a restart nobody is connected, and a call left open by
+     * the previous process must still be swept eventually.
+     */
+    private final Instant startedAt;
+
+    public PresenceTracker(Clock clock) {
+        this.clock = clock;
+        this.startedAt = Instant.now(clock);
+    }
+
     @EventListener
     public void onConnected(SessionConnectedEvent event) {
-        userOf(event.getMessage()).ifPresent(userId ->
-                sessionsPerUser.merge(userId, 1, Integer::sum));
+        userOf(event.getMessage()).ifPresent(this::connected);
     }
 
     @EventListener
     public void onDisconnected(SessionDisconnectEvent event) {
-        userOf(event.getMessage()).ifPresent(userId ->
-                sessionsPerUser.computeIfPresent(userId,
-                        (key, count) -> count <= 1 ? null : count - 1));
+        userOf(event.getMessage()).ifPresent(this::disconnected);
+    }
+
+    /** Counts one more live connection for this person. */
+    void connected(UUID userId) {
+        sessionsPerUser.merge(userId, 1, Integer::sum);
+        offlineSince.remove(userId);
+    }
+
+    /** Counts one connection gone; the last one marks them offline from now. */
+    void disconnected(UUID userId) {
+        Integer left = sessionsPerUser.computeIfPresent(userId,
+                (key, count) -> count <= 1 ? null : count - 1);
+        if (left == null) {
+            offlineSince.put(userId, Instant.now(clock));
+        }
+    }
+
+    /**
+     * Whether this person has had no connection for at least {@code grace}.
+     *
+     * <p>A grace period rather than "offline right now": the signalling socket
+     * can drop for a few seconds while a call's audio, which flows directly
+     * between the two browsers, carries on.
+     */
+    public boolean isGoneFor(UUID userId, Duration grace) {
+        if (isOnline(userId)) {
+            return false;
+        }
+        Instant since = offlineSince.getOrDefault(userId, startedAt);
+        return !since.plus(grace).isAfter(Instant.now(clock));
     }
 
     /** Whether this person has at least one live connection. */
