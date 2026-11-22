@@ -45,6 +45,21 @@ public class WorkspaceMemberController {
     }
 
     /**
+     * Lists who is in a workspace, for any active member.
+     *
+     * <p>Read-only and without email addresses; the owner's management view
+     * stays on {@code GET /members}. Answers 404 to someone who is not a
+     * member, as for a workspace that does not exist.
+     */
+    @GetMapping("/directory")
+    public ResponseEntity<List<WorkspaceMemberDirectoryEntry>> getDirectory(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable("workspaceId") UUID workspaceId) {
+        UUID currentUserId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(workspaceMemberService.getDirectory(currentUserId, workspaceId));
+    }
+
+    /**
      * Adds a new member to a workspace (Owner only).
      */
     @PostMapping
