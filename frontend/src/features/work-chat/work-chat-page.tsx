@@ -16,6 +16,7 @@ import { ConversationList } from './components/conversation-list';
 import { GroupCreateModal } from './components/group-create-modal';
 import { GroupSettingsPanel } from './components/group-settings-panel';
 import { MessageThread } from './components/message-thread';
+import { useReconnectRefresh } from './use-reconnect-refresh';
 import { useWorkChatSocket } from './use-work-chat-socket';
 import {
   addGroupMember,
@@ -92,13 +93,25 @@ export function WorkChatPage() {
   }, []);
 
   // A pushed message belongs to the open thread or to another one; either way
-  // the list needs refreshing so its preview and unread badge stay true.
+  // the list needs refreshing so its preview and unread badge stay true. One
+  // for the open thread is being read as it arrives, so it is marked read
+  // first — otherwise the list showed an unread dot on the very conversation
+  // on screen.
   const onPushed = useCallback((message: DirectMessage) => {
+    const isOpen = message.conversationId === activeId;
     setMessages((previous) =>
-      message.conversationId === activeId && !previous.some((m) => m.id === message.id)
+      isOpen && !previous.some((m) => m.id === message.id)
         ? [message, ...previous]
         : previous);
-    void loadConversations();
+    if (!isOpen) {
+      void loadConversations();
+      return;
+    }
+    markConversationRead(message.conversationId)
+      .catch(() => {
+        // Read receipts are supplementary; the list is refreshed regardless.
+      })
+      .finally(() => void loadConversations());
   }, [activeId, loadConversations]);
 
   /**
@@ -112,6 +125,17 @@ export function WorkChatPage() {
   }, [loadConversations]);
 
   const connected = useWorkChatSocket(onPushed, onListChanged);
+
+  // Messages pushed while the socket was down never reached the page; reload
+  // the open thread and the list once it is back.
+  const catchUp = useCallback(() => {
+    void loadConversations();
+    if (!activeId) return;
+    fetchMessages(activeId)
+      .then(setMessages)
+      .catch(() => setError('Không tải được tin nhắn.'));
+  }, [activeId, loadConversations]);
+  useReconnectRefresh(connected, catchUp);
 
   useEffect(() => {
     if (!activeId) {
