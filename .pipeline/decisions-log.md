@@ -4703,3 +4703,23 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: Core API `./mvnw -o test` 622/622 qua (thêm 2 test invite, 4 test đổi visibility, 4 test danh bạ, 3 test controller `WorkspaceMemberControllerTest`). Câu JPQL `revokeRedeemable` được Hibernate parse với metadata thật của Supabase qua một test tạm (đã xoá; chỉ dựng metadata, không thực thi), kèm đối chứng tên trường sai bị từ chối; chưa có test Testcontainers vì Docker không chạy. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 95 tệp / 671 test qua, Playwright `member-directory.spec.ts` (mới) và `invite-link.spec.ts` 3/3 qua.
 - Còn nợ: `WorkspaceService.java` 384 dòng, vượt giới hạn 300 (trước thay đổi đã 366).
 - Ranh giới: Không commit, không push, không triển khai.
+
+## 2026-11-22 — Đánh dấu các mục đã sửa trong báo cáo rà soát nghiệp vụ 2026-11-15
+
+- Bối cảnh: Người dùng yêu cầu cập nhật báo cáo và ghi chú chỗ nào đã sửa.
+- Cách làm: đối chiếu từng mục (W, S, A, C, K, mục 7, mục 8) với mã ở commit `7ef386b` bằng cách đọc lại đúng chỗ báo cáo trỏ tới, không dựa vào lời commit.
+- Kết quả: đã sửa A1, A2, A3, A4, A6 (19/11, `d44a33e`, `c76644b`), W1, W2 (22/11); sửa một phần A7 (chờ 240 s, vẫn polling) và mục 7.1 (có E2E link mời và tab Thành viên, chưa Testcontainers). Mọi mục khác vẫn còn, kể cả S1 (Nghiêm trọng), S2, S3, W3, C1, K1 (Cao) và A5.
+- Trình bày: thêm mục 0.3 tổng hợp; đánh dấu ✅/🟡 kèm commit ngay trong các bảng lỗi, mục 0.1, 0.2 và checklist mục 8; ghi chú "Cập nhật 22/11" ở những đoạn mô tả mã đã đổi (bảng API, luồng thành viên, luồng link mời, mục 4.3, 4.6, 7.1); gạch tên `AiRetrievalClient` đã xóa trong phụ lục. Phần mô tả mã còn lại giữ nguyên như lúc rà soát.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Đợt 1 sửa lỗi dễ thấy: S1, S2, S3, S11, C6, C7, A5
+
+- Bối cảnh: Người dùng duyệt "đợt 1" trong kế hoạch sửa các lỗi người dùng thấy được, lấy từ báo cáo rà soát 2026-11-15.
+- Quyết định:
+  1. S1 + S3 (`ReactionService`): `requireReachable` tìm bài từ `targetId` (bình luận thì lấy bài cha), bài phải chưa xóa, người gọi phải là thành viên ACTIVE; mọi trường hợp hỏng trả 404 cùng thông báo, theo cách workspace giấu sự tồn tại thay vì 403 như `DiscussionService.verifyMembership`. Đổi loại cảm xúc bằng `Reaction.changeType` trên dòng cũ.
+  2. S2: migration `V50__allow_mention_notifications.sql` chỉ nới CHECK thêm `MENTION`, giữ các giá trị cũ (thu hẹp để cho S16). Không đổi code sang `COMMUNITY_MENTION` vì web dùng loại đó cho câu "nhắc đến trong chat". Số 50 đối chiếu `flyway_schema_history` trên DB dùng chung (đọc, max = 49). Trước khi viết đã xác nhận bằng SELECT: bảng chỉ có 9 dòng `DISCUSSION_REPLY`, chưa từng có thông báo nhắc tên. Agent **không** chạy migration; nó áp dụng khi core-api khởi động lần tới. Không thử DDL trên DB dùng chung (kể cả có rollback). Thay integration test bằng `NotificationTypeConstraintTest`: chạy listener thật và so loại thông báo với CHECK của migration mới nhất; đối chứng: bỏ V50 thì test báo `MENTION` bị từ chối.
+  3. S11: dịch 14 thông điệp lỗi tiếng Anh trong module cộng đồng (request DTO, `DiscussionService`, `BookmarkService`, `NotificationService`). Không client hay test nào so khớp các chuỗi cũ. Phần giới hạn độ dài và kiểm tra `label` chưa làm.
+  4. C7: tin đến thuộc cuộc đang mở thì `markConversationRead` rồi mới tải lại danh sách. C6: hook `useReconnectRefresh` gọi lại khi kết nối trở lại sau khi mất (không gọi ở lần kết nối đầu, vì trang đã tải lúc mount). `work-chat-page.tsx` 328 dòng, trong giới hạn 500 cho UI phức tạp.
+  5. A5: chỉ đổi chữ gợi ý ô soạn bài, chỉ sang @AI trong bình luận. Cho @AI chạy trong bài để đợt 3 nếu người dùng muốn.
+- Kiểm chứng: Core API `./mvnw -o test` 630/630 qua (thêm `ReactionServiceTest` 7 test, `NotificationTypeConstraintTest`). Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 97 tệp / 676 test qua (thêm `use-reconnect-refresh.test.ts`, `create-post-modal.test.tsx`).
+- Ranh giới: Không commit, không push, không chạy migration lên DB.

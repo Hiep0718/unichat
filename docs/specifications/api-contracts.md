@@ -302,3 +302,11 @@ Private RAG response thêm nullable provider chứa model thực để tương t
 - Operation status includes task type, count-based progress and a canonical summary result when complete.
 - `GET /api/v1/workspaces/{workspaceId}/workspace-summaries/{summaryId}/documents?page=0&size=20` returns at most 100 per-document summaries with citations.
 - Private worker routes claim, report progress and complete a summary job. Each request is bound to the request ID and source fingerprint.
+
+## 14. Cảm xúc trên bài viết và bình luận
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| POST | /reactions | Thành viên ACTIVE của nhóm chứa bài | `{targetType: DISCUSSION \| DISCUSSION_REPLY, targetId, reactionType}`. Chọn lại đúng loại đang có thì gỡ; chọn loại khác thì đổi loại ngay trên dòng cũ |
+
+Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người gọi không thuộc nhóm chứa bài đều trả **404** với cùng thông báo "Bài viết không tồn tại hoặc đã bị xóa", để không lộ bài nào tồn tại. Trước đây ai đăng nhập cũng thả được cảm xúc và đọc được số đếm của bài trong nhóm riêng tư nếu biết ID.
