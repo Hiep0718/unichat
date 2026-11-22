@@ -6,12 +6,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ReactionRequest(
-        @NotBlank(message = "targetType is required")
+        @NotBlank(message = "Thiếu loại đối tượng nhận cảm xúc")
         String targetType,
 
-        @NotNull(message = "targetId is required")
+        @NotNull(message = "Thiếu đối tượng nhận cảm xúc")
         UUID targetId,
 
-        @NotBlank(message = "reactionType is required")
+        @NotBlank(message = "Thiếu loại cảm xúc")
         String reactionType
 ) {}
