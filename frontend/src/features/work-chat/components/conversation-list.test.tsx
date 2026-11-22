@@ -90,6 +90,25 @@ describe('ConversationList', () => {
     expect(screen.getByLabelText('Tin chưa đọc')).toHaveTextContent('4');
   });
 
+  it('should emphasise a waiting conversation rather than the open one', () => {
+    // Arrange and Act
+    render(
+      <ConversationList
+        conversations={[
+          conversation({ id: 'open', title: 'đang mở' }),
+          conversation({ id: 'waiting', title: 'đang chờ', unreadCount: 2 }),
+        ]}
+        activeId="open"
+        onSelect={() => {}}
+      />,
+    );
+
+    // Assert
+    const [open, waiting] = screen.getAllByRole('button');
+    expect(waiting).toHaveClass('conversation-list__row--unread');
+    expect(open).not.toHaveClass('conversation-list__row--unread');
+  });
+
   it('should not show an unread badge when everything has been read', () => {
     // Arrange and Act
     render(

@@ -102,4 +102,19 @@ describe('ConversationAvatar', () => {
     expect(loadGroupAvatar).not.toHaveBeenCalled();
     expect(screen.getByText('M')).toBeInTheDocument();
   });
+
+  it('should draw two faces for a larger group and one for a two-person group', () => {
+    // Arrange
+    const pair = conversation({ participants: members.slice(0, 2) });
+
+    // Act
+    const { container, unmount } = render(<ConversationAvatar conversation={conversation()} />);
+    const largeFaces = container.querySelectorAll('.conversation-avatar__stack .entity-avatar').length;
+    unmount();
+    render(<ConversationAvatar conversation={pair} />);
+
+    // Assert: a lone face fills the square instead of sitting in a corner.
+    expect(largeFaces).toBe(2);
+    expect(document.querySelectorAll('.conversation-avatar__stack .entity-avatar')).toHaveLength(1);
+  });
 });

@@ -68,8 +68,10 @@ export function ConversationAvatar({ conversation, size = 36 }: ConversationAvat
 /**
  * A group with no picture, drawn as its members.
  *
- * Two faces at most: a row is not wide enough for more to be recognisable, and
- * the count says how many are behind them.
+ * Two faces at most, set diagonally inside the same square a single avatar
+ * fills. Side by side they made the group's avatar wider than a person's, which
+ * pushed a group row's name out of line with every other row. The count says
+ * how many are behind them.
  */
 function MemberStack({
   participants,
@@ -81,14 +83,15 @@ function MemberStack({
   const others: ChatParticipant[] = participants
     .filter((participant) => !participant.me)
     .slice(0, 2);
-  const face = Math.round(size * 0.72);
+  // A two-person group has one face to show, so it fills the square.
+  const face = others.length > 1 ? Math.round(size * 0.64) : size;
+  const style = {
+    '--stack-size': `${size}px`,
+    '--stack-face': `${face}px`,
+  } as CSSProperties;
 
   return (
-    <span
-      className="conversation-avatar__stack"
-      style={{ '--stack-face': `${face}px` } as CSSProperties}
-      aria-hidden="true"
-    >
+    <span className="conversation-avatar__stack" style={style} aria-hidden="true">
       {others.map((participant) => (
         <EntityAvatar
           key={participant.userId}
