@@ -4655,3 +4655,37 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Phát hiện khi kiểm chứng: Vitest chạy từ đường dẫn có ổ đĩa chữ thường (`d:/…`) thì `vi.mock` không áp dụng, 34 tệp test hỏng với `vi.mocked(...).mockReset is not a function`; chạy từ `D:/…` thì qua hết. Đây là lỗi môi trường trên Windows, không do thay đổi này.
 - Kiểm chứng (chạy từ `D:\`): `tsc` 0 lỗi, `eslint . --max-warnings 0` sạch, `npm run build` qua, Vitest 95 tệp, 666 test qua (thêm `copy-text`, `invite-link-creator`, `invite-panel`, `invite-dialog` và 2 test modal trong `member-panel`); độ phủ các tệp mới 93,6% câu lệnh; Playwright `e2e/invite-link.spec.ts` 2/2 qua.
 - Ranh giới: Không commit, không push, không triển khai.
+
+## 2026-11-22 — Dữ liệu mẫu cho trang Khám phá
+
+- Bối cảnh: Trang Khám phá chỉ có một nhóm thử nghiệm vô nghĩa ("ainhantao", mô tả "á ád"). Người dùng yêu cầu xoá nhóm này và thêm một loạt nhóm mẫu; đã chọn hình thức script SQL chạy tay và đưa câu xoá vào script.
+- Quyết định:
+  1. Script nằm ở `infra/scripts/demo-data/`, không phải migration Flyway, vì V12 đã gỡ seed mock khỏi migration để nó không chạy trên mọi môi trường. Agent không chạy script lên CSDL dùng chung; người dùng tự chạy trên Supabase SQL Editor.
+  2. `01-remove-placeholder-workspace.sql`: xoá cứng theo tên, chặn bằng điều kiện khớp đúng một nhóm công khai. Trước khi xoá, gỡ các tham chiếu không có CASCADE (`chat_operations`, `notifications`, `post_attachments.document_id`, `studio_notes.source_message_id`). Tất cả trong một transaction. File trên Storage và vector trên Chroma không tự xoá theo; script hướng dẫn lấy danh sách `storage_key` trước khi chạy.
+  3. `02-seed-explore-demo.sql`: 12 người dùng mẫu (không đăng nhập được vì `password_hash` không phải BCrypt), 14 nhóm công khai có chủ đề thuộc enum `WorkspaceTopic`, thành viên với số lượng khác nhau, 16 bài viết. Id cố định theo tiền tố `de000000-0000-4000-800{0,1,2}-` để gỡ chính xác; mọi INSERT có `ON CONFLICT DO NOTHING` nên chạy lại được.
+  4. Không seed tài liệu: tài liệu giả sẽ trỏ tới file không tồn tại và không có vector, mở ra hoặc hỏi AI đều lỗi. Thẻ nhóm mẫu vì vậy hiện 0 tài liệu.
+  5. `03-remove-explore-demo.sql`: gỡ toàn bộ dữ liệu mẫu theo tiền tố id.
+- Thực thi: Người dùng yêu cầu agent chạy luôn lên Supabase. Chạy qua pgjdbc (driver trong `~/.m2`) bằng thông tin trong `.env`, không in thông tin đăng nhập.
+  1. Trước khi xoá: nhóm `019fbb93-3b75-78dc-9215-85298ab8af9e` có 9 tài liệu (tài liệu Quản lý dự án ITPM và `hello.txt`), 1 thành viên, 8 hội thoại. Danh sách `storage_key` đã lưu lại để dọn Storage/Chroma bằng tay.
+  2. `01`: xoá thành công, không có dòng `chat_operations`/`notifications`/`post_attachments` nào phải gỡ.
+  3. `02`: thêm 12 người dùng, 14 nhóm, 24 chủ đề, 79 thành viên, 16 bài viết.
+- Kiểm chứng: truy vấn theo đúng điều kiện khám phá (ACTIVE, PUBLIC) thấy 14 nhóm mẫu cùng 4 nhóm thật có sẵn; không còn nhóm `ainhantao`; dấu tiếng Việt lưu đúng.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Sửa giao diện danh sách hội thoại ở trang Tin nhắn
+
+- Bối cảnh: Người dùng yêu cầu chỉnh lại CSS danh sách hội thoại. Lỗi thấy được: avatar nhóm (2 mặt xếp ngang) rộng hơn avatar đơn nên tên nhóm lệch so với các dòng khác; dòng đầu dính sát mép trên khung; dòng đang mở in đậm tin xem trước dù đã đọc.
+- Quyết định:
+  1. `conversation-avatar`: avatar nhóm nằm trong đúng ô vuông của avatar đơn, 2 mặt xếp chéo (mặt sau trên trái, mặt trước dưới phải, 64% cạnh); nhóm 2 người chỉ còn 1 mặt nên lấp đầy ô. Badge "+N" ở góc trên phải (góc trống của bố cục chéo) để không che mặt nào. Mọi kích thước tính theo cạnh ô vì cùng component còn vẽ ở 34px (đầu luồng chat) và 76px (bảng cài đặt nhóm).
+  2. Màu viền quanh các mặt là biến `--avatar-ring`, theo màu nền của dòng (thường, hover, đang chọn), để không hiện quầng trắng trên dòng đang chọn.
+  3. `conversation-list`: avatar 44px, padding đều 4 phía, thêm vạch nhấn ở mép trái dòng đang chọn, thêm focus-visible. Nhấn mạnh chuyển từ "đang mở" sang "chưa đọc" (lớp `conversation-list__row--unread`: tên, tin xem trước và thời gian đậm hơn).
+- Kiểm chứng: Vitest work-chat 8 tệp, 71 test qua (thêm test avatar 1 mặt/2 mặt và test nhấn mạnh tin chưa đọc); `tsc -b` 0 lỗi; ESLint sạch. Đã chụp ảnh thật bằng Playwright qua một trang preview tạm (đã xoá sau khi chụp).
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Bỏ vạch đen ở mép trái bài viết đã ghim
+
+- Bối cảnh: Người dùng thấy một vết đen ở mép trái thẻ bài đã ghim trong tab Bài viết của nhóm.
+- Nguyên nhân: `.feed-card--pinned` có `border-left: 3px solid var(--color-primary)`; trong theme hiện tại `--color-primary` trỏ về `--muc` (màu mực gần đen), nên thẻ có một vạch đen 3px uốn theo góc bo `--radius-2xl`.
+- Quyết định: Bỏ viền trái riêng của thẻ ghim; chip "Đã ghim" ở đầu thẻ đã đủ để nhận biết. Giữ lớp `feed-card--pinned` trong markup. Đã rà các `border-left` khác dùng `--color-primary`/`--muc`: chỉ còn viền 1px cố ý hoặc màu `--color-primary-fixed` (nhạt), không cùng lỗi.
+- Kiểm chứng: Vitest community 16 tệp, 125 test qua.
+- Ranh giới: Không commit, không push.
