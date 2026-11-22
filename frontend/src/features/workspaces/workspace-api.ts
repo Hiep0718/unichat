@@ -112,6 +112,16 @@ export function joinWorkspace(workspaceId: string): Promise<WorkspaceDto> {
   });
 }
 
+/**
+ * Leaves a workspace the caller belongs to. The owner is refused with 409:
+ * a group with no owner is one nobody can administer.
+ */
+export function leaveWorkspace(workspaceId: string): Promise<void> {
+  return fetchJson<void>(`/workspaces/${workspaceId}/members/me`, {
+    method: 'DELETE',
+  });
+}
+
 
 /**
  * Replaces a group's cover picture. Owners and editors only.

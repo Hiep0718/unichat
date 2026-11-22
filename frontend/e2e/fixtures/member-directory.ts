@@ -9,6 +9,8 @@ const VIEWER_ID = 'viewer-1';
 /** Calls the page made, so a test can prove which list it asked for. */
 export interface MemberDirectoryScenario {
   paths: string[];
+  /** Set once the page asked to leave the group. */
+  left: boolean;
 }
 
 const WORKSPACE: WorkspaceDto = {
@@ -40,6 +42,11 @@ async function apiRequest(route: Route, scenario: MemberDirectoryScenario): Prom
   }
   if (path === base) { await json(route, WORKSPACE); return; }
   if (path === `${base}/members/directory`) { await json(route, DIRECTORY); return; }
+  if (path === `${base}/members/me` && route.request().method() === 'DELETE') {
+    scenario.left = true;
+    await route.fulfill({ status: 204 });
+    return;
+  }
   // The owner's list, refused exactly as the Core API refuses a non-owner.
   if (path === `${base}/members`) {
     await route.fulfill({ status: 403, contentType: 'application/problem+json',
@@ -52,7 +59,7 @@ async function apiRequest(route: Route, scenario: MemberDirectoryScenario): Prom
 
 /** Mocks every API and blocks remote resources and sockets. */
 export async function installMemberDirectoryScenario(page: Page): Promise<MemberDirectoryScenario> {
-  const scenario: MemberDirectoryScenario = { paths: [] };
+  const scenario: MemberDirectoryScenario = { paths: [], left: false };
   await page.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**/*', async (route) => {
     const address = new URL(route.request().url());

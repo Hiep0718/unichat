@@ -12,7 +12,7 @@ import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../../components/icon';
 import { GroupMark } from './components/group-mark';
 import { useWorkspace } from './workspace-context';
-import { useWorkspace as useWorkspaceQuery } from './workspace-hooks';
+import { useLeaveWorkspace, useWorkspace as useWorkspaceQuery } from './workspace-hooks';
 import { CoverBanner } from './components/cover-banner';
 import { GroupTabSkeleton } from './components/group-tab-skeleton';
 import { PendingApprovalBadge } from '../documents/components/pending-approval-badge';
@@ -41,7 +41,7 @@ const TABS: readonly {
 
 export function GroupPage() {
   const { workspaceId = '' } = useParams<{ workspaceId: string }>();
-  const { workspace, canEdit, isOwner } = useWorkspace();
+  const { workspace, canEdit, isOwner, canContribute } = useWorkspace();
   const { data: details } = useWorkspaceQuery(workspaceId);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -120,6 +120,9 @@ export function GroupPage() {
               <GroupMenu
                 workspaceId={workspaceId}
                 canEdit={canEdit}
+                // Members only (a visitor to a public group has no role), and
+                // not the owner, whom the server refuses anyway.
+                canLeave={canContribute && !isOwner}
                 onClose={() => setMenuOpen(false)}
               />
             )}
@@ -169,16 +172,32 @@ export function GroupPage() {
 interface GroupMenuProps {
   readonly workspaceId: string;
   readonly canEdit: boolean;
+  /** Whether the viewer may leave: a member who is not the owner. */
+  readonly canLeave: boolean;
   readonly onClose: () => void;
 }
 
 /** Secondary destinations that do not deserve a permanent tab. */
-function GroupMenu({ workspaceId, canEdit, onClose }: GroupMenuProps) {
+function GroupMenu({ workspaceId, canEdit, canLeave, onClose }: GroupMenuProps) {
   const navigate = useNavigate();
+  const leave = useLeaveWorkspace();
 
   const go = (path: string) => {
     onClose();
     navigate(`/workspaces/${workspaceId}/${path}`);
+  };
+
+  const handleLeave = () => {
+    // Leaving cannot be undone from here: a private group needs a new invite.
+    if (!window.confirm('Rời khỏi nhóm này? Bạn sẽ không còn xem được bài viết và tài liệu của nhóm.')) {
+      return;
+    }
+    leave.mutate(workspaceId, {
+      onSuccess: () => {
+        onClose();
+        navigate('/workspaces');
+      },
+    });
   };
 
   return (
@@ -200,6 +219,25 @@ function GroupMenu({ workspaceId, canEdit, onClose }: GroupMenuProps) {
               Cài đặt nhóm
             </button>
           </>
+        )}
+        {canLeave && (
+          <button
+            type="button"
+            role="menuitem"
+            className="group-page__menu-danger"
+            onClick={handleLeave}
+            disabled={leave.isPending}
+          >
+            <Icon name="logout" size={17} />
+            {leave.isPending ? 'Đang rời nhóm…' : 'Rời nhóm'}
+          </button>
+        )}
+        {leave.error && (
+          <p className="group-page__menu-error" role="alert">
+            {leave.error instanceof Error && leave.error.message
+              ? leave.error.message
+              : 'Không rời nhóm được. Thử lại sau.'}
+          </p>
         )}
       </div>
     </>

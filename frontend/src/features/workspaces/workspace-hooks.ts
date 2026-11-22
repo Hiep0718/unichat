@@ -10,6 +10,7 @@ import {
   getWorkspace,
   getWorkspaces,
   joinWorkspace,
+  leaveWorkspace,
   updateWorkspace,
 } from './workspace-api';
 
@@ -111,6 +112,22 @@ export function useJoinWorkspace() {
 
   return useMutation({
     mutationFn: (workspaceId: string) => joinWorkspace(workspaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
+    },
+  });
+}
+
+/**
+ * Mutation to leave a workspace.
+ * Invalidates every workspace cache, since the group drops out of the list
+ * and its detail no longer carries a role.
+ */
+export function useLeaveWorkspace() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (workspaceId: string) => leaveWorkspace(workspaceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
     },

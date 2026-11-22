@@ -17,3 +17,16 @@ test('should show a viewer who is in the group without an error or anyone’s em
   await expect(section.getByRole('button', { name: /Mời thành viên/ })).toHaveCount(0);
   expect(scenario.paths).not.toContain(`/api/v1/workspaces/${DIRECTORY_WORKSPACE_ID}/members`);
 });
+
+test('should let a viewer leave the group from the page menu after confirming', async ({ page }) => {
+  const scenario = await installMemberDirectoryScenario(page);
+  await page.goto(`/workspaces/${DIRECTORY_WORKSPACE_ID}/members`);
+  await expect(page.locator('.member-section').getByText('Trần Thu Hà')).toBeVisible({ timeout: 15_000 });
+
+  await page.getByRole('button', { name: 'Thêm tuỳ chọn' }).click();
+  page.once('dialog', (confirm) => void confirm.accept());
+  await page.getByRole('menuitem', { name: /Rời nhóm/ }).click();
+
+  await expect(page).toHaveURL(/\/workspaces$/);
+  expect(scenario.left).toBe(true);
+});

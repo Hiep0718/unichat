@@ -1,9 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GroupPage } from './group-page';
+import * as workspaceApi from './workspace-api';
 import * as workspaceContext from './workspace-context';
 import * as workspaceHooks from './workspace-hooks';
 
@@ -146,5 +148,94 @@ describe('Group page tabs', () => {
     expect(tab('Tệp')).toBeTruthy();
     expect(tab('Thành viên')).toBeTruthy();
     expect(tab('Giới thiệu')).toBeTruthy();
+  });
+});
+
+/** Replaces the role the page sees; null is a visitor to a public group. */
+function asRole(role: 'OWNER' | 'EDITOR' | 'VIEWER' | null) {
+  vi.spyOn(workspaceContext, 'useWorkspace').mockReturnValue({
+    workspace: {
+      id: WORKSPACE_ID, name: 'Mongodb', description: '', visibility: 'PUBLIC', topics: [],
+      role: role ?? undefined, cloudAllowed: false, version: 0,
+    },
+    role: role ?? 'VIEWER',
+    isOwner: role === 'OWNER',
+    canEdit: role === 'OWNER' || role === 'EDITOR',
+    canContribute: role !== null,
+  } as ReturnType<typeof workspaceContext.useWorkspace>);
+}
+
+async function openMenu() {
+  await userEvent.click(screen.getByRole('button', { name: 'Thêm tuỳ chọn' }));
+}
+
+describe('Leaving a group from the page menu', () => {
+  it('should offer a member who is not the owner a way to leave', async () => {
+    // Arrange
+    asRole('VIEWER');
+    renderPage(details({ userRole: 'VIEWER' }));
+
+    // Act
+    await openMenu();
+
+    // Assert
+    expect(screen.getByRole('menuitem', { name: /Rời nhóm/ })).toBeTruthy();
+  });
+
+  it('should not offer the owner a way to leave', async () => {
+    // Arrange
+    asRole('OWNER');
+    renderPage(details());
+
+    // Act
+    await openMenu();
+
+    // Assert
+    expect(screen.queryByRole('menuitem', { name: /Rời nhóm/ })).toBeNull();
+  });
+
+  it('should not offer a visitor who never joined a way to leave', async () => {
+    // Arrange
+    asRole(null);
+    renderPage(details({ userRole: null }));
+
+    // Act
+    await openMenu();
+
+    // Assert
+    expect(screen.queryByRole('menuitem', { name: /Rời nhóm/ })).toBeNull();
+  });
+
+  it('should leave only after the member confirms', async () => {
+    // Arrange
+    asRole('EDITOR');
+    const leave = vi.spyOn(workspaceApi, 'leaveWorkspace').mockResolvedValue(undefined);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderPage(details({ userRole: 'EDITOR' }));
+    await openMenu();
+
+    // Act
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
+
+    // Assert
+    expect(confirm).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(leave).toHaveBeenCalledTimes(1));
+    expect(leave).toHaveBeenCalledWith(WORKSPACE_ID);
+  });
+
+  it('should say why when leaving fails', async () => {
+    // Arrange
+    asRole('VIEWER');
+    vi.spyOn(workspaceApi, 'leaveWorkspace').mockRejectedValue(new Error('Chủ sở hữu không thể rời nhóm.'));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderPage(details({ userRole: 'VIEWER' }));
+    await openMenu();
+
+    // Act
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chủ sở hữu không thể rời nhóm.');
   });
 });
