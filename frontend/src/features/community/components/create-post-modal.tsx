@@ -216,7 +216,9 @@ export function CreatePostModal({
                 className="create-post-modal__textarea"
                 value={body}
                 onChange={setBody}
-                placeholder="Viết nội dung... (@AI để hỏi trợ lý, @tên để nhắc thành viên)"
+                // Only comments call the assistant; a post that mentions @AI gets
+                // no answer, so the post composer must not invite it.
+                placeholder="Viết nội dung... (@tên để nhắc thành viên; hỏi trợ lý bằng @AI trong bình luận)"
                 rows={6}
                 required
               />
