@@ -1,7 +1,8 @@
 /**
  * REST API client for discussions, reactions, and notifications.
  */
-import { fetchJson, getAccessToken } from '../../lib/api-client';
+import { fetchAuthorized, fetchJson } from '../../lib/api-client';
+import { uploadWithProgress } from '../../lib/upload-with-progress';
 
 import type { AvatarColorKey } from '../../components/entity-avatar';
 
@@ -248,9 +249,10 @@ export async function fetchPostReaders(
 /* ---------- Attachments ---------- */
 
 /**
- * Uploads one attachment to a post.
+ * Uploads one attachment to a post, reporting progress.
  *
- * Uses XHR rather than fetch so the composer can show upload progress.
+ * Goes through the shared upload helper so an expired access token is
+ * refreshed: after fifteen quiet minutes the first upload used to fail.
  */
 export function uploadPostAttachment(
   workspaceId: string,
@@ -260,41 +262,15 @@ export function uploadPostAttachment(
 ): Promise<PostAttachment> {
   const formData = new FormData();
   formData.append('file', file);
-  const token = getAccessToken();
-
-  return new Promise<PostAttachment>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/v1/workspaces/${workspaceId}/discussions/${discussionId}/attachments`);
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-    if (xhr.upload && onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          onProgress(Math.round((event.loaded / event.total) * 100));
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText) as PostAttachment);
-        } catch {
-          reject(new Error('Phản hồi từ máy chủ không hợp lệ'));
-        }
-        return;
-      }
-      try {
-        const problem = JSON.parse(xhr.responseText);
-        reject(new Error(problem.detail || problem.title || 'Tải tệp đính kèm thất bại'));
-      } catch {
-        reject(new Error(`Tải tệp đính kèm thất bại (HTTP ${xhr.status})`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error('Lỗi kết nối khi tải tệp đính kèm'));
-    xhr.send(formData);
-  });
+  return uploadWithProgress<PostAttachment>(
+    `/workspaces/${workspaceId}/discussions/${discussionId}/attachments`,
+    formData,
+    {
+      onProgress,
+      fallbackMessage: 'Tải tệp đính kèm thất bại',
+      networkMessage: 'Lỗi kết nối khi tải tệp đính kèm',
+    },
+  );
 }
 
 export async function deletePostAttachment(
@@ -320,10 +296,10 @@ export async function fetchAttachmentObjectUrl(
   discussionId: string,
   attachmentId: string,
 ): Promise<string> {
-  const token = getAccessToken();
-  const response = await fetch(
-    `/api/v1/workspaces/${workspaceId}/discussions/${discussionId}/attachments/${attachmentId}/content`,
-    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+  // fetchAuthorized refreshes an expired token and honours the API base URL,
+  // which the hand-written fetch here did not.
+  const response = await fetchAuthorized(
+    `/workspaces/${workspaceId}/discussions/${discussionId}/attachments/${attachmentId}/content`,
   );
 
   if (!response.ok) {

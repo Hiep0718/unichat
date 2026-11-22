@@ -4,13 +4,8 @@
  * Scope comes from the caller's memberships on the server, so none of these
  * calls takes a workspace a client could substitute.
  */
-import {
-  ApiError,
-  fetchBlob,
-  fetchJson,
-  getAccessToken,
-  getApiBaseUrl,
-} from '../../lib/api-client';
+import { fetchBlob, fetchJson } from '../../lib/api-client';
+import { uploadWithProgress } from '../../lib/upload-with-progress';
 
 /** Someone the caller may start a conversation with. */
 export interface Contact {
@@ -176,8 +171,8 @@ export async function sendMessage(
 }
 
 /**
- * Multipart send over XHR rather than fetch, so the composer can report
- * progress on a large attachment instead of looking frozen.
+ * Multipart send with upload progress, so the composer can report progress
+ * on a large attachment instead of looking frozen.
  */
 function uploadMessage(
   conversationId: string,
@@ -191,52 +186,18 @@ function uploadMessage(
   if (body.trim()) form.append('body', body.trim());
   files.forEach((file) => form.append('files', file));
 
-  const token = getAccessToken();
-  return new Promise<DirectMessage>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open(
-      'POST',
-      `${getApiBaseUrl()}/api/v1/work-chat/conversations/${conversationId}/messages`,
-    );
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-    if (xhr.upload && onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          onProgress(Math.round((event.loaded / event.total) * 100));
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText) as DirectMessage);
-        } catch {
-          reject(new Error('Phản hồi từ máy chủ không hợp lệ'));
-        }
-        return;
-      }
-      // An ApiError means the server said why, which the composer shows
-      // verbatim: "the file is too large" is worth reading.
-      reject(new ApiError(xhr.status, problemDetail(xhr.responseText)));
-    };
-    // Status 0 is what XHR reports when the request never arrived.
-    xhr.onerror = () => reject(
-      new ApiError(0, 'Không gửi được tệp. Kiểm tra kết nối rồi thử lại.'),
-    );
-    xhr.send(form);
-  });
-}
-
-/** The server's own words when it has any, since they name the real reason. */
-function problemDetail(responseText: string): string {
-  try {
-    const problem = JSON.parse(responseText) as { detail?: string; title?: string };
-    return problem.detail ?? problem.title ?? 'Không gửi được tin nhắn';
-  } catch {
-    return 'Không gửi được tin nhắn';
-  }
+  // The shared helper refreshes an expired access token and sends again. Its
+  // ApiError carries the server's reason, which the composer shows verbatim:
+  // "the file is too large" is worth reading.
+  return uploadWithProgress<DirectMessage>(
+    `/work-chat/conversations/${conversationId}/messages`,
+    form,
+    {
+      onProgress,
+      fallbackMessage: 'Không gửi được tin nhắn',
+      networkMessage: 'Không gửi được tệp. Kiểm tra kết nối rồi thử lại.',
+    },
+  );
 }
 
 /**
