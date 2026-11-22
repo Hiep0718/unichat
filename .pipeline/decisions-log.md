@@ -4689,3 +4689,17 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Quyết định: Bỏ viền trái riêng của thẻ ghim; chip "Đã ghim" ở đầu thẻ đã đủ để nhận biết. Giữ lớp `feed-card--pinned` trong markup. Đã rà các `border-left` khác dùng `--color-primary`/`--muc`: chỉ còn viền 1px cố ý hoặc màu `--color-primary-fixed` (nhạt), không cùng lỗi.
 - Kiểm chứng: Vitest community 16 tệp, 125 test qua.
 - Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Sửa W1 (link mời vào nhóm PRIVATE) và W2 (tab Thành viên lỗi với EDITOR/VIEWER)
+
+- Bối cảnh: Người dùng yêu cầu sửa hai lỗi mức Cao W1, W2 trong báo cáo rà soát nghiệp vụ ngày 2026-11-15.
+- W1, quyết định:
+  1. `WorkspaceInviteService.preview()` và `accept()` dùng `requireAdmittingWorkspace`: workspace không ACTIVE hoặc đang PRIVATE trả 404 với đúng thông báo link chết. Không dùng `requireCanAddMember` như báo cáo gợi ý, vì thông báo của nó viết cho chủ nhóm ("Hãy đổi sang chế độ Chia sẻ…") và cho người lạ biết nhóm có tồn tại.
+  2. Hạ xuống PRIVATE thì thu hồi link: `WorkspaceInviteRepository.revokeRedeemable` (một câu UPDATE JPQL, chỉ chạm link còn dùng được, link đã chết giữ nguyên lý do). Gọi từ helper `WorkspaceService.applyVisibility`, dùng chung cho `updateWorkspace` và `setVisibilityAsAdmin`, nên hai đường không lệch nhau. Chuyển lại SHARED không khôi phục link.
+- W2, quyết định:
+  1. Endpoint mới `GET /workspaces/{id}/members/directory` cho mọi thành viên ACTIVE, trả `WorkspaceMemberDirectoryEntry {userId, displayName, hasAvatar, avatarColor, role}`; không có email/inviter, để thành viên không thu thập được email của nhau. Người ngoài nhận 404. Sắp OWNER → EDITOR → VIEWER, theo tên.
+  2. `GET /members` giữ nguyên chỉ cho OWNER. Web: `MemberPanel` gọi `useMembers` khi là chủ nhóm, `useMemberDirectory` khi không, và chỉ một trong hai được gửi. `MemberList` nhận kiểu chung `MemberRowData` (email tùy chọn); nhãn trợ năng vẫn dùng email khi có.
+  3. App mobile không đổi: nó đã tự chỉ nạp danh sách khi là OWNER. Chuyển mobile sang danh bạ là việc tiếp theo.
+- Kiểm chứng: Core API `./mvnw -o test` 622/622 qua (thêm 2 test invite, 4 test đổi visibility, 4 test danh bạ, 3 test controller `WorkspaceMemberControllerTest`). Câu JPQL `revokeRedeemable` được Hibernate parse với metadata thật của Supabase qua một test tạm (đã xoá; chỉ dựng metadata, không thực thi), kèm đối chứng tên trường sai bị từ chối; chưa có test Testcontainers vì Docker không chạy. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 95 tệp / 671 test qua, Playwright `member-directory.spec.ts` (mới) và `invite-link.spec.ts` 3/3 qua.
+- Còn nợ: `WorkspaceService.java` 384 dòng, vượt giới hạn 300 (trước thay đổi đã 366).
+- Ranh giới: Không commit, không push, không triển khai.

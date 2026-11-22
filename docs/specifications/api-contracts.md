@@ -55,6 +55,7 @@ Change-password yêu cầu mật khẩu hiện tại và mật khẩu mới (12�
 | PATCH | /workspaces/{workspaceId} | OWNER/EDITOR theo field |
 | DELETE | /workspaces/{workspaceId} | OWNER |
 | GET | /workspaces/{workspaceId}/members | OWNER |
+| GET | /workspaces/{workspaceId}/members/directory | Thành viên ACTIVE (mọi vai trò) |
 | POST | /workspaces/{workspaceId}/members | OWNER |
 | PATCH | /workspaces/{workspaceId}/members/{userId} | OWNER |
 | DELETE | /workspaces/{workspaceId}/members/{userId} | OWNER |
@@ -105,6 +106,13 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 `clay`, `slate`), `null` nghĩa là suy màu từ tên. `invitedById` có thể là `null`
 (kiểu TS trước đây khai là `string`, không đúng).
 
+`GET /members/directory` là danh bạ chỉ đọc cho mọi thành viên: mỗi phần tử
+`{userId, displayName, hasAvatar, avatarColor, role}`, **không** có `email` hay
+`invitedById`. Sắp chủ sở hữu trước, rồi biên tập viên, rồi người xem, theo tên
+trong mỗi nhóm. Người ngoài nhóm nhận **404** như workspace không tồn tại. Tab
+Thành viên của EDITOR/VIEWER đọc endpoint này; `GET /members` vẫn chỉ cho OWNER
+(trước đây tab gọi nó cho mọi người nên EDITOR/VIEWER chỉ thấy lỗi).
+
 ### Link mời (ADR-025)
 
 | Method | Route | Quyền | Ghi chú |
@@ -115,7 +123,7 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 | GET | /invites/{token} | **không cần đăng nhập** | Preview: chỉ `workspaceId`, tên nhóm, tên người mời, vai trò. `Cache-Control: no-store` |
 | POST | /invites/{token}/accept | Đã đăng nhập | Tạo membership ACTIVE, tăng `used_count` và `permissionVersion` |
 
-Token sai, hết hạn, hết lượt hoặc đã thu hồi đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
+Token sai, hết hạn, hết lượt, đã thu hồi, hoặc trỏ tới workspace đang PRIVATE đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. `accept` kiểm tra lại mức hiển thị lúc dùng link, không chỉ lúc tạo. Hạ workspace xuống PRIVATE (qua `PATCH /workspaces/{id}` hoặc `PATCH /admin/workspaces/{id}/visibility`) thu hồi mọi link còn dùng được; link đã hết hạn, hết lượt hoặc đã thu hồi giữ nguyên trạng thái. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
 
 ## 4. Tài liệu
 
