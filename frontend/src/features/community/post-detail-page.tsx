@@ -55,7 +55,7 @@ export function PostDetailPage() {
   const [replyLoading, setReplyLoading] = useState(false);
   const aiReply = useAiReplyWatch(workspaceId, discussion?.id, (answer) =>
     setReplies((prev) =>
-      prev.some((reply) => reply.id === answer.id) ? prev : [...prev, answer]));
+      prev.some((reply) => reply.id === answer.id) ? prev : [...prev, answer]), replies);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
