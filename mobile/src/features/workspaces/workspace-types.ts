@@ -79,10 +79,14 @@ export interface CreateWorkspacePayload {
   visibility: 'PUBLIC' | 'PRIVATE' | 'SHARED';
 }
 
-/** Một thành viên của nhóm, như tab Thành viên vẽ ra họ. */
-export interface GroupMember {
+/**
+ * Một dòng của tab Thành viên, dù lấy từ danh sách nào.
+ *
+ * Chủ sở hữu đọc danh sách quản lý (có email); mọi thành viên khác đọc danh bạ
+ * `GET /members/directory`, không có email. Vì vậy `email` ở đây là tùy chọn.
+ */
+export interface GroupMemberRow {
   userId: string;
-  email: string;
   /** Tên để hiện và để suy chữ cái avatar; null khi chưa phân giải được. */
   displayName: string | null;
   /** Có ảnh đại diện để tải về hay vẽ chữ cái. */
@@ -90,6 +94,13 @@ export interface GroupMember {
   /** Màu avatar chữ cái đã chọn, null thì suy từ tên. */
   avatarColor: string | null;
   role: WorkspaceRole;
+  /** Chỉ có trong danh sách của chủ sở hữu. */
+  email?: string | null;
+}
+
+/** Một thành viên trong danh sách quản lý của chủ sở hữu. */
+export interface GroupMember extends GroupMemberRow {
+  email: string;
   status: 'ACTIVE' | 'REVOKED';
   /** Ai mời họ; null với tư cách thành viên không do ai mời. */
   invitedById: string | null;

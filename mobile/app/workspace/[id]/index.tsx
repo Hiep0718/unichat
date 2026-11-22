@@ -34,7 +34,7 @@ import { isValidUuid } from '../../../src/lib/uuid';
 
 import type { GroupTabKey } from '../../../src/features/workspaces/components/group-tab-bar';
 import type {
-  GroupMember,
+  GroupMemberRow,
   WorkspaceDetail,
 } from '../../../src/features/workspaces/workspace-types';
 
@@ -44,7 +44,7 @@ export default function WorkspaceDetailScreen() {
   const { user } = useAuth();
 
   const [workspace, setWorkspace] = useState<WorkspaceDetail | null>(null);
-  const [members, setMembers] = useState<GroupMember[]>([]);
+  const [members, setMembers] = useState<GroupMemberRow[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<'failed' | 'missing' | null>(null);
@@ -94,14 +94,17 @@ export default function WorkspaceDetailScreen() {
     }, []),
   );
 
-  // Chỉ nạp khi người xem thật sự mở mục Thành viên: Core API từ chối danh sách
-  // này với mọi vai trò khác chủ sở hữu, nên hỏi trước là chuốc lấy một lỗi.
+  // Chỉ nạp khi người xem thật sự mở mục Thành viên. Chủ sở hữu đọc danh sách
+  // quản lý (có email); người khác đọc danh bạ chỉ đọc, vì Core API từ chối
+  // danh sách quản lý với mọi vai trò khác chủ sở hữu.
   useEffect(() => {
-    if (tab !== 'members' || !isOwner || !isValidUuid(id)) return;
+    if (tab !== 'members' || !isValidUuid(id)) return;
     let cancelled = false;
     setMembersLoading(true);
-    workspaceApi
-      .getWorkspaceMembers(id)
+    const load = isOwner
+      ? workspaceApi.getWorkspaceMembers(id)
+      : workspaceApi.getWorkspaceDirectory(id);
+    load
       .then((list) => {
         if (!cancelled) setMembers(list);
       })

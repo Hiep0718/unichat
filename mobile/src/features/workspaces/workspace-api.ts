@@ -4,6 +4,7 @@ import {
   WorkspaceDetail,
   DocumentItem,
   GroupMember,
+  GroupMemberRow,
   PageResponse,
   CreateWorkspacePayload,
 } from './workspace-types';
@@ -161,14 +162,27 @@ export const workspaceApi = {
   /**
    * Thành viên đang hoạt động của một nhóm.
    *
-   * <p>Core API chỉ trả danh sách này cho chủ sở hữu; với vai trò khác nó từ
-   * chối, nên nơi gọi phải tự quyết có hỏi hay không thay vì nuốt lỗi.
+   * <p>Core API chỉ trả danh sách này cho chủ sở hữu; vai trò khác đọc
+   * {@link getWorkspaceDirectory}.
    *
    * @param workspaceId nhóm cần đọc
    * @returns thành viên kèm nhận dạng để vẽ avatar
    */
   async getWorkspaceMembers(workspaceId: string): Promise<GroupMember[]> {
     return fetchJson<GroupMember[]>(`/workspaces/${workspaceId}/members`);
+  },
+
+  /**
+   * Ai đang ở trong nhóm, cho mọi thành viên.
+   *
+   * <p>Danh bạ chỉ đọc: tên, ảnh đại diện, vai trò, không có email. Người không
+   * phải chủ sở hữu đọc danh sách thành viên bằng đường này.
+   *
+   * @param workspaceId nhóm cần đọc
+   * @returns thành viên, chủ sở hữu trước rồi biên tập viên, người xem
+   */
+  async getWorkspaceDirectory(workspaceId: string): Promise<GroupMemberRow[]> {
+    return fetchJson<GroupMemberRow[]>(`/workspaces/${workspaceId}/members/directory`);
   },
 
   /**
