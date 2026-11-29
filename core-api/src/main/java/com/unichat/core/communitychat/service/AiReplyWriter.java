@@ -15,6 +15,7 @@ import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReply;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
+import com.unichat.core.user.domain.SystemAccounts;
 import com.unichat.core.workspace.domain.WorkspaceMemberRepository;
 import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 
@@ -30,8 +31,7 @@ import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 public class AiReplyWriter {
 
     /** Account the assistant posts as; inserted by migration V19. */
-    public static final UUID ASSISTANT_USER_ID =
-            UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+    public static final UUID ASSISTANT_USER_ID = SystemAccounts.ASSISTANT_USER_ID;
 
     private static final Logger log = LoggerFactory.getLogger(AiReplyWriter.class);
 

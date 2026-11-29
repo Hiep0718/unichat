@@ -14,6 +14,7 @@ import com.unichat.core.common.error.ConflictError;
 import com.unichat.core.common.error.NotFoundError;
 import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.user.api.UserResponse;
+import com.unichat.core.user.domain.SystemAccounts;
 import com.unichat.core.user.domain.SystemRole;
 import com.unichat.core.user.domain.User;
 import com.unichat.core.user.domain.UserRepository;
@@ -46,9 +47,13 @@ public class AdminUserService {
     @Transactional
     public UserResponse updateUserStatus(UUID adminId, UUID targetId, UserStatus status, long expectedVersion) {
         lockAdministration(); validateAdmin(adminId);
+        if (SystemAccounts.isSystemAccount(targetId))
+            throw new ConflictError("Không thể thay đổi trạng thái của tài khoản hệ thống.");
         if (adminId.equals(targetId) && status == UserStatus.LOCKED)
             throw new AuthorizationError("Không thể tự khóa tài khoản quản trị.");
         User target = target(targetId, expectedVersion);
+        if (SystemAccounts.isSystemAccount(target))
+            throw new ConflictError("Không thể thay đổi trạng thái của tài khoản hệ thống.");
         protectLastAdmin(target, target.getSystemRole(), status);
         if (target.getStatus() != status) {
             target.setStatus(status); invalidate(target);
@@ -61,9 +66,13 @@ public class AdminUserService {
     @Transactional
     public UserResponse updateUserRole(UUID adminId, UUID targetId, SystemRole role, long expectedVersion) {
         lockAdministration(); validateAdmin(adminId);
+        if (SystemAccounts.isSystemAccount(targetId))
+            throw new ConflictError("Không thể thay đổi quyền của tài khoản hệ thống.");
         if (adminId.equals(targetId) && role != SystemRole.ADMIN)
             throw new AuthorizationError("Không thể tự hạ quyền quản trị.");
         User target = target(targetId, expectedVersion);
+        if (SystemAccounts.isSystemAccount(target))
+            throw new ConflictError("Không thể thay đổi quyền của tài khoản hệ thống.");
         protectLastAdmin(target, role, target.getStatus());
         if (target.getSystemRole() != role) {
             target.setSystemRole(role); invalidate(target);

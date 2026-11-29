@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchAiStudioMetrics, type AiStudioMetricsResponse } from './admin-api';
+import { formatAdminPercent, formatAdminTimestamp } from './admin-format';
 import { AiMeasurements } from './components/ai-measurements';
 import { AiKeyChecks } from './components/ai-key-checks';
 import { AiAdmissionControl } from './components/ai-admission-control';
@@ -14,13 +15,13 @@ interface SummaryProps {
 }
 
 function StudioSummary({ data }: SummaryProps) {
-  const successText = data.summary.overallSuccessRate != null ? `${data.summary.overallSuccessRate}%` : '—';
+  const successText = formatAdminPercent(data.summary.overallSuccessRate);
   return (
     <div className="ai-studio-summary-card">
       <div className="ai-studio-kpi-grid">
         <div className="ai-kpi-card">
           <div className="ai-kpi-card__icon ai-kpi-card__icon--blue">
-            <span className="material-symbols-outlined">analytics</span>
+            <span className="material-symbols-outlined" aria-hidden="true">analytics</span>
           </div>
           <div className="ai-kpi-card__info">
             <span className="ai-kpi-card__label">Mẫu đo thu thập</span>
@@ -31,7 +32,7 @@ function StudioSummary({ data }: SummaryProps) {
         </div>
         <div className="ai-kpi-card">
           <div className="ai-kpi-card__icon ai-kpi-card__icon--green">
-            <span className="material-symbols-outlined">check_circle</span>
+            <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
           </div>
           <div className="ai-kpi-card__info">
             <span className="ai-kpi-card__label">Tỷ lệ thành công</span>
@@ -40,7 +41,7 @@ function StudioSummary({ data }: SummaryProps) {
         </div>
         <div className="ai-kpi-card">
           <div className="ai-kpi-card__icon ai-kpi-card__icon--amber">
-            <span className="material-symbols-outlined">dataset</span>
+            <span className="material-symbols-outlined" aria-hidden="true">dataset</span>
           </div>
           <div className="ai-kpi-card__info">
             <span className="ai-kpi-card__label">Trạng thái dữ liệu</span>
@@ -52,13 +53,13 @@ function StudioSummary({ data }: SummaryProps) {
       </div>
       <div className="ai-studio-meta-banner">
         <p className="ai-studio-meta-line">
-          Độ đầy đủ: {data.completeness} · Cập nhật: {data.updatedAt} · Registry: {data.registryStatus}
+          Độ đầy đủ: {data.completeness} · Cập nhật: {formatAdminTimestamp(data.updatedAt)} · Registry: {data.registryStatus}
         </p>
         <p className="ai-studio-meta-line">
-          Thu thập từ: {data.retainedFrom ?? '—'} · Tỷ lệ thành công: {data.summary.overallSuccessRate ?? '—'}%
+          Thu thập từ: {formatAdminTimestamp(data.retainedFrom)} · Tỷ lệ thành công: {successText}
         </p>
         <p className="ai-studio-routing-banner">
-          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>alt_route</span>
+          <span className="material-symbols-outlined" style={{ fontSize: '18px' }} aria-hidden="true">alt_route</span>
           <span>
             Luồng sinh nội dung: {data.primaryProvider ?? data.activeProvider ?? 'chưa rõ'} · Mô hình: {data.activeModel ?? 'chưa rõ'}
             {' → dự phòng: '}{data.fallbackProvider ?? 'không cấu hình'}{data.fallbackModel ? ` · ${data.fallbackModel}` : ''}
@@ -125,7 +126,7 @@ export function AdminAiStudioPage() {
                 value={model} options={modelFilterOptions(data)} onChange={setModel} />
             </label>
             <button className="ai-studio-btn-refresh" disabled={isFetching} onClick={() => void refetch()}>
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>refresh</span>
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }} aria-hidden="true">refresh</span>
               <span>Tải lại</span>
             </button>
           </div>
