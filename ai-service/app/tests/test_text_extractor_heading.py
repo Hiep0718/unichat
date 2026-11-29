@@ -2,7 +2,6 @@
 
 from app.services.text_extractor import (
     _is_heading_heuristic,
-    extract_blocks,
     extract_txt_blocks,
 )
 

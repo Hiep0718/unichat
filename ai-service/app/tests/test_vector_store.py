@@ -5,10 +5,10 @@ import pytest
 from app.services import vector_store
 from app.services.chunker import CHUNKING_VERSION, ChunkResult
 from app.services.vector_store import (
-    VectorStoreUnavailableError,
     VectorStoreIncompleteError,
-    get_document_chunks_exact,
+    VectorStoreUnavailableError,
     get_chroma_client,
+    get_document_chunks_exact,
     get_embedding_model,
     store_document_chunks,
 )

@@ -1,13 +1,13 @@
 """Unit tests for Adaptive Retrieval v1 specification compliance."""
 
 from fastapi.testclient import TestClient
-import pytest
 
 from app.core.rag.citation_validator import validate_citations
 from app.core.rag.intent_detector import IntentEnum, detect_intent, get_config_hash
 from app.core.rag.retrieval_trace import RetrievalTrace, record_trace
 from app.core.security import verify_service_jwt
 from app.main import create_app
+from app.tests.plan_v2_fixtures import payload
 
 _test_app = create_app()
 _test_app.dependency_overrides[verify_service_jwt] = lambda: {"requestId": "req-test"}
@@ -67,9 +67,6 @@ def test_liveness_and_readiness_endpoints() -> None:
     res_ready = client.get("/internal/v1/health/ready")
     assert res_ready.status_code == 200
     assert res_ready.json()["service"] == "ai-service"
-
-
-from app.tests.plan_v2_fixtures import payload
 
 
 def test_retrieval_answer_clarify_flow() -> None:

@@ -10,13 +10,11 @@ from app.evaluation.question_generator import generate_draft_dataset
 from app.evaluation.report import generate_markdown_report
 from app.evaluation.storage import EvaluationStore
 from app.services.reingest import reingest_all_from_storage
+from app.services.sync_tracker import global_sync_tracker
+from app.services.vector_store import COLLECTION_V2, get_chroma_client, get_or_create_collection
 
 router = APIRouter()
 store = EvaluationStore()
-
-
-from app.services.sync_tracker import global_sync_tracker
-from app.services.vector_store import COLLECTION_V2, get_chroma_client, get_or_create_collection
 
 
 @router.post("/eval/sync-storage")
@@ -58,12 +56,13 @@ def get_vector_status(workspaceId: str | None = None) -> dict[str, Any]:
             res = col.get(where={"workspace_id": workspaceId})
             workspace_chunks = len(res.get("ids", [])) if res else 0
 
+        visible_chunks = workspace_chunks if workspaceId else total_chunks
         return {
             "workspaceId": workspaceId,
             "totalChunksInDb": total_chunks,
             "workspaceChunksInDb": workspace_chunks,
             "isVectorDbReady": (workspace_chunks > 0 or total_chunks > 0),
-            "message": f"Kho Vector DB hiện có {workspace_chunks if workspaceId else total_chunks} chunks.",
+            "message": f"Kho Vector DB hiện có {visible_chunks} chunks.",
         }
     except Exception as e:
         return {
@@ -114,4 +113,4 @@ def get_run_report_endpoint(runId: str) -> dict[str, str]:
         report_md = generate_markdown_report(runId, store=store)
         return {"run_id": runId, "report": report_md}
     except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Report generation failed: {e}")
+        raise HTTPException(status_code=404, detail=f"Report generation failed: {e}") from e

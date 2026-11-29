@@ -24,7 +24,11 @@ class SyncTracker:
             self.processed_files = 0
             self.total_files = total_files
             self.processed_chunks = 0
-            self.message = f"Đang khởi tạo đồng bộ {total_files} tài liệu..." if total_files > 0 else "Đang kiểm tra tài liệu..."
+            self.message = (
+                f"Đang khởi tạo đồng bộ {total_files} tài liệu..."
+                if total_files > 0
+                else "Đang kiểm tra tài liệu..."
+            )
             self.last_error = None
 
     def set_total_files(self, total_files: int) -> None:
@@ -33,7 +37,9 @@ class SyncTracker:
             if self.is_syncing:
                 self.message = f"Phát hiện {total_files} tài liệu cần đồng bộ..."
 
-    def update_file_progress(self, current_file: str, processed_files: int, added_chunks: int) -> None:
+    def update_file_progress(
+        self, current_file: str, processed_files: int, added_chunks: int
+    ) -> None:
         with self._lock:
             self.current_file = current_file
             self.processed_files = processed_files

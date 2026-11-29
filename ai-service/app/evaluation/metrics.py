@@ -22,8 +22,9 @@ def paired_bootstrap_ci(
     n = len(baseline_scores)
     diffs: list[float] = []
 
+    rng = random.Random(42)  # noqa: S311
     for _ in range(n_bootstrap):
-        indices = [random.randint(0, n - 1) for _ in range(n)]
+        indices = [rng.randint(0, n - 1) for _ in range(n)]
         b_sample = [baseline_scores[i] for i in indices]
         a_sample = [adaptive_scores[i] for i in indices]
         diff = (sum(a_sample) / n) - (sum(b_sample) / n)
@@ -69,7 +70,9 @@ def compute_aggregate_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
     mrrs = [r.get("mrr", 0.0) for r in results]
     latencies = [r.get("latency_ms", 0.0) for r in results]
 
-    answer_scores: list[float] = [float(r["answer_score"]) for r in results if r.get("answer_score") is not None]
+    answer_scores: list[float] = [
+        float(r["answer_score"]) for r in results if r.get("answer_score") is not None
+    ]
     avg_answer_score = sum(answer_scores) / len(answer_scores) if answer_scores else None
 
     return {
