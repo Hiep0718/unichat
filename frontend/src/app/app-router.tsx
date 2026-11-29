@@ -84,6 +84,7 @@ export function AppRouter() {
             <Route path="/chat" element={<ChatRedirect />} />
             <Route path="/workspaces" element={<WorkspaceListPage />} />
             <Route path="/work-chat" element={<WorkChatPage />} />
+            <Route path="/messages" element={<Navigate to="/work-chat" replace />} />
             <Route path="/users/:userId" element={<ProfilePage />} />
             <Route path="/account" element={<AccountPage />} />
           </Route>
@@ -131,6 +132,7 @@ export function AppRouter() {
 }
 
 import { LoadingScreen } from '../components/loading-screen';
+import { pickChatWorkspace } from '../features/workspaces/pick-chat-workspace';
 import { useWorkspaces } from '../features/workspaces/workspace-hooks';
 
 /** Simple centered loading indicator. */
@@ -140,7 +142,7 @@ function PageLoader() {
 
 /**
  * Intelligent redirect for global /chat route.
- * Directs to the active workspace's chat, or first group's chat, or workspaces list.
+ * Directs to an AI-enabled workspace with ready documents, or workspaces list.
  */
 function ChatRedirect() {
   const { data: groupPage, isLoading } = useWorkspaces(0);
@@ -149,20 +151,15 @@ function ChatRedirect() {
   }
 
   const groups = groupPage?.content ?? [];
-  let targetId: string | undefined;
+  let lastId: string | null = null;
 
   try {
-    const lastId = localStorage.getItem('unichat_active_workspace_id');
-    if (lastId && groups.some((g) => g.id === lastId)) {
-      targetId = lastId;
-    }
+    lastId = localStorage.getItem('unichat_active_workspace_id');
   } catch {
     // Ignore localStorage access failures
   }
 
-  if (!targetId && groups.length > 0) {
-    targetId = groups[0]?.id;
-  }
+  const targetId = pickChatWorkspace(groups, lastId);
 
   if (targetId) {
     return <Navigate to={`/workspaces/${targetId}/chat`} replace />;
