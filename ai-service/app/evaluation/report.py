@@ -8,7 +8,9 @@ from app.evaluation.metrics import compute_aggregate_metrics, paired_bootstrap_c
 from app.evaluation.storage import EvaluationStore
 
 
-def export_grading_sheet(run_id: str, output_path: Path, store: EvaluationStore | None = None) -> Path:
+def export_grading_sheet(
+    run_id: str, output_path: Path, store: EvaluationStore | None = None
+) -> Path:
     """Export results needing manual answer grading (Pass 1 -> Pass 2) (R-14)."""
     st = store or EvaluationStore()
     results = st.load_results(run_id)
@@ -30,7 +32,9 @@ def export_grading_sheet(run_id: str, output_path: Path, store: EvaluationStore 
     return output_path
 
 
-def import_grading_sheet(run_id: str, input_path: Path, store: EvaluationStore | None = None) -> None:
+def import_grading_sheet(
+    run_id: str, input_path: Path, store: EvaluationStore | None = None
+) -> None:
     """Import manually graded answer scores back into run results (Pass 2) (R-14)."""
     st = store or EvaluationStore()
     results = st.load_results(run_id)
@@ -72,7 +76,26 @@ def generate_markdown_report(run_id: str, store: EvaluationStore | None = None) 
     a_hits = [1.0 if r.get("source_hit") else 0.0 for r in adaptive_res]
     mean_diff, ci_lo, ci_hi = paired_bootstrap_ci(b_hits, a_hits)
 
-    note = "> [!NOTE]\n> Status: Answer Score - Pending manual grading (R-14 Pass 1 complete).\n" if a_metrics.get("pending_manual_grading") else ""
+    note = (
+        "> [!NOTE]\n> Status: Answer Score - Pending manual grading (R-14 Pass 1 complete).\n"
+        if a_metrics.get("pending_manual_grading")
+        else ""
+    )
+    b_int = b_metrics.get("intent_accuracy", 0)
+    a_int = a_metrics.get("intent_accuracy", 0)
+    b_hit = b_metrics.get("source_hit_rate", 0)
+    a_hit = a_metrics.get("source_hit_rate", 0)
+    b_cit = b_metrics.get("citation_accuracy", 0)
+    a_cit = a_metrics.get("citation_accuracy", 0)
+    b_mrr = b_metrics.get("mean_mrr", 0)
+    a_mrr = a_metrics.get("mean_mrr", 0)
+    b_p50 = b_metrics.get("latency_p50", 0)
+    a_p50 = a_metrics.get("latency_p50", 0)
+    b_p95 = b_metrics.get("latency_p95", 0)
+    a_p95 = a_metrics.get("latency_p95", 0)
+    b_ans = b_metrics.get("avg_answer_score") or "N/A"
+    a_ans = a_metrics.get("avg_answer_score") or "N/A"
+    hit_ci = f"Diff: {mean_diff:+.2f} [{ci_lo:+.2f}, {ci_hi:+.2f}]"
 
     report = f"""# Evaluation Report — Run {run_id}
 
@@ -86,12 +109,12 @@ def generate_markdown_report(run_id: str, store: EvaluationStore | None = None) 
 
 | Metric | Baseline (v1) | Adaptive (v2) | Delta / Paired CI (95%) |
 |---|---|---|---|
-| Intent Accuracy | {b_metrics.get('intent_accuracy', 0):.2%} | {a_metrics.get('intent_accuracy', 0):.2%} | +{(a_metrics.get('intent_accuracy', 0) - b_metrics.get('intent_accuracy', 0)):.2%} |
-| Source Hit Rate | {b_metrics.get('source_hit_rate', 0):.2%} | {a_metrics.get('source_hit_rate', 0):.2%} | Diff: {mean_diff:+.2f} [{ci_lo:+.2f}, {ci_hi:+.2f}] |
-| Citation Accuracy | {b_metrics.get('citation_accuracy', 0):.2%} | {a_metrics.get('citation_accuracy', 0):.2%} | +{(a_metrics.get('citation_accuracy', 0) - b_metrics.get('citation_accuracy', 0)):.2%} |
-| Mean MRR | {b_metrics.get('mean_mrr', 0):.3f} | {a_metrics.get('mean_mrr', 0):.3f} | +{(a_metrics.get('mean_mrr', 0) - b_metrics.get('mean_mrr', 0)):.3f} |
-| Latency p50 | {b_metrics.get('latency_p50', 0):.1f} ms | {a_metrics.get('latency_p50', 0):.1f} ms | - |
-| Latency p95 | {b_metrics.get('latency_p95', 0):.1f} ms | {a_metrics.get('latency_p95', 0):.1f} ms | - |
-| Avg Answer Score | {b_metrics.get('avg_answer_score') or 'N/A'} | {a_metrics.get('avg_answer_score') or 'N/A'} | - |
+| Intent Accuracy | {b_int:.2%} | {a_int:.2%} | +{(a_int - b_int):.2%} |
+| Source Hit Rate | {b_hit:.2%} | {a_hit:.2%} | {hit_ci} |
+| Citation Accuracy | {b_cit:.2%} | {a_cit:.2%} | +{(a_cit - b_cit):.2%} |
+| Mean MRR | {b_mrr:.3f} | {a_mrr:.3f} | +{(a_mrr - b_mrr):.3f} |
+| Latency p50 | {b_p50:.1f} ms | {a_p50:.1f} ms | - |
+| Latency p95 | {b_p95:.1f} ms | {a_p95:.1f} ms | - |
+| Avg Answer Score | {b_ans} | {a_ans} | - |
 """
     return report

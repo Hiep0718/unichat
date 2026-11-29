@@ -5,7 +5,7 @@ Independent of PostgreSQL — stores evaluation metadata, JSONL results, and ful
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,7 @@ class EvaluationRun:
     dataset_version: str
     strategy_version: str
     config_hash: str
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     completed_at: str | None = None
     status: str = "IN_PROGRESS"
     total_cases: int = 0
@@ -55,7 +55,13 @@ class EvaluationStore:
         self.datasets_dir = self.base_dir / "datasets"
         self.reports_dir = self.base_dir / "reports"
 
-        for d in (self.runs_dir, self.results_dir, self.traces_dir, self.datasets_dir, self.reports_dir):
+        for d in (
+            self.runs_dir,
+            self.results_dir,
+            self.traces_dir,
+            self.datasets_dir,
+            self.reports_dir,
+        ):
             d.mkdir(parents=True, exist_ok=True)
 
     def save_run(self, run: EvaluationRun) -> Path:

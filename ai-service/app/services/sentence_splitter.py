@@ -27,7 +27,7 @@ ABBREVIATIONS = (
 )
 
 # Placeholder token to avoid splitting on abbreviations
-ABBR_TOKEN_PREFIX = "___ABBR_"
+ABBR_TOKEN_PREFIX = "___ABBR_"  # noqa: S105
 
 
 def split_sentences(text: str) -> list[str]:

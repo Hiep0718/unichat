@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import structlog
 
-from app.evaluation.storage import EvaluationResult, EvaluationRun, EvaluationStore
+from app.evaluation.storage import EvaluationResult, EvaluationStore
 
 logger = structlog.get_logger(__name__)
 
@@ -68,7 +68,8 @@ class EvaluationRunner:
                 answer_score=None,
             )
         except httpx.HTTPStatusError as e:
-            if e.response.status_code in (429, 500, 502, 503) and retries < self.MAX_RETRIES_PER_CASE:
+            retryable = e.response.status_code in (429, 500, 502, 503)
+            if retryable and retries < self.MAX_RETRIES_PER_CASE:
                 backoff_sec = (2 ** retries) * 5
                 logger.warning(
                     "API throttled/errored, applying backoff retry",
@@ -85,7 +86,7 @@ class EvaluationRunner:
         run_id: str,
         dataset: list[dict[str, Any]],
     ) -> list[EvaluationResult]:
-        """Run paired evaluation dataset across BASELINE and ADAPTIVE branches with checkpointing."""
+        """Run paired dataset across BASELINE and ADAPTIVE branches with checkpointing."""
         logger.info("Starting paired evaluation run", run_id=run_id, total_cases=len(dataset))
 
         # Check existing results for resume capability
@@ -110,6 +111,10 @@ class EvaluationRunner:
 
             if (i + 1) % self.CHECKPOINT_INTERVAL == 0 or (i + 1) == len(remaining_cases):
                 self.store.save_results(run_id, results)
-                logger.info("Evaluation checkpoint saved", run_id=run_id, completed_cases=len(results) // 2)
+                logger.info(
+                    "Evaluation checkpoint saved",
+                    run_id=run_id,
+                    completed_cases=len(results) // 2,
+                )
 
         return results
