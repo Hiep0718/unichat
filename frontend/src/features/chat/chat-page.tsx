@@ -14,7 +14,7 @@ import { useChatNotes } from './use-chat-notes';
 import { readCurrentCitation } from './read-citation';
 import { getSessionSnapshot } from '../../lib/session-store';
 import { useWorkspace } from '../workspaces/workspace-context';
-import { fetchWorkspaceDocuments } from '../documents/document-api';
+import { loadAllWorkspaceDocuments } from '../documents/load-all-documents';
 import { CreatePostModal } from '../community/components/create-post-modal';
 import type { DocumentResponse } from '../documents/document-api';
 import type { MessageItem } from './components/chat-message-item';
@@ -50,7 +50,6 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
   const notes = useChatNotes(workspaceId, chat.conversationId, chat.messages);
   const [documents, setDocuments] = useState<DocumentResponse[]>([]);
   const [documentTotal, setDocumentTotal] = useState<number | undefined>(undefined);
-  const [singlePageCorpus, setSinglePageCorpus] = useState(false);
   const [selected, setSelected] = useState<CitationItem | null>(null);
   const [studio, setStudio] = useState(false);
   const [citationError, setCitationError] = useState<string | null>(null);
@@ -59,16 +58,14 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
   useEffect(() => {
     const lifecycle = { active: true };
     if (!workspaceId) return;
-    void fetchWorkspaceDocuments(workspaceId, 0, 20).then((page) => {
+    void loadAllWorkspaceDocuments(workspaceId).then((corpus) => {
       if (!lifecycle.active) return;
-      setDocuments(page.content);
-      setDocumentTotal(typeof page.totalElements === 'number' ? page.totalElements : undefined);
-      setSinglePageCorpus((page.totalPages ?? 1) <= 1);
+      setDocuments(corpus.documents);
+      setDocumentTotal(corpus.totalElements);
     }).catch(() => {
       if (!lifecycle.active) return;
       setDocuments([]);
       setDocumentTotal(undefined);
-      setSinglePageCorpus(false);
     });
     return () => { lifecycle.active = false; };
   }, [workspaceId]);
@@ -88,7 +85,9 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
     catch (failure: unknown) { if (generation === getSessionSnapshot().generation) setCitationError(failure instanceof Error ? failure.message : 'Không mở được nguồn'); }
   };
   const policyBlocked = workspace.workspace?.cloudAllowed === false;
-  const readySources = singlePageCorpus ? documents.filter((item) => item.status === 'PROCESSED').length : undefined;
+  const readySources = documentTotal !== undefined
+    ? documents.filter((item) => item.status === 'PROCESSED').length
+    : undefined;
   const send = (question: string, expanded = false) => {
     if (!workspaceId || policyBlocked) return;
     scroll.pinToBottom();

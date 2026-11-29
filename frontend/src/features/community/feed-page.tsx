@@ -6,7 +6,7 @@
  * Route: /feed
  */
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
 import { PageHeader } from '../../components/page-header';
@@ -37,12 +37,25 @@ const SCOPES: readonly { id: FeedScope; label: string; icon: string }[] = [
   { id: 'SAVED', label: 'Đã lưu', icon: 'bookmark' },
 ];
 
+const VALID_SORTS: ReadonlySet<FeedSort> = new Set(['UNANSWERED', 'NEW', 'MINE']);
+const VALID_SCOPES: ReadonlySet<FeedScope> = new Set(['JOINED', 'SAVED']);
+
+function parseSortParam(raw: string | null): FeedSort {
+  return raw && VALID_SORTS.has(raw as FeedSort) ? (raw as FeedSort) : 'NEW';
+}
+
+function parseScopeParam(raw: string | null): FeedScope {
+  return raw && VALID_SCOPES.has(raw as FeedScope) ? (raw as FeedScope) : 'JOINED';
+}
+
 export function FeedPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [posts, setPosts] = useState<FeedPostResponse[]>([]);
-  const [scope, setScope] = useState<FeedScope>('JOINED');
-  const [view, setView] = useState<FeedSort>('UNANSWERED');
+  const scope = parseScopeParam(searchParams.get('scope'));
+  const view = parseSortParam(searchParams.get('sort'));
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -116,17 +129,24 @@ export function FeedPage() {
   const isSearching = query.trim().length >= 2;
 
   const openPost = (workspaceId: string, postId: string) =>
-    navigate(`/feed/posts/${postId}?workspaceId=${workspaceId}`);
+    navigate(`/feed/posts/${postId}?workspaceId=${workspaceId}`, {
+      state: { fromFeed: `${location.pathname}${location.search}` },
+    });
 
   const changeScope = (next: FeedScope) => {
     if (next === scope) return;
-    setScope(next);
+    const nextParams = new URLSearchParams(searchParams);
+    if (next === 'JOINED') nextParams.delete('scope');
+    else nextParams.set('scope', next);
+    setSearchParams(nextParams, { replace: true });
     setPage(0);
   };
 
   const changeView = (next: FeedSort) => {
     if (next === view) return;
-    setView(next);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('sort', next);
+    setSearchParams(nextParams, { replace: true });
     setPage(0);
   };
 
@@ -158,11 +178,13 @@ export function FeedPage() {
           ))}
         </nav>
 
-        <main className="feed-page__main">
+        <div className="feed-page__main">
           <header className="feed-page__header">
             <div className="feed-page__search">
               <Icon name="search" size={19} />
               <input
+                id="feed-search-input"
+                name="q"
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -227,7 +249,7 @@ export function FeedPage() {
               </button>
             </nav>
           )}
-        </main>
+        </div>
 
         <FeedSidebar
           stats={stats}

@@ -112,18 +112,14 @@ export const workspaceApi = {
   },
 
   /**
-   * Fetch documents inside a workspace.
+   * Fetch documents inside a workspace (defaults to 100 items and walks pages
+   * when no explicit page was requested so libraries >20 files are not truncated).
    */
   async getWorkspaceDocuments(
     workspaceId: string,
     params: PaginationParams = {}
   ): Promise<PageResponse<DocumentItem>> {
-    const page = params.page ?? 0;
-    const size = params.size ?? 20;
-    const res = await fetchJson<PageResponse<any>>(
-      `/workspaces/${workspaceId}/documents?page=${page}&size=${size}`
-    );
-    const content = (res.content || []).map((doc: any) => ({
+    const mapRow = (doc: any): DocumentItem => ({
       ...doc,
       id: doc.id,
       name: doc.name || doc.originalName || 'Tài liệu',
@@ -134,8 +130,24 @@ export const workspaceApi = {
       chunkCount: doc.chunkCount ?? doc.pageOrBlockCount ?? 0,
       createdAt: doc.createdAt,
       failureReason: doc.failureReason || doc.rejectionReason,
-    }));
-    return { ...res, content };
+    });
+    const page = params.page ?? 0;
+    const size = params.size ?? 100;
+    const first = await fetchJson<PageResponse<any>>(
+      `/workspaces/${workspaceId}/documents?page=${page}&size=${size}`
+    );
+    const items: DocumentItem[] = (first.content || []).map(mapRow);
+    const totalPages = first.totalPages ?? 1;
+    if (params.page === undefined && totalPages > 1) {
+      const limit = Math.min(totalPages, 10);
+      for (let p = 1; p < limit; p += 1) {
+        const next = await fetchJson<PageResponse<any>>(
+          `/workspaces/${workspaceId}/documents?page=${p}&size=${size}`
+        );
+        items.push(...(next.content || []).map(mapRow));
+      }
+    }
+    return { ...first, content: items };
   },
 
   /**

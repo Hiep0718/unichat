@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchJson } from '../../lib/api-client';
 import { getSessionSnapshot } from '../../lib/session-store';
 import { SelectMenu } from '../../components/select-menu';
+import { formatAdminDurationMs, formatAdminTimestamp } from './admin-format';
 
 interface Metrics {
   readonly status: string;
@@ -63,9 +64,9 @@ export function AdminMetricPage() {
       {data && (
         <>
           <div className="admin-page__meta-badge">
-            <span className="material-symbols-outlined" style={{ fontSize: '18px', color: '#2563eb' }}>info</span>
+            <span className="material-symbols-outlined" style={{ fontSize: '18px', color: '#2563eb' }} aria-hidden="true">info</span>
             <p className="admin-page__meta" style={{ margin: 0 }}>
-              {data.status} · {data.sampleCount} mẫu · {data.completeness} · Cập nhật {data.updatedAt}
+              {data.status === 'AVAILABLE' ? 'Sẵn sàng' : 'Chưa có mẫu'} · {data.sampleCount} mẫu · {data.completeness === 'COMPLETE' ? 'Đầy đủ' : 'Một phần'} · Cập nhật {formatAdminTimestamp(data.updatedAt)}
             </p>
           </div>
 
@@ -73,8 +74,8 @@ export function AdminMetricPage() {
             <div className="admin-metrics-kpi-card">
               <span className="admin-metrics-kpi-label">Người dùng hệ thống</span>
               <span className="admin-metrics-kpi-value admin-metrics-kpi-value--blue">{data.totalUsers}</span>
-              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                {data.activeUsers} hoạt động · {data.lockedUsers} bị khóa · {data.adminUsers} admin
+              <span style={{ fontSize: '0.8rem', color: 'var(--chu-phu, #64748b)' }}>
+                {data.activeUsers} hoạt động · {data.lockedUsers} bị khóa · {data.adminUsers} quản trị
               </span>
             </div>
 
@@ -89,7 +90,7 @@ export function AdminMetricPage() {
             <div className="admin-metrics-kpi-card">
               <span className="admin-metrics-kpi-label">Hội thoại AI hoàn tất</span>
               <span className="admin-metrics-kpi-value admin-metrics-kpi-value--green">{data.chatCompleted}</span>
-              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--chu-phu, #64748b)' }}>
                 {data.chatFailed} lỗi · {data.chatCancelled} bị hủy
               </span>
             </div>
@@ -97,10 +98,10 @@ export function AdminMetricPage() {
             <div className="admin-metrics-kpi-card">
               <span className="admin-metrics-kpi-label">Hiệu năng TTFT / p95</span>
               <span className="admin-metrics-kpi-value admin-metrics-kpi-value--amber">
-                {data.ttftMs ?? '—'} <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>ms</span>
+                {formatAdminDurationMs(data.ttftMs)}
               </span>
-              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                Độ trễ p95: {data.p95LatencyMs ?? '—'} ms ({data.latencySampleCount} mẫu)
+              <span style={{ fontSize: '0.8rem', color: 'var(--chu-phu, #64748b)' }}>
+                Độ trễ p95: {formatAdminDurationMs(data.p95LatencyMs)} ({data.latencySampleCount} mẫu)
               </span>
             </div>
           </div>
@@ -108,7 +109,7 @@ export function AdminMetricPage() {
           <div className="admin-page__card">
             <h3>Chi tiết đo lường hệ thống</h3>
             <dl>
-              <dt>Người dùng / ACTIVE / khóa / ADMIN</dt>
+              <dt>Tổng người dùng / Hoạt động / Đã khóa / Quản trị</dt>
               <dd>
                 {data.totalUsers} / {data.activeUsers} / {data.lockedUsers} / {data.adminUsers}
               </dd>
@@ -120,21 +121,21 @@ export function AdminMetricPage() {
               <dd>
                 {data.chatCompleted} / {data.chatFailed} / {data.chatCancelled}
               </dd>
-              <dt>ANSWER / CLARIFY / REFUSE</dt>
+              <dt>Trả lời / Làm rõ / Từ chối</dt>
               <dd>
                 {data.answerCount} / {data.clarifyCount} / {data.refusalCount}
               </dd>
               <dt>Độ trễ p95</dt>
               <dd>
-                {data.p95LatencyMs ?? '—'} ms ({data.latencySampleCount} mẫu)
+                {formatAdminDurationMs(data.p95LatencyMs)} ({data.latencySampleCount} mẫu)
               </dd>
               <dt>TTFT trung bình</dt>
               <dd>
-                {data.ttftMs ?? '—'} ms ({data.ttftSampleCount} mẫu)
+                {formatAdminDurationMs(data.ttftMs)} ({data.ttftSampleCount} mẫu)
               </dd>
             </dl>
           </div>
-          <p className="admin-page__meta">Dữ liệu giữ từ: {data.retainedFrom ?? '—'}</p>
+          <p className="admin-page__meta">Dữ liệu giữ từ: {formatAdminTimestamp(data.retainedFrom)}</p>
         </>
       )}
     </section>

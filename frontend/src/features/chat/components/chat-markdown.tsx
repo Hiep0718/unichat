@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { MermaidDiagram } from './mermaid-diagram';
+import { prepareCitedMarkdown } from './citation-renumber';
 import type { CitationItem } from '../chat-api';
 import 'katex/dist/katex.min.css';
 
@@ -16,8 +17,7 @@ interface ChatMarkdownProps {
 
 /** Renders escaped Markdown/math while turning citations into interactive badges and denying unsafe URLs. */
 export function ChatMarkdown({ content, provisional = false, citations, onSelectCitation }: ChatMarkdownProps) {
-  // Convert standalone bracket markers [1], [2] to relative anchor links [[1]](#citation-1)
-  const processedContent = content.replace(/(?<!\[)\[(\d+)\](?!\()/g, '[[$1]](#citation-$1)');
+  const { markdown: processedContent, uniqueCitations } = prepareCitedMarkdown(content, citations, provisional);
 
   return <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { trust: false, strict: 'error' }]]}
     skipHtml components={{
@@ -25,9 +25,9 @@ export function ChatMarkdown({ content, provisional = false, citations, onSelect
       a: ({ href, children }) => {
         if (href?.startsWith('#citation-')) {
           const citationId = href.replace('#citation-', '');
-          const citation = citations?.find(
-            (c, idx) => c.citationId === citationId || String(idx + 1) === citationId
-          );
+          const index = Number(citationId) - 1;
+          const citation = (Number.isInteger(index) && index >= 0 ? uniqueCitations[index] : undefined)
+            ?? citations?.find((c, idx) => c.citationId === citationId || String(idx + 1) === citationId);
           return <button
             type="button"
             className="chat-citation-badge"

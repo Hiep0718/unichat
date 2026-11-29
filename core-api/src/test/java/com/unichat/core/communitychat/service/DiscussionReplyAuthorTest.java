@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.unichat.core.communitychat.api.ReplyResponse;
+import com.unichat.core.communitychat.domain.BookmarkRepository;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReply;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
@@ -63,7 +64,8 @@ class DiscussionReplyAuthorTest {
 
         service = new DiscussionService(discussionRepository, replyRepository, memberRepository,
                 userRepository, mock(WorkspaceRepository.class), mock(ApplicationEventPublisher.class),
-                mock(PostAttachmentService.class), mock(MentionResolver.class), reactionService);
+                mock(PostAttachmentService.class), mock(MentionResolver.class), reactionService,
+                mock(BookmarkRepository.class));
 
         when(memberRepository.findByWorkspaceIdAndUserIdAndStatus(
                 workspaceId, readerId, WorkspaceMemberStatus.ACTIVE))

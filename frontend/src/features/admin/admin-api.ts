@@ -11,6 +11,7 @@ export interface UserItem {
   displayName?: string;
   systemRole: SystemRole;
   status: UserStatus;
+  systemAccount?: boolean;
   createdAt: string;
   version: number;
 }
@@ -127,6 +128,8 @@ export interface AdminAuditEvent {
   targetType: string;
   outcome: string;
   actorId: string | null;
+  actorEmail?: string | null;
+  actorDisplayName?: string | null;
   targetId: string | null;
   requestId: string;
 }

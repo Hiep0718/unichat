@@ -3,6 +3,7 @@ package com.unichat.core.user.api;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.unichat.core.user.domain.SystemAccounts;
 import com.unichat.core.user.domain.SystemRole;
 import com.unichat.core.user.domain.User;
 import com.unichat.core.user.domain.UserStatus;
@@ -21,6 +22,8 @@ public record UserResponse(
         String avatarColor,
         SystemRole systemRole,
         UserStatus status,
+        /** True for built-in non-human platform identities that cannot be locked or promoted. */
+        boolean systemAccount,
         Instant createdAt,
         long version
 ) {
@@ -34,6 +37,7 @@ public record UserResponse(
                 u.getAvatarColor() == null ? null : u.getAvatarColor().key(),
                 u.getSystemRole(),
                 u.getStatus(),
+                SystemAccounts.isSystemAccount(u),
                 u.getCreatedAt(),
                 u.getVersion()
         );

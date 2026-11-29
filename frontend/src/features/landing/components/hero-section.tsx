@@ -94,7 +94,7 @@ function HeroDemo() {
         <span className="demo__dot demo__dot--green" />
         <span className="demo__url">
           <Icon name="lock" size={12} />
-          unichat.vn/workspace
+          unichat.id.vn/workspaces
         </span>
       </div>
 

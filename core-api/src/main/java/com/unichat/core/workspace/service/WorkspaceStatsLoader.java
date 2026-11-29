@@ -72,6 +72,8 @@ public class WorkspaceStatsLoader {
 
         Map<UUID, Long> documents = countsFrom(
                 documentRepository.countGroupedByWorkspaceIds(workspaceIds));
+        Map<UUID, Long> readyDocuments = countsFrom(
+                documentRepository.countReadyGroupedByWorkspaceIds(workspaceIds));
         Map<UUID, Long> members = countsFrom(
                 memberRepository.countGroupedByWorkspaceIds(workspaceIds, WorkspaceMemberStatus.ACTIVE));
         Map<UUID, Long> recentPosts = countsFrom(
@@ -87,6 +89,7 @@ public class WorkspaceStatsLoader {
         for (UUID id : workspaceIds) {
             stats.put(id, new WorkspaceCardStats(
                     documents.getOrDefault(id, 0L),
+                    readyDocuments.getOrDefault(id, 0L),
                     members.getOrDefault(id, 0L),
                     recentPosts.getOrDefault(id, 0L),
                     posts.getOrDefault(id, 0L),

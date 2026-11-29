@@ -28,6 +28,8 @@ import org.springframework.data.domain.Pageable;
 
 import com.unichat.core.communitychat.api.CreateDiscussionRequest;
 import com.unichat.core.communitychat.api.DiscussionResponse;
+import com.unichat.core.communitychat.domain.Bookmark;
+import com.unichat.core.communitychat.domain.BookmarkRepository;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
@@ -51,6 +53,7 @@ class DiscussionAiAnswerMarkerTest {
 
     private DiscussionRepository discussionRepository;
     private DiscussionReplyRepository replyRepository;
+    private BookmarkRepository bookmarkRepository;
     private ReactionService reactionService;
     private PostAttachmentService attachmentService;
     private DiscussionService service;
@@ -65,6 +68,7 @@ class DiscussionAiAnswerMarkerTest {
     void setUp() {
         discussionRepository = mock(DiscussionRepository.class);
         replyRepository = mock(DiscussionReplyRepository.class);
+        bookmarkRepository = mock(BookmarkRepository.class);
         reactionService = mock(ReactionService.class);
         attachmentService = mock(PostAttachmentService.class);
         WorkspaceMemberRepository memberRepository = mock(WorkspaceMemberRepository.class);
@@ -78,7 +82,8 @@ class DiscussionAiAnswerMarkerTest {
                 mock(ApplicationEventPublisher.class),
                 attachmentService,
                 mock(MentionResolver.class),
-                reactionService);
+                reactionService,
+                bookmarkRepository);
 
         when(memberRepository.findByWorkspaceIdAndUserIdAndStatus(
                 workspaceId, readerId, WorkspaceMemberStatus.ACTIVE))
@@ -87,6 +92,7 @@ class DiscussionAiAnswerMarkerTest {
 
         when(attachmentService.listForAll(anyList())).thenReturn(Map.of());
         when(reactionService.summariseAll(anyString(), anyList(), any())).thenReturn(Map.of());
+        when(bookmarkRepository.findByUserIdAndDiscussionIdIn(any(), anyList())).thenReturn(List.of());
     }
 
     /** Two posts on one page: the first answered by the assistant, the second not. */
@@ -174,6 +180,29 @@ class DiscussionAiAnswerMarkerTest {
         // Assert: a post created a statement ago has no replies, so this needs
         // no query to be right.
         assertFalse(created.hasAiAnswer());
+        assertFalse(created.isBookmarked());
         verify(replyRepository, never()).hasAiAnswer(any());
+    }
+
+    @Test
+    void shouldReportBookmarkStateInBothListingAndDetailResponses() {
+        givenAPageOfTwoPosts();
+        Bookmark saved = mock(Bookmark.class);
+        when(saved.getDiscussionId()).thenReturn(answeredId);
+        when(bookmarkRepository.findByUserIdAndDiscussionIdIn(eq(readerId), anyList()))
+                .thenReturn(List.of(saved));
+
+        Page<DiscussionResponse> list =
+                service.listDiscussions(workspaceId, readerId, null, "NEW", null, 0, 20);
+        assertTrue(list.getContent().get(0).isBookmarked());
+        assertFalse(list.getContent().get(1).isBookmarked());
+
+        Discussion post = postWithId(answeredId, "Cho tôi đề mẫu");
+        when(discussionRepository.findById(answeredId)).thenReturn(Optional.of(post));
+        when(bookmarkRepository.findByUserIdAndDiscussionId(readerId, answeredId))
+                .thenReturn(Optional.of(saved));
+
+        DiscussionResponse detail = service.getDiscussion(workspaceId, answeredId, readerId);
+        assertTrue(detail.isBookmarked());
     }
 }

@@ -4,7 +4,7 @@
  * Replaces the previous overlay modal for better performance and UX.
  */
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
 import { formatRelativeTime, formatFullDateTime } from '../../lib/format-time';
@@ -46,6 +46,11 @@ export function PostDetailPage() {
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('workspaceId');
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTarget = (() => {
+    const candidate = (location.state as { fromFeed?: unknown } | null)?.fromFeed;
+    return typeof candidate === 'string' && candidate.startsWith('/feed') ? candidate : '/feed';
+  })();
 
   const [discussion, setDiscussion] = useState<DiscussionResponse | null>(null);
   const [readToken, setReadToken] = useState(0);
@@ -154,7 +159,7 @@ export function PostDetailPage() {
     if (!workspaceId || !discussion) return;
     try {
       await deleteDiscussion(workspaceId, discussion.id);
-      navigate('/feed');
+      navigate(backTarget);
     } catch (err: unknown) {
       setEditError(err instanceof Error ? err.message : 'Không xoá được bài viết');
     }
@@ -226,7 +231,7 @@ export function PostDetailPage() {
       <div className="post-detail-error">
         <Icon name="error_outline" size={48} />
         <h2>{error ?? 'Bài viết không tồn tại'}</h2>
-        <button className="post-detail-error__btn" onClick={() => navigate('/feed')}>
+        <button className="post-detail-error__btn" onClick={() => navigate(backTarget)}>
           Quay lại Bảng tin
         </button>
       </div>
@@ -237,9 +242,9 @@ export function PostDetailPage() {
     <div className="post-detail">
       <div className="post-detail__layout">
         {/* Main content */}
-        <main className="post-detail__main">
+        <div className="post-detail__main">
           {/* Back navigation */}
-          <button className="post-detail__back" onClick={() => navigate('/feed')}>
+          <button className="post-detail__back" onClick={() => navigate(backTarget)}>
             <Icon name="arrow_back" size={20} />
             <span>Quay lại Bảng tin</span>
           </button>
@@ -451,7 +456,7 @@ export function PostDetailPage() {
               )}
             </div>
           </section>
-        </main>
+        </div>
 
         {/* Sidebar */}
         <aside className="post-detail__sidebar">
@@ -492,7 +497,7 @@ function PostDetailSkeleton() {
   return (
     <div className="post-detail">
       <div className="post-detail__layout">
-        <main className="post-detail__main">
+        <div className="post-detail__main">
           <div className="post-detail__skeleton-back" />
           <div className="post-detail__skeleton-article">
             <div className="skeleton-line skeleton-line--short" />
@@ -501,7 +506,7 @@ function PostDetailSkeleton() {
             <div className="skeleton-line" />
             <div className="skeleton-line skeleton-line--medium" />
           </div>
-        </main>
+        </div>
         <aside className="post-detail__sidebar">
           <div className="post-detail__skeleton-sidebar" />
         </aside>

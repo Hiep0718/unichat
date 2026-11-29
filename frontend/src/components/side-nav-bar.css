@@ -19,14 +19,14 @@
   transition: width var(--rail-motion), box-shadow var(--rail-motion), background 0.2s ease;
 }
 
-.side-nav:hover,
-.side-nav:has(:focus-visible),
+.side-nav:not(.side-nav--suppressed):hover,
+.side-nav:not(.side-nav--suppressed):has(:focus-visible),
 .side-nav--expanded {
   width: var(--sidebar-width);
   box-shadow: 12px 0 36px rgb(7 12 28 / 32%), 1px 0 0 rgb(255 255 255 / 10%);
 }
 
-.side-nav:hover {
+.side-nav:not(.side-nav--suppressed):hover {
   transition-delay: var(--rail-open-delay);
 }
 
@@ -330,17 +330,31 @@ button.side-nav__item:disabled {
   gap: 2px;
 }
 
-/* ---------- Section Titles (Collapse to Subtle Hairline in 68px Rail) ---------- */
+/* ---------- Section Titles (Fixed 28px Height — Zero Icon Shift on Hover) ---------- */
 
 .side-nav__section-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  padding: 6px 12px 2px;
-  min-height: 24px;
-  transition: min-height var(--transition-fast), padding var(--transition-fast), margin var(--transition-fast);
+  padding: 0 12px;
+  height: 28px;
+  min-height: 28px;
+}
+
+.side-nav__section-row::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 1px;
+  background: rgb(255 255 255 / 10%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
 }
 
 .side-nav__section {
@@ -482,7 +496,7 @@ button.side-nav__item:disabled {
   transition: opacity 0.16s ease, visibility 0.16s;
 }
 
-.side-nav:not(:hover, :has(:focus-visible), .side-nav--expanded) :is(
+.side-nav:is(:not(:hover, :has(:focus-visible), .side-nav--expanded), .side-nav--suppressed:not(.side-nav--expanded)) :is(
   .side-nav__label,
   .side-nav__brand-info,
   .side-nav__section,
@@ -495,13 +509,8 @@ button.side-nav__item:disabled {
   visibility: hidden;
 }
 
-.side-nav:not(:hover, :has(:focus-visible), .side-nav--expanded) .side-nav__section-row {
-  min-height: 0;
-  height: 1px;
-  padding: 0;
-  margin: 4px 10px;
-  background: rgb(255 255 255 / 10%);
-  overflow: hidden;
+.side-nav:is(:not(:hover, :has(:focus-visible), .side-nav--expanded), .side-nav--suppressed:not(.side-nav--expanded)) .side-nav__section-row::after {
+  opacity: 1;
 }
 
 .side-nav:hover :is(

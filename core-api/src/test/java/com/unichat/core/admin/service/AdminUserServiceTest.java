@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import com.unichat.core.auth.service.TokenService;
 import com.unichat.core.common.error.AuthorizationError;
 import com.unichat.core.common.error.ConflictError;
+import com.unichat.core.user.api.UserResponse;
 import com.unichat.core.user.domain.*;
 
 class AdminUserServiceTest {
@@ -68,6 +69,18 @@ class AdminUserServiceTest {
     void shouldRejectSelfDemotionAndSelfLock() {
         assertThrows(AuthorizationError.class, () -> service.updateUserRole(admin.getId(), admin.getId(), SystemRole.USER, 0));
         assertThrows(AuthorizationError.class, () -> service.updateUserStatus(admin.getId(), admin.getId(), UserStatus.LOCKED, 0));
+    }
+    @Test
+    void shouldRejectStatusAndRoleChangesOnSystemAccount() {
+        User bot = new User(SystemAccounts.ASSISTANT_USER_ID, "assistant@unichat.system", "!no-login",
+                SystemRole.USER, UserStatus.LOCKED, Instant.now());
+        assertTrue(UserResponse.from(bot).systemAccount());
+        assertFalse(UserResponse.from(target).systemAccount());
+        assertThrows(ConflictError.class,
+                () -> service.updateUserStatus(admin.getId(), SystemAccounts.ASSISTANT_USER_ID, UserStatus.ACTIVE, 0));
+        assertThrows(ConflictError.class,
+                () -> service.updateUserRole(admin.getId(), SystemAccounts.ASSISTANT_USER_ID, SystemRole.ADMIN, 0));
+        verifyNoInteractions(tokens, audit);
     }
     @Test
     void shouldPreserveLastActiveAdminIgnoringTemporaryLoginLock() {

@@ -38,7 +38,7 @@ export function WorkspaceSettingsPage() {
   if (!workspace) return null;
 
   return (
-    <main className="settings-page">
+    <div className="settings-page">
       <header className="settings-page__header">
         <p className="settings-page__eyebrow">Quản trị nhóm</p>
         <h1 className="settings-page__title">Cài đặt Workspace — {workspace.name}</h1>
@@ -68,7 +68,7 @@ export function WorkspaceSettingsPage() {
         {activeTab === 'privacy' && <PrivacyForm key={workspace.id} workspace={workspace} isOwner={isOwner} />}
         {activeTab === 'danger' && isOwner && <DangerZone key={workspace.id} workspace={workspace} />}
       </div>
-    </main>
+    </div>
   );
 }
 

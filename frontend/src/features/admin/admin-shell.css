@@ -155,3 +155,21 @@
   margin: 0 auto;
   padding: 24px;
 }
+
+.admin-page__header {
+  margin-bottom: 1.5rem;
+}
+
+.admin-page__header h1,
+.admin-page__header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-on-surface, var(--muc));
+  margin: 0 0 0.4rem 0;
+}
+
+.admin-page__header p {
+  font-size: 0.875rem;
+  color: var(--muc-nhat);
+  margin: 0;
+}
