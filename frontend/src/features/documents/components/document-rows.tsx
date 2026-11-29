@@ -36,6 +36,8 @@ interface DocumentRowsProps {
   readonly deleting: boolean;
   /** Receives the whole row, because the confirmation names the file. */
   readonly onDelete: (document: DocumentResponse) => void;
+  /** Opens an inline preview dialog when the member clicks a file row. */
+  readonly onPreview?: ((document: DocumentResponse) => void) | undefined;
 }
 
 export function DocumentRows({
@@ -45,6 +47,7 @@ export function DocumentRows({
   canEdit,
   deleting,
   onDelete,
+  onPreview,
 }: DocumentRowsProps) {
   return (
     <div className="doc-rows">
@@ -80,6 +83,7 @@ export function DocumentRows({
                 name={doc.originalName}
                 mediaType={doc.mediaType}
                 duplicated={isDuplicatedName(doc.originalName, duplicates)}
+                onOpen={onPreview ? () => onPreview(doc) : undefined}
               />
               <span className="doc-row__size">{formatBytes(doc.byteSize)}</span>
               <span className="doc-row__status">
@@ -111,15 +115,27 @@ interface FileNameProps {
   readonly name: string;
   readonly mediaType: string;
   readonly duplicated?: boolean;
+  readonly onOpen?: (() => void) | undefined;
 }
 
 /** The file's kind, its name, and a warning when the name is not unique. */
-function FileName({ name, mediaType, duplicated = false }: FileNameProps) {
+function FileName({ name, mediaType, duplicated = false, onOpen }: FileNameProps) {
   return (
     <span className="doc-row__name">
       <span className="doc-row__kind">{fileKind(mediaType)}</span>
       <span className="doc-row__name-text">
-        <span className="doc-row__name-line" title={name}>{name}</span>
+        {onOpen ? (
+          <button
+            type="button"
+            className="doc-row__name-btn"
+            onClick={onOpen}
+            title={`Xem tài liệu ${name}`}
+          >
+            {name}
+          </button>
+        ) : (
+          <span className="doc-row__name-line" title={name}>{name}</span>
+        )}
         {/* Two files of one name is normal — a re-upload — but someone choosing
             which to delete cannot otherwise tell them apart. */}
         {duplicated && (

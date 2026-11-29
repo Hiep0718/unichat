@@ -3,15 +3,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ContributionContext,
   DocumentResponse,
-  fetchWorkspaceDocuments,
   uploadWorkspaceDocuments,
   deleteWorkspaceDocument,
 } from '../document-api';
+import { loadAllWorkspaceDocuments } from '../load-all-documents';
 import { splitPdfFile } from '../utils/pdf-splitter';
 import { ContributionModal } from './contribution-modal';
 import { PdfSplitModal } from './pdf-split-modal';
 import { SyncVectorModal } from './sync-vector-modal';
 import { DocumentDeleteModal } from './document-delete-modal';
+import { DocumentPreviewModal } from './document-preview-modal';
 import { LoadingInline } from '../../../components/loading-screen';
 import { Icon } from '../../../components/icon';
 import { countReady, duplicatedNames } from '../document-status';
@@ -68,19 +69,25 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   );
 
   const {
-    data: documents = EMPTY_DOCUMENTS,
+    data: corpus,
     isPending: loading,
     error: loadError,
     refetch,
   } = useQuery({
     queryKey: documentsKey,
-    queryFn: () => fetchWorkspaceDocuments(workspaceId).then((res) => res.content ?? []),
+    queryFn: () => loadAllWorkspaceDocuments(workspaceId),
     enabled: Boolean(workspaceId),
   });
+  const documents = corpus?.documents ?? EMPTY_DOCUMENTS;
 
   /** Replaces the cached list, for the places that already had the new rows. */
   const setDocuments = useCallback(
-    (next: DocumentResponse[]) => queryClient.setQueryData(documentsKey, next),
+    (next: DocumentResponse[]) =>
+      queryClient.setQueryData(documentsKey, {
+        documents: next,
+        totalElements: next.length,
+        truncated: false,
+      }),
     [queryClient, documentsKey],
   );
 
@@ -92,6 +99,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   // Files waiting for the contributor to describe them before upload starts.
   const [pendingContribution, setPendingContribution] = useState<File[] | null>(null);
   const [documentToDelete, setDocumentToDelete] = useState<DocumentResponse | null>(null);
+  const [previewDocument, setPreviewDocument] = useState<DocumentResponse | null>(null);
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -195,8 +203,8 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
       setUploadingDocs((prev) => prev.map((doc) => ({ ...doc, progress: 100 })));
       await new Promise((r) => setTimeout(r, 400));
 
-      const updated = await fetchWorkspaceDocuments(workspaceId);
-      setDocuments(updated.content || []);
+      const updated = await loadAllWorkspaceDocuments(workspaceId);
+      queryClient.setQueryData(documentsKey, updated);
 
       setNotificationToast({
         type: 'success',
@@ -333,8 +341,8 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
     setDocumentToDelete(null);
     setDeletingDocumentId(null);
     try {
-      const updated = await fetchWorkspaceDocuments(workspaceId);
-      setDocuments(updated.content || []);
+      const updated = await loadAllWorkspaceDocuments(workspaceId);
+      queryClient.setQueryData(documentsKey, updated);
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -395,6 +403,14 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
         />
       )}
 
+      {previewDocument && (
+        <DocumentPreviewModal
+          workspaceId={workspaceId}
+          document={previewDocument}
+          onClose={() => setPreviewDocument(null)}
+        />
+      )}
+
       <DocumentToast notice={notificationToast} onClose={() => setNotificationToast(null)} />
 
       <SyncVectorModal
@@ -402,8 +418,8 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
         workspaceId={workspaceId}
         onClose={() => setIsSyncModalOpen(false)}
         onSyncCompleted={async () => {
-          const updated = await fetchWorkspaceDocuments(workspaceId);
-          setDocuments(updated.content || []);
+          const updated = await loadAllWorkspaceDocuments(workspaceId);
+          queryClient.setQueryData(documentsKey, updated);
         }}
       />
 
@@ -456,6 +472,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
           canEdit={canEdit}
           deleting={deletingDocumentId !== null}
           onDelete={handleDelete}
+          onPreview={setPreviewDocument}
         />
       )}
 
