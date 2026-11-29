@@ -1,20 +1,13 @@
+import { Link } from 'react-router-dom';
+
 import { Icon } from './icon';
 
 import './footer.css';
 
-/**
- * Các mục ở chân trang.
- *
- * Cả bốn hiện trỏ vào neo không tồn tại — `#about`, `#terms`, `#privacy`,
- * `#contact` không có đích nào trên site. Chúng được giữ nguyên vì mockup
- * yêu cầu, nhưng mỗi mục cần một trang thật trước khi phát hành; cùng với
- * hai liên kết điều khoản ở màn đăng ký, đang có sáu liên kết như vậy.
- */
-const LINKS = [
-  { href: '#docs', label: 'Tài liệu hướng dẫn' },
-  { href: '#terms', label: 'Điều khoản sử dụng' },
-  { href: '#privacy', label: 'Chính sách bảo mật' },
-  { href: '#contact', label: 'Liên hệ' },
+/** Các liên kết chân trang trỏ tới đúng các mục thật và màn xác thực. */
+const ANCHOR_LINKS = [
+  { href: '#features', label: 'Tính năng' },
+  { href: '#how-it-works', label: 'Cách hoạt động' },
 ] as const;
 
 /** Chân trang của các trang công khai. */
@@ -28,11 +21,13 @@ export function Footer() {
         </p>
 
         <nav className="site-footer__links" aria-label="Liên kết chân trang">
-          {LINKS.map((link) => (
+          {ANCHOR_LINKS.map((link) => (
             <a key={link.href} href={link.href} className="site-footer__link">
               {link.label}
             </a>
           ))}
+          <Link to="/login" className="site-footer__link">Đăng nhập</Link>
+          <Link to="/register" className="site-footer__link">Đăng ký</Link>
         </nav>
 
         {/* Năm lấy từ đồng hồ, không viết cứng: dòng này đang ghi 2024 trong

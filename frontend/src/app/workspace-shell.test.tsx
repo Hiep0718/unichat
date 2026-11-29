@@ -14,7 +14,7 @@ import type { WorkspaceDto } from '../features/workspaces/workspace-schema';
 
 vi.mock('../features/workspaces/workspace-api', () => ({ getWorkspace: vi.fn(), updateWorkspace: vi.fn() }));
 vi.mock('../features/members/components/member-panel', () => ({ MemberPanel: () => null }));
-vi.mock('./app-shell', () => ({ AppShell: () => <><ContextSnapshot /><WorkspaceSettingsPage /></> }));
+vi.mock('./app-shell', () => ({ AppShell: () => <main className="app-shell__main"><ContextSnapshot /><WorkspaceSettingsPage /></main> }));
 
 const WORKSPACE: WorkspaceDto = {
   id: 'workspace-1', ownerId: 'owner-1', name: 'Nhóm nghiên cứu', description: '', visibility: 'PRIVATE',
@@ -48,7 +48,8 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe('WorkspaceShell', () => {
   it('should preserve AI policy and version in context and use returned metadata on subsequent tabs', async () => {
     const user = renderShell();
-    expect(await screen.findByRole('main')).toHaveClass('settings-page');
+    expect(await screen.findByRole('main')).toHaveClass('app-shell__main');
+    expect(screen.getByRole('heading', { name: /Cài đặt Workspace/ })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Thông tin chung' })).toHaveClass('settings-page__tab');
     await user.click(await screen.findByRole('tab', { name: 'AI & Quyền riêng tư' }));
     expect(screen.getByTestId('context-snapshot')).toHaveTextContent('"cloudAllowed":false');

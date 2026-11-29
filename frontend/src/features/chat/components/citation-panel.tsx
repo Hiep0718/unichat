@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CitationItem } from '../chat-api';
+import { deduplicateCitations } from './citation-renumber';
 import './citation-panel.css';
 
 interface CitationPanelProps {
@@ -10,26 +11,14 @@ interface CitationPanelProps {
 export const CitationPanel: React.FC<CitationPanelProps> = ({ citations, onSelectCitation }) => {
   const [activeHoverIdx, setActiveHoverIdx] = useState<number | null>(null);
 
-  // Filter out redundant duplicate citation entries from the same document & locator
-  const uniqueCitations = useMemo(() => {
-    if (!citations) return [];
-    const seen = new Set<string>();
-    return citations.filter((c) => {
-      const docName = c.fileName || c.documentId || 'doc';
-      const loc = c.locator || c.excerpt.slice(0, 20);
-      const key = `${docName}_${loc}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }, [citations]);
+  const uniqueCitations = useMemo(() => deduplicateCitations(citations), [citations]);
 
   if (!uniqueCitations || uniqueCitations.length === 0) return null;
 
   return (
     <div className="citation-panel">
       <div className="citation-panel__header">
-        <span className="material-symbols-outlined citation-panel__icon">find_in_page</span>
+        <span className="material-symbols-outlined citation-panel__icon" aria-hidden="true">find_in_page</span>
         <span className="citation-panel__label">
           Nguồn trích dẫn RAG ({uniqueCitations.length}):
         </span>
@@ -56,8 +45,8 @@ export const CitationPanel: React.FC<CitationPanelProps> = ({ citations, onSelec
                 onClick={() => onSelectCitation?.(c)}
                 title="Nhấp để xem trích dẫn chi tiết trong tài liệu gốc"
               >
-                <span className="material-symbols-outlined citation-pill-icon">description</span>
-                <span className="citation-pill-name">{title} ({locatorLabel})</span>
+                <span className="material-symbols-outlined citation-pill-icon" aria-hidden="true">description</span>
+                <span className="citation-pill-name">[{idx + 1}] {title} ({locatorLabel})</span>
                 <span className="citation-pill-score">{scorePercent}%</span>
               </button>
 
@@ -68,7 +57,7 @@ export const CitationPanel: React.FC<CitationPanelProps> = ({ citations, onSelec
                     <span className="citation-popover__score">{scorePercent}% khớp</span>
                   </div>
                   <div className="citation-popover__locator">
-                    <span className="material-symbols-outlined">push_pin</span>
+                    <span className="material-symbols-outlined" aria-hidden="true">push_pin</span>
                     <span>Vị trí: {locatorLabel}</span>
                   </div>
                   <div className="citation-popover__excerpt">"{c.excerpt}"</div>

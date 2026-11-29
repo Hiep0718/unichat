@@ -99,7 +99,7 @@ function WorkspaceListPage() {
   }, [allWorkspaces, searchQuery, activeFilter, sortBy]);
 
   return (
-    <main className="workspace-main">
+    <div className="workspace-main">
       <div className="workspace-dashboard">
         <WelcomeBanner workspaces={allWorkspaces} />
 
@@ -150,7 +150,7 @@ function WorkspaceListPage() {
       </div>
 
       <WorkspaceForm open={isFormOpen} onClose={() => setIsFormOpen(false)} />
-    </main>
+    </div>
   );
 }
 

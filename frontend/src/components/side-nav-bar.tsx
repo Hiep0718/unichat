@@ -52,6 +52,8 @@ export function SideNavBar() {
   const { user, clearToken } = useAuth();
   const { data: groupPage } = useWorkspaces(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [suppressed, setSuppressed] = useState(false);
+  const collapseAfterClick = () => setSuppressed(true);
 
   const workspaceCtx = useOptionalWorkspace();
   const activeWorkspace = workspaceId ? workspaceCtx?.workspace ?? null : null;
@@ -85,11 +87,12 @@ export function SideNavBar() {
 
   return (
     <nav
-      className={`side-nav${notificationsOpen ? ' side-nav--expanded' : ''}`}
+      className={`side-nav${notificationsOpen ? ' side-nav--expanded' : ''}${suppressed && !notificationsOpen ? ' side-nav--suppressed' : ''}`}
       aria-label="Thanh điều hướng chính"
+      onPointerLeave={() => setSuppressed(false)}
     >
       <div className="side-nav__header">
-        <Link to="/feed" className="side-nav__brand-link" title="UniChat AI Platform">
+        <Link to="/feed" className="side-nav__brand-link" title="UniChat AI Platform" onClick={collapseAfterClick}>
           <div className="side-nav__avatar">
             <img src={logoWhite} alt="UniChat Logo" width="22" height="22" className="side-nav__logo-img" />
           </div>
@@ -110,6 +113,7 @@ export function SideNavBar() {
               className={`side-nav__item${item.variant === 'ai' ? ' side-nav__item--ai' : ''}${active ? ' side-nav__item--active' : ''}`}
               title={item.label}
               aria-current={active ? 'page' : undefined}
+              onClick={collapseAfterClick}
             >
               <span className="side-nav__icon-wrap">
                 <Icon name={item.icon} size={20} rounded />
@@ -125,6 +129,7 @@ export function SideNavBar() {
             className={`side-nav__item side-nav__item--admin${isNavPathActive(location.pathname, '/admin') ? ' side-nav__item--active' : ''}`}
             title="Quản trị viên"
             data-testid="admin-nav-item"
+            onClick={collapseAfterClick}
           >
             <span className="side-nav__icon-wrap">
               <Icon name="admin_panel_settings" size={20} rounded />
@@ -150,6 +155,7 @@ export function SideNavBar() {
           totalCount={quickSwitchTotal}
           sectionTitle={activeWorkspace ? 'Chuyển Workspace' : 'Workspace của bạn'}
           activeGroupId={activeWorkspace ? undefined : workspaceId}
+          onNavigate={collapseAfterClick}
         />
       </div>
 
@@ -163,6 +169,7 @@ export function SideNavBar() {
             title="Tài khoản"
             aria-label={`Tài khoản — ${user?.displayName || user?.email?.split('@')[0] || 'Cá nhân'}`}
             aria-current={isNavPathActive(location.pathname, '/account') ? 'page' : undefined}
+            onClick={collapseAfterClick}
           >
             <EntityAvatar
               name={user?.displayName || user?.email || '?'}

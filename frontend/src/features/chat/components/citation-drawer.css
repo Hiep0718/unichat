@@ -301,12 +301,13 @@
 
 .citation-drawer__chunk-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   padding: 12px 16px;
   background: var(--nen);
   border-bottom: 1px solid var(--ke);
-  gap: 12px;
+  gap: 10px 12px;
 }
 
 .citation-drawer__chunk-meta {
@@ -346,7 +347,8 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--muc);
-  white-space: nowrap;
+  line-height: 1.35;
+  white-space: normal;
 }
 
 .citation-drawer__chunk-locator {

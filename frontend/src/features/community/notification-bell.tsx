@@ -72,7 +72,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenChange
     const updatePosition = () => {
       if (!buttonRef.current) return;
       const rect = buttonRef.current.getBoundingClientRect();
-      const left = Math.max(rect.right + 12, 80);
+      const desktopMinLeft = window.innerWidth >= 768 ? 260 : 16;
+      const left = Math.max(rect.right + 12, desktopMinLeft);
       const bottom = Math.max(16, window.innerHeight - rect.bottom);
       setDropdownPos({
         position: 'fixed',
