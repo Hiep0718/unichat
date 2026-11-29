@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +28,8 @@ import com.unichat.core.communitychat.api.UpdateDiscussionRequest;
 import com.unichat.core.communitychat.api.ReplyAuthor;
 import com.unichat.core.communitychat.api.ReplyResponse;
 import com.unichat.core.communitychat.domain.AiMentionEvent;
+import com.unichat.core.communitychat.domain.Bookmark;
+import com.unichat.core.communitychat.domain.BookmarkRepository;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReply;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
@@ -59,6 +60,7 @@ public class DiscussionService {
     private final PostAttachmentService attachmentService;
     private final MentionResolver mentionResolver;
     private final ReactionService reactionService;
+    private final BookmarkRepository bookmarkRepository;
 
     public DiscussionService(DiscussionRepository discussionRepository,
                              DiscussionReplyRepository replyRepository,
@@ -68,7 +70,8 @@ public class DiscussionService {
                              ApplicationEventPublisher eventPublisher,
                              PostAttachmentService attachmentService,
                              MentionResolver mentionResolver,
-                             ReactionService reactionService) {
+                             ReactionService reactionService,
+                             BookmarkRepository bookmarkRepository) {
         this.reactionService = reactionService;
         this.mentionResolver = mentionResolver;
         this.attachmentService = attachmentService;
@@ -78,6 +81,7 @@ public class DiscussionService {
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
         this.eventPublisher = eventPublisher;
+        this.bookmarkRepository = bookmarkRepository;
     }
 
     /**
@@ -89,15 +93,12 @@ public class DiscussionService {
                                                     String sort, String query, int page, int size) {
         verifyMembership(workspaceId, userId);
 
-        // Queries carrying their own ORDER BY must not receive a second one.
-        boolean selfOrdered = query != null && !query.isBlank();
-        PageRequest pageRequest = selfOrdered || "HOT".equalsIgnoreCase(sort) || "TOP".equalsIgnoreCase(sort)
-                ? PageRequest.of(page, size)
-                : PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        boolean hasQuery = query != null && !query.isBlank();
+        PageRequest pageRequest = PageRequest.of(page, size);
 
         Page<Discussion> result;
 
-        if (selfOrdered) {
+        if (hasQuery) {
             result = discussionRepository.searchByKeyword(List.of(workspaceId), query.trim(), pageRequest);
         } else if (label != null && !label.isBlank()) {
             result = discussionRepository.findByWorkspaceIdAndLabel(workspaceId, label, pageRequest);
@@ -109,7 +110,7 @@ public class DiscussionService {
 
         List<UUID> discussionIds = result.getContent().stream().map(Discussion::getId).toList();
 
-        // Batch the author, attachment and reaction lookups rather than
+        // Batch the author, attachment, reaction and bookmark lookups rather than
         // querying per post.
         Map<UUID, String> authorNames = userRepository
                 .findAllById(result.getContent().stream().map(Discussion::getAuthorId).distinct().toList())
@@ -123,6 +124,12 @@ public class DiscussionService {
         Set<UUID> answeredByAssistant = discussionIds.isEmpty()
                 ? Set.of()
                 : Set.copyOf(replyRepository.findIdsWithAiAnswer(discussionIds));
+        Set<UUID> bookmarkedIds = discussionIds.isEmpty()
+                ? Set.of()
+                : bookmarkRepository.findByUserIdAndDiscussionIdIn(userId, discussionIds)
+                        .stream()
+                        .map(Bookmark::getDiscussionId)
+                        .collect(Collectors.toSet());
 
         return result.map(d -> DiscussionResponse.from(
                 d,
@@ -131,7 +138,8 @@ public class DiscussionService {
                 null,
                 attachments.getOrDefault(d.getId(), List.of()),
                 reactions.getOrDefault(d.getId(), ReactionSummary.empty()),
-                answeredByAssistant.contains(d.getId())));
+                answeredByAssistant.contains(d.getId()),
+                bookmarkedIds.contains(d.getId())));
     }
 
     @Transactional
@@ -173,9 +181,9 @@ public class DiscussionService {
         publishMentions(workspaceId, discussion.getId(), null, userId, request.body());
 
         String authorName = userRepository.findById(userId).map(User::getDisplayName).orElse("Người dùng");
-        // A post that was created a statement ago has no replies at all, so no
-        // query is needed to know the assistant has not answered it.
-        return DiscussionResponse.from(discussion, authorName, null, false);
+        // A post that was created a statement ago has no replies or bookmarks,
+        // so no query is needed to know neither flag is set.
+        return DiscussionResponse.from(discussion, authorName, null, false, false);
     }
 
     /**
@@ -334,10 +342,7 @@ public class DiscussionService {
         discussion.setUpdatedAt(Instant.now());
         discussionRepository.save(discussion);
 
-        String authorName = userRepository.findById(userId)
-                .map(User::getDisplayName).orElse("Người dùng");
-        return DiscussionResponse.from(discussion, authorName, null,
-                replyRepository.hasAiAnswer(discussionId));
+        return toResponse(workspaceId, discussion, userId);
     }
 
     /**
@@ -364,10 +369,7 @@ public class DiscussionService {
         discussion.setUpdatedAt(Instant.now());
         discussionRepository.save(discussion);
 
-        String authorName = userRepository.findById(userId)
-                .map(User::getDisplayName).orElse("Người dùng");
-        return DiscussionResponse.from(discussion, authorName, null,
-                replyRepository.hasAiAnswer(discussionId));
+        return toResponse(workspaceId, discussion, userId);
     }
 
     /**
@@ -449,9 +451,13 @@ public class DiscussionService {
                 .summariseAll("DISCUSSION", List.of(discussion.getId()), userId)
                 .getOrDefault(discussion.getId(), ReactionSummary.empty());
 
+        boolean bookmarked = bookmarkRepository
+                .findByUserIdAndDiscussionId(userId, discussion.getId())
+                .isPresent();
+
         return DiscussionResponse.from(discussion, workspaceName, authorName, null,
                 attachmentService.listFor(discussion.getId()), reactions,
-                replyRepository.hasAiAnswer(discussion.getId()));
+                replyRepository.hasAiAnswer(discussion.getId()), bookmarked);
     }
 
 }

@@ -14,6 +14,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -57,6 +58,8 @@ class FeedServiceTest {
         when(discussionRepository.findUnanswered(any(), any(Pageable.class))).thenReturn(Page.empty());
         when(discussionRepository.findBookmarked(any(), any(), any(Pageable.class)))
                 .thenReturn(Page.empty());
+        when(discussionRepository.searchByKeyword(any(), any(), any(Pageable.class)))
+                .thenReturn(Page.empty());
     }
 
     @Test
@@ -68,11 +71,25 @@ class FeedServiceTest {
     }
 
     @Test
-    void savedScopeReadsBookmarksWithinTheCallersGroups() {
+    void savedScopeReadsBookmarksWithinTheCallersGroupsWithoutAppendingJpaSort() {
         service.getFeed(userId, "NEW", "SAVED", null, null, 0, 20);
 
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
         verify(discussionRepository)
-                .findBookmarked(eq(userId), eq(List.of(memberWorkspace)), any(Pageable.class));
+                .findBookmarked(eq(userId), eq(List.of(memberWorkspace)), pageable.capture());
+        assertTrue(pageable.getValue().getSort().isUnsorted(),
+                "native query findBookmarked already carries ORDER BY b.created_at DESC");
+    }
+
+    @Test
+    void keywordSearchDoesNotAppendJpaSortWhenSortIsNew() {
+        service.getFeed(userId, "NEW", "JOINED", "chỉ mục", null, 0, 20);
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(discussionRepository)
+                .searchByKeyword(eq(List.of(memberWorkspace)), eq("chỉ mục"), pageable.capture());
+        assertTrue(pageable.getValue().getSort().isUnsorted(),
+                "native query searchByKeyword already carries ORDER BY vote_score DESC, created_at DESC");
     }
 
     @Test

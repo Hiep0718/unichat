@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,10 +37,6 @@ import com.unichat.core.workspace.domain.WorkspaceRepository;
 @Service
 @Transactional(readOnly = true)
 public class FeedService {
-
-    /** Sort modes whose queries already contain an ORDER BY clause. */
-    private static final Set<String> SELF_ORDERED_SORTS =
-            Set.of("HOT", "TOP", "UNANSWERED", "MINE");
 
     private final DiscussionRepository discussionRepository;
     private final WorkspaceMemberRepository memberRepository;
@@ -81,7 +76,7 @@ public class FeedService {
             return Page.empty();
         }
 
-        PageRequest pageRequest = buildPageRequest(sort, page, size);
+        PageRequest pageRequest = PageRequest.of(page, size);
         Page<Discussion> result = executeQuery(
                 userId, workspaceIds, sort, scope, query, range, pageRequest);
 
@@ -118,15 +113,6 @@ public class FeedService {
     private List<UUID> resolveWorkspaceIds(UUID userId) {
         return memberRepository.findByUserIdAndStatus(userId, WorkspaceMemberStatus.ACTIVE)
                 .stream().map(WorkspaceMember::getWorkspaceId).toList();
-    }
-
-    private PageRequest buildPageRequest(String sort, int page, int size) {
-        // Native queries carry their own ORDER BY; adding a Sort would append a
-        // second, conflicting clause.
-        if (SELF_ORDERED_SORTS.contains(sort == null ? "" : sort.toUpperCase())) {
-            return PageRequest.of(page, size);
-        }
-        return PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
     private Page<Discussion> executeQuery(UUID userId, List<UUID> wsIds, String sort, String scope,

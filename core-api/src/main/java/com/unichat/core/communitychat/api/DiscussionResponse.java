@@ -41,19 +41,22 @@ public record DiscussionResponse(
          * <p>The post list draws a marker from this, so the reader can tell an
          * answered question from an open one without opening it.
          */
-        boolean hasAiAnswer
+        boolean hasAiAnswer,
+        /** Whether the requesting user has bookmarked this post. */
+        boolean isBookmarked
 ) {
     /**
      * Maps a discussion with no workspace name, files or reactions resolved.
      *
-     * @param hasAiAnswer whether the assistant has replied; the caller must
-     *                    establish this, because a response that reports a
-     *                    marker it never looked up is a response that lies
+     * @param hasAiAnswer  whether the assistant has replied; the caller must
+     *                     establish this, because a response that reports a
+     *                     marker it never looked up is a response that lies
+     * @param isBookmarked whether the caller has bookmarked this post
      */
     public static DiscussionResponse from(Discussion d, String authorName, String authorAvatar,
-                                          boolean hasAiAnswer) {
+                                          boolean hasAiAnswer, boolean isBookmarked) {
         return from(d, null, authorName, authorAvatar, List.of(), ReactionSummary.empty(),
-                hasAiAnswer);
+                hasAiAnswer, isBookmarked);
     }
 
     /**
@@ -63,12 +66,14 @@ public record DiscussionResponse(
      * @param attachments   files attached to the post, never null
      * @param reactions     reaction counts, never null
      * @param hasAiAnswer   whether the assistant has replied to this post
+     * @param isBookmarked  whether the caller has bookmarked this post
      */
     public static DiscussionResponse from(Discussion d, String workspaceName, String authorName,
                                           String authorAvatar,
                                           List<PostAttachmentResponse> attachments,
                                           ReactionSummary reactions,
-                                          boolean hasAiAnswer) {
+                                          boolean hasAiAnswer,
+                                          boolean isBookmarked) {
         return new DiscussionResponse(
                 d.getId(), d.getWorkspaceId(), workspaceName, d.getAuthorId(), d.getTitle(),
                 d.getBody(), d.getLabel(), d.isPinned(), d.getStatus(),
@@ -77,7 +82,8 @@ public record DiscussionResponse(
                 authorName, authorAvatar,
                 d.getBackgroundKey(), d.getAcceptedReplyId(), attachments,
                 reactions == null ? ReactionSummary.empty() : reactions,
-                hasAiAnswer
+                hasAiAnswer,
+                isBookmarked
         );
     }
 }

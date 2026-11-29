@@ -22,6 +22,7 @@ import com.unichat.core.common.error.AuthorizationError;
 import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.communitychat.api.CreateDiscussionRequest;
 import com.unichat.core.communitychat.api.UpdateDiscussionRequest;
+import com.unichat.core.communitychat.domain.BookmarkRepository;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
@@ -63,7 +64,8 @@ class DiscussionBackgroundTest {
                 mock(ApplicationEventPublisher.class),
                 mock(PostAttachmentService.class),
                 mock(MentionResolver.class),
-                mock(ReactionService.class));
+                mock(ReactionService.class),
+                mock(BookmarkRepository.class));
 
         when(memberRepository.findByWorkspaceIdAndUserIdAndStatus(
                 workspaceId, authorId, WorkspaceMemberStatus.ACTIVE))

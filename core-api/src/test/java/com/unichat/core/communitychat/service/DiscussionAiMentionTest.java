@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import com.unichat.core.chat.service.ChatActor;
 import com.unichat.core.communitychat.api.CreateReplyRequest;
 import com.unichat.core.communitychat.domain.AiMentionEvent;
+import com.unichat.core.communitychat.domain.BookmarkRepository;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
@@ -50,7 +51,8 @@ class DiscussionAiMentionTest {
         events = mock(ApplicationEventPublisher.class);
         service = new DiscussionService(discussionRepository, mock(DiscussionReplyRepository.class),
                 memberRepository, mock(UserRepository.class), mock(WorkspaceRepository.class), events,
-                mock(PostAttachmentService.class), mock(MentionResolver.class), mock(ReactionService.class));
+                mock(PostAttachmentService.class), mock(MentionResolver.class), mock(ReactionService.class),
+                mock(BookmarkRepository.class));
 
         when(memberRepository.findByWorkspaceIdAndUserIdAndStatus(
                 workspaceId, asker.userId(), WorkspaceMemberStatus.ACTIVE))

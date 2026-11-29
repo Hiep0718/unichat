@@ -9,6 +9,7 @@ import { Fragment, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { normalizeLegacyPostMarkdown } from './plain-preview';
 import './mention-text.css';
 
 /** Same shape the server accepts: @ plus the email local-part. */
@@ -63,13 +64,14 @@ function processNode(node: ReactNode, knownHandles?: ReadonlySet<string>): React
 export function MentionText({ children, knownHandles }: MentionTextProps) {
   return (
     <Markdown
+      skipHtml
       remarkPlugins={[remarkGfm]}
       components={{
         p: ({ children: inner }) => <p>{processNode(inner, knownHandles)}</p>,
         li: ({ children: inner }) => <li>{processNode(inner, knownHandles)}</li>,
       }}
     >
-      {children}
+      {normalizeLegacyPostMarkdown(children)}
     </Markdown>
   );
 }
