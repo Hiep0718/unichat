@@ -73,7 +73,7 @@ class ProviderAttemptPurposeMigrationPostgresIT {
 
     private Flyway migrateV47(DataSource source) {
         Flyway flyway = Flyway.configure().dataSource(source).locations("classpath:db/migration")
-                .baselineVersion("46").load();
+                .baselineVersion("46").target("47").load();
         flyway.baseline();
         assertEquals(1, flyway.migrate().migrationsExecuted);
         return flyway;
