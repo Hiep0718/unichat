@@ -86,7 +86,7 @@ describe('ComposeSuggestions', () => {
     render(<ComposeSuggestions workspaceId="w1" draft="chỉ mục" onOpenPost={() => {}} />);
 
     // Assert
-    expect(await screen.findByText(/Nhóm có 7 tài liệu/)).toBeInTheDocument();
+    expect(await screen.findByText(/Workspace có 7 tài liệu/)).toBeInTheDocument();
   });
 
   it('should warn that an empty library leaves the assistant nothing to answer from', async () => {
@@ -104,7 +104,7 @@ describe('ComposeSuggestions', () => {
     render(<ComposeSuggestions workspaceId="w1" draft="chỉ mục" onOpenPost={() => {}} />);
 
     // Assert
-    await screen.findByText(/Nhóm có 2 tài liệu/);
+    await screen.findByText(/Workspace có 2 tài liệu/);
     expect(screen.queryByText(/bài tương tự/)).not.toBeInTheDocument();
   });
 

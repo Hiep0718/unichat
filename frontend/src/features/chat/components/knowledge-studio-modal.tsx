@@ -628,7 +628,7 @@ export const KnowledgeStudioModal: React.FC<KnowledgeStudioModalProps> = ({
                     <span className="unichat-mindmap-input__suggestions-title">Những điều nên thử</span>
                     <ul className="unichat-mindmap-input__suggestions-list">
                       <li
-                        onClick={() => setMindmapPrompt('Tổng quan toàn bộ nội dung tài liệu trong nhóm')}
+                        onClick={() => setMindmapPrompt('Tổng quan toàn bộ nội dung tài liệu trong Workspace')}
                       >
                         Tạo sơ đồ tổng quan toàn bộ nội dung tài liệu
                       </li>

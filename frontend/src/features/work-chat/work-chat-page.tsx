@@ -234,7 +234,7 @@ export function WorkChatPage() {
     <div className="work-chat-page">
       <PageHeader
         title="Tin nhắn"
-        subtitle="Trò chuyện riêng hoặc theo nhóm với những người cùng nhóm học tập."
+        subtitle="Trò chuyện riêng hoặc theo nhóm chat với những người cùng Workspace."
         actions={<>
           <button type="button" className="page-header__button page-header__button--secondary"
             onClick={() => setShowGroupForm(true)}>

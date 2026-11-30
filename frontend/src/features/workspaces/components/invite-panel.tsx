@@ -55,7 +55,7 @@ export function InvitePanel({ workspaceId, visibility }: InvitePanelProps) {
   if (!canInvite) {
     return (
       <p className="invite-panel__disabled">
-        Nhóm riêng tư không tạo được link mời. Hãy chuyển sang chế độ Chia sẻ trước.
+        Workspace riêng tư không tạo được link mời. Hãy chuyển sang chế độ Chia sẻ trước.
       </p>
     );
   }

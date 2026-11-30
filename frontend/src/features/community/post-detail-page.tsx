@@ -259,10 +259,10 @@ export function PostDetailPage() {
               >
                 <GroupMark
                   workspaceId={workspaceId ?? ''}
-                  name={discussion.workspaceName ?? 'Nhóm'}
+                  name={discussion.workspaceName ?? 'Workspace'}
                   size={20}
                 />
-                {discussion.workspaceName ?? 'Nhóm'}
+                {discussion.workspaceName ?? 'Workspace'}
               </button>
               <span className="post-detail__dot">•</span>
               <span className="post-detail__author">
@@ -430,7 +430,7 @@ export function PostDetailPage() {
             {(aiReply.pending || aiReply.error) && (
               <p className="post-detail__ai-pending" role="status">
                 <Icon name={aiReply.pending ? 'smart_toy' : 'error_outline'} size={16} />
-                {aiReply.pending ? 'Trợ lý AI đang đọc tài liệu của nhóm...' : aiReply.error}
+                {aiReply.pending ? 'Trợ lý AI đang đọc tài liệu của Workspace...' : aiReply.error}
               </p>
             )}
             <div className="post-detail__comments-list">
@@ -463,11 +463,11 @@ export function PostDetailPage() {
           <div className="post-detail__sidebar-card">
             <div className="post-detail__sidebar-header">
               <Icon name="info" size={18} />
-              <h3>Thông tin nhóm</h3>
+              <h3>Thông tin Workspace</h3>
             </div>
             <p className="post-detail__sidebar-desc">
               Nơi tập hợp các thảo luận và câu hỏi xoay quanh tài liệu RAG
-              trong nhóm này.
+              trong Workspace này.
             </p>
             <div className="post-detail__sidebar-stats">
               <div className="post-detail__sidebar-stat">
@@ -483,7 +483,7 @@ export function PostDetailPage() {
               className="post-detail__sidebar-btn"
               onClick={() => navigate(`/workspaces/${workspaceId}`)}
             >
-              Xem nhóm
+              Xem Workspace
             </button>
           </div>
         </aside>

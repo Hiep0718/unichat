@@ -98,7 +98,7 @@ export function DocumentUploadZone({
             needs to know their file waits for approval first. */}
         {canEdit
           ? 'PDF, DOCX, TXT · Tải nhiều tệp cùng lúc · PDF trên 20 MB sẽ được tự chia nhỏ'
-          : 'PDF, DOCX, TXT · Tệp của bạn chờ chủ nhóm duyệt trước khi trợ lý dùng tới'}
+          : 'PDF, DOCX, TXT · Tệp của bạn chờ chủ Workspace duyệt trước khi trợ lý dùng tới'}
       </p>
     </div>
   );

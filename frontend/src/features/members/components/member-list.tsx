@@ -165,8 +165,8 @@ function MemberRow({ member, isSelf, canManage, onRoleChange, onRemove }: Member
           <button
             className="member-list__remove"
             type="button"
-            title="Gỡ khỏi nhóm"
-            aria-label={`Gỡ ${who} khỏi nhóm`}
+            title="Gỡ khỏi Workspace"
+            aria-label={`Gỡ ${who} khỏi Workspace`}
             onClick={() => onRemove(member.userId)}
           >
             <Icon name="person_remove" size={18} />

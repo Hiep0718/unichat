@@ -48,7 +48,7 @@ export const PdfSplitModal: React.FC<PdfSplitModalProps> = ({
               <strong>Đứt đoạn ngữ cảnh (Context Fragmentation):</strong> Các bảng biểu, sơ đồ hoặc đoạn văn vắt qua ranh giới trang cắt có thể bị chia làm 2 phần khi RAG bóc tách vector.
             </li>
             <li>
-              <strong>Tiêu tốn hạn ngạch của nhóm:</strong> 1 tệp lớn cắt thành nhiều phần nhỏ sẽ chiếm tương ứng số lượng vị trí tài liệu trong hạn ngạch 100 tài liệu mỗi nhóm.
+              <strong>Tiêu tốn hạn ngạch của Workspace:</strong> 1 tệp lớn cắt thành nhiều phần nhỏ sẽ chiếm tương ứng số lượng vị trí tài liệu trong hạn ngạch 100 tài liệu mỗi Workspace.
             </li>
             <li>
               <strong>Tên trích dẫn nguồn (Citation Label):</strong> Trích dẫn RAG trong câu trả lời AI sẽ hiển thị tên tệp theo phần (ví dụ: <em>OOP_02_Java_can_ban_Part1.pdf</em>).

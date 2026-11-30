@@ -33,7 +33,7 @@ const VIEWS: readonly { id: FeedSort; label: string; icon: string }[] = [
 ];
 
 const SCOPES: readonly { id: FeedScope; label: string; icon: string }[] = [
-  { id: 'JOINED', label: 'Nhóm của tôi', icon: 'home' },
+  { id: 'JOINED', label: 'Workspace của tôi', icon: 'home' },
   { id: 'SAVED', label: 'Đã lưu', icon: 'bookmark' },
 ];
 
@@ -155,7 +155,7 @@ export function FeedPage() {
       <PageHeader
         className="feed-page__title-band"
         title="Bảng tin"
-        subtitle="Câu hỏi và thảo luận mới từ các nhóm bạn tham gia."
+        subtitle="Câu hỏi và thảo luận mới từ các Workspace bạn tham gia."
         actions={
           <button type="button" className="page-header__button" onClick={() => setShowCreate(true)}>
             <Icon name="edit_square" size={18} />
@@ -295,7 +295,7 @@ const EMPTY_TEXT: Record<FeedSort, { title: string; hint: string }> = {
   },
   NEW: {
     title: 'Chưa có câu hỏi nào',
-    hint: 'Khi tài liệu chưa đủ căn cứ, hãy đặt câu hỏi cho cả nhóm.',
+    hint: 'Khi tài liệu chưa đủ căn cứ, hãy đặt câu hỏi cho cả Workspace.',
   },
   MINE: {
     title: 'Bạn chưa đặt câu hỏi nào',

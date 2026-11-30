@@ -83,7 +83,7 @@ export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelPro
     (userId: string) => {
       // Removing someone cannot be undone from here, and the row carries no
       // other signal that the icon is destructive.
-      if (!window.confirm('Gỡ thành viên này khỏi nhóm?')) return;
+      if (!window.confirm('Gỡ thành viên này khỏi Workspace?')) return;
       setActionError(null);
       remove.mutate(userId, {
         onError: (err) => setActionError(messageOf(err, 'Không gỡ được thành viên')),
@@ -110,7 +110,7 @@ export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelPro
 
       {isOwner && !canInvite && (
         <p className="member-section__private-notice">
-          Nhóm đang ở chế độ <strong>Riêng tư</strong> nên chỉ mình bạn truy cập được.
+          Workspace đang ở chế độ <strong>Riêng tư</strong> nên chỉ mình bạn truy cập được.
           Hãy{' '}
           <Link to={`/workspaces/${workspaceId}/settings?tab=access`}>
             chuyển sang chế độ Chia sẻ

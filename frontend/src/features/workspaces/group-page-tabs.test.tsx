@@ -181,7 +181,7 @@ describe('Leaving a group from the page menu', () => {
     await openMenu();
 
     // Assert
-    expect(screen.getByRole('menuitem', { name: /Rời nhóm/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Rời Workspace/ })).toBeTruthy();
   });
 
   it('should not offer the owner a way to leave', async () => {
@@ -193,7 +193,7 @@ describe('Leaving a group from the page menu', () => {
     await openMenu();
 
     // Assert
-    expect(screen.queryByRole('menuitem', { name: /Rời nhóm/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Rời Workspace/ })).toBeNull();
   });
 
   it('should not offer a visitor who never joined a way to leave', async () => {
@@ -205,7 +205,7 @@ describe('Leaving a group from the page menu', () => {
     await openMenu();
 
     // Assert
-    expect(screen.queryByRole('menuitem', { name: /Rời nhóm/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Rời Workspace/ })).toBeNull();
   });
 
   it('should leave only after the member confirms', async () => {
@@ -217,8 +217,8 @@ describe('Leaving a group from the page menu', () => {
     await openMenu();
 
     // Act
-    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời Workspace/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời Workspace/ }));
 
     // Assert
     expect(confirm).toHaveBeenCalledTimes(2);
@@ -235,7 +235,7 @@ describe('Leaving a group from the page menu', () => {
     await openMenu();
 
     // Act
-    await userEvent.click(screen.getByRole('menuitem', { name: /Rời nhóm/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rời Workspace/ }));
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent('Chủ sở hữu không thể rời nhóm.');

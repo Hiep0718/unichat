@@ -107,8 +107,8 @@ describe('MemberPanel', () => {
 
     // Assert
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
-    expect(screen.queryByLabelText(`Gỡ ${owner.email} khỏi nhóm`)).toBeNull();
-    expect(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm')).toBeTruthy();
+    expect(screen.queryByLabelText(`Gỡ ${owner.email} khỏi Workspace`)).toBeNull();
+    expect(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace')).toBeTruthy();
   });
 
   it('should leave a non-owner no way to change anyone', async () => {
@@ -118,7 +118,7 @@ describe('MemberPanel', () => {
     // Assert
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
     expect(screen.queryByRole('button', { name: /Mời thành viên/ })).toBeNull();
-    expect(screen.queryByLabelText(/khỏi nhóm$/)).toBeNull();
+    expect(screen.queryByLabelText(/khỏi Workspace$/)).toBeNull();
   });
 
   it('should show an editor or viewer who is in the group instead of an error', async () => {
@@ -158,7 +158,7 @@ describe('MemberPanel', () => {
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
 
     // Act
-    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm'));
+    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace'));
 
     // Assert
     expect(window.confirm).toHaveBeenCalled();
@@ -175,7 +175,7 @@ describe('MemberPanel', () => {
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
 
     // Act
-    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm'));
+    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace'));
 
     // Assert
     await waitFor(() => expect(screen.getByRole('alert').textContent)

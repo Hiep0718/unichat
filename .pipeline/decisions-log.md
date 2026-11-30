@@ -5178,3 +5178,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. Fixture `workspace-ai-policy` đặt cờ phiên; `side-nav-hover.spec.ts` viết lại (hỏng từ khi `main` đổi thanh bên) thành 5 ca: chuột, màn 768, bàn phím, bảng thông báo, chọn trang.
 - Kiểm chứng: đo lại 14 trang x 5 bề rộng: 70/70 không bị che, không tràn, không chồng chữ; phép đo đã được thử trên bản chưa sửa và bắt đúng 5 lỗi ở hai chỗ trên. 4/4 phép thử phá mã bị E2E bắt. `tsc`, ESLint sạch, Vitest và build qua. Trang quản trị không dùng thanh bên này.
 - Ranh giới: Chưa commit, chưa push.
+
+## 2026-12-01 — Web: đổi nốt "nhóm" thành "Workspace"
+
+- Bối cảnh: `main` đổi mới một phần giao diện web; người dùng yêu cầu đổi nốt cho khớp quy ước trong `DESIGN.md`.
+- Quyết định:
+  1. Đổi 100 chuỗi hiển thị bằng script đọc cây cú pháp TypeScript; chú thích, tên biến, tên lớp CSS không bị đụng. Đã đọc lại từng dòng thay đổi.
+  2. Giữ "nhóm" ở Tin nhắn vì đó là nhóm chat, và ở các nghĩa thường. Năm câu có cả hai nghĩa được viết lại riêng, ví dụ "Bạn chưa cùng Workspace với ai để tạo nhóm chat."
+  3. Đổi 30 chuỗi trong test và E2E, gồm cả các phép kiểm "không được hiện". Giữ dữ liệu mẫu và thông báo lỗi giả lập từ máy chủ.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 742 test qua, build được. E2E (đặt sẵn cờ phiên) 21/31 qua, 10 ca hỏng đều có sẵn trên `main`. So bố cục trước và sau ở 17 trang x 3 bề rộng (390, 768, 1280): không khác; hộp thoại tạo bài được đo lại riêng vì lần đầu dữ liệu giả sai. Hai trang giới thiệu và đăng ký chưa được xem ở trạng thái chưa đăng nhập.
+- Chưa đổi: thông báo lỗi và thông báo đẩy của Core API vẫn ghi "nhóm".
+- Ranh giới: Chưa commit, chưa push.

@@ -25,7 +25,7 @@ test('should let a viewer leave the group from the page menu after confirming', 
 
   await page.getByRole('button', { name: 'Thêm tuỳ chọn' }).click();
   page.once('dialog', (confirm) => void confirm.accept());
-  await page.getByRole('menuitem', { name: /Rời nhóm/ }).click();
+  await page.getByRole('menuitem', { name: /Rời Workspace/ }).click();
 
   await expect(page).toHaveURL(/\/workspaces$/);
   expect(scenario.left).toBe(true);

@@ -137,6 +137,6 @@ describe('GroupCreateModal', () => {
 
     // Assert
     await waitFor(() =>
-      expect(screen.getByText(/chưa cùng nhóm với ai/)).toBeInTheDocument());
+      expect(screen.getByText(/chưa cùng Workspace với ai/)).toBeInTheDocument());
   });
 });

@@ -130,7 +130,7 @@ describe('InvitePanel', () => {
     renderPanel('PRIVATE');
 
     // Assert
-    expect(screen.getByText(/Nhóm riêng tư không tạo được link mời/)).toBeTruthy();
+    expect(screen.getByText(/Workspace riêng tư không tạo được link mời/)).toBeTruthy();
     expect(getInvites).not.toHaveBeenCalled();
   });
 });

@@ -425,13 +425,13 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
 
       <header className="document-management__header">
         <div className="document-management__title-zone">
-          <h2 className="document-management__title">Tài liệu của nhóm</h2>
+          <h2 className="document-management__title">Tài liệu của Workspace</h2>
           {/* Counted from the list already loaded: a file still being ingested
               is not one the assistant can read, so the total alone would
               overstate what it knows. */}
           <p className="document-management__subtitle">
             {total === 0
-              ? 'Chưa có tệp nào trong nhóm.'
+              ? 'Chưa có tệp nào trong Workspace.'
               : `${ready}/${total} tệp đã sẵn sàng cho Trợ lý AI`}
           </p>
         </div>
@@ -440,7 +440,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
             type="button"
             className="document-management__sync-btn"
             onClick={handleSyncVector}
-            title="Nạp lại toàn bộ tài liệu của nhóm cho trợ lý"
+            title="Nạp lại toàn bộ tài liệu của Workspace cho trợ lý"
           >
             <Icon name="sync" size={18} />
             Đồng bộ lại

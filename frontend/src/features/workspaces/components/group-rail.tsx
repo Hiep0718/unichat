@@ -23,7 +23,7 @@ interface GroupRailProps {
 
 export function GroupRail({ workspaceId, faces, memberCount }: GroupRailProps) {
   return (
-    <aside className="group-rail" aria-label="Thông tin nhóm">
+    <aside className="group-rail" aria-label="Thông tin Workspace">
       <AssistantCard workspaceId={workspaceId} />
       <MembersCard workspaceId={workspaceId} faces={faces} memberCount={memberCount} />
     </aside>
@@ -43,9 +43,9 @@ function AssistantCard({ workspaceId }: { readonly workspaceId: string }) {
 
   return (
     <section className="group-rail__ai">
-      <h2 className="group-rail__ai-title">Hỏi trợ lý của nhóm</h2>
+      <h2 className="group-rail__ai-title">Hỏi trợ lý của Workspace</h2>
       <p className="group-rail__ai-text">
-        Trả lời dựa trên tài liệu của nhóm, kèm trích dẫn nguồn.
+        Trả lời dựa trên tài liệu của Workspace, kèm trích dẫn nguồn.
       </p>
       <button
         type="button"

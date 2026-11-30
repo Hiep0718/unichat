@@ -202,7 +202,7 @@ function GroupMenu({ workspaceId, canEdit, canLeave, onClose }: GroupMenuProps) 
 
   const handleLeave = () => {
     // Leaving cannot be undone from here: a private group needs a new invite.
-    if (!window.confirm('Rời khỏi nhóm này? Bạn sẽ không còn xem được bài viết và tài liệu của nhóm.')) {
+    if (!window.confirm('Rời khỏi Workspace này? Bạn sẽ không còn xem được bài viết và tài liệu của Workspace.')) {
       return;
     }
     leave.mutate(workspaceId, {
@@ -242,14 +242,14 @@ function GroupMenu({ workspaceId, canEdit, canLeave, onClose }: GroupMenuProps) 
             disabled={leave.isPending}
           >
             <Icon name="logout" size={17} />
-            {leave.isPending ? 'Đang rời nhóm…' : 'Rời nhóm'}
+            {leave.isPending ? 'Đang rời Workspace…' : 'Rời Workspace'}
           </button>
         )}
         {leave.error && (
           <p className="group-page__menu-error" role="alert">
             {leave.error instanceof Error && leave.error.message
               ? leave.error.message
-              : 'Không rời nhóm được. Thử lại sau.'}
+              : 'Không rời Workspace được. Thử lại sau.'}
           </p>
         )}
       </div>

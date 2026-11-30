@@ -18,7 +18,7 @@ const PROMPTS = [
 export function ChatWelcome({ workspaceName = 'Kho tri thức', documents = [], onSelectPrompt }: ChatWelcomeProps) {
   const readyCount = documents.filter((doc) => doc.status === 'PROCESSED').length;
   const metaText = documents.length === 0
-    ? 'Chưa có tài liệu nào trong nhóm'
+    ? 'Chưa có tài liệu nào trong Workspace'
     : readyCount === documents.length
       ? `${documents.length} nguồn tài liệu sẵn sàng`
       : `${readyCount}/${documents.length} nguồn tài liệu sẵn sàng`;

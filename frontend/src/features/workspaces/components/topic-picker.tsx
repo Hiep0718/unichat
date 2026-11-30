@@ -71,7 +71,7 @@ export function TopicPicker({ value, onChange, disabled = false }: TopicPickerPr
     <div className="topic-picker">
       <div className="topic-picker__head">
         <p className="topic-picker__hint">
-          Chọn tối đa {MAX_TOPICS_PER_WORKSPACE} chủ đề để nhóm xuất hiện đúng chỗ ở trang
+          Chọn tối đa {MAX_TOPICS_PER_WORKSPACE} chủ đề để Workspace xuất hiện đúng chỗ ở trang
           Khám phá. Có thể bỏ trống.
         </p>
         <span
