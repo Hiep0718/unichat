@@ -50,7 +50,6 @@ describe('Integration Flow: Workspace to Chat Experience', () => {
     // Initial render and data fetch
     await waitFor(() => {
       expect(getAllByText('Hệ thống Phân tán')[0]).toBeTruthy();
-      expect(getByText('Học phần nâng cao kỳ 1 năm 2026')).toBeTruthy();
       expect(getByText('3 tài liệu')).toBeTruthy();
       expect(getByText('42 thành viên')).toBeTruthy();
       expect(getByText('Truy cập')).toBeTruthy();

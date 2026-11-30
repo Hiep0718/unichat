@@ -1,10 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 
 import { radii, spacing, palette } from '../../../design/tokens';
 import { shadows } from '../../../design/shadows';
 import { typography } from '../../../design/typography';
 import { UCIcon } from '../../../components/uc-icon';
-import { WorkspaceCover } from './workspace-cover';
+import { CoverScrim } from './cover-scrim';
+import { COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 
 import type { IconName } from '../../../components/uc-icon';
 import type { WorkspaceItem } from '../workspace-types';
@@ -22,14 +23,20 @@ const VISIBILITY: Readonly<Record<string, { label: string; icon: IconName }>> = 
   PRIVATE: { label: 'Riêng tư', icon: 'lock' },
 };
 
+/** Bề rộng thẻ trên máy đủ rộng. */
+const MAX_CARD_WIDTH = 300;
+
+/** Lề hai bên của màn, cộng một dải hở cho thấy còn thẻ kế tiếp để cuộn. */
+const ROW_RESERVED = 2 * spacing.md + 24;
+
 /**
- * Bề rộng thẻ và chiều cao của nó.
+ * Bề rộng thẻ theo màn hình; chiều cao do tỷ lệ của ảnh quyết định.
  *
- * Mọi ảnh bìa đi kèm là 1000x688, tức tỷ lệ 16/11. Thẻ giữ đúng tỷ lệ đó,
- * nên `resizeMode="cover"` không phải cắt gì cả.
+ * Trước đây rộng cố định 300, nên máy rộng 320 cắt mất mép phải của ảnh.
  */
-const CARD_WIDTH = 300;
-const CARD_HEIGHT = Math.round((CARD_WIDTH * 11) / 16);
+export function quickCardWidth(screenWidth: number): number {
+  return Math.min(MAX_CARD_WIDTH, screenWidth - ROW_RESERVED);
+}
 
 /** Khoảng thời gian từ lúc cập nhật tới giờ, viết gọn. */
 function since(updatedAt?: string): string {
@@ -61,10 +68,11 @@ export function WorkspaceQuickCard({
   onPress,
 }: WorkspaceQuickCardProps) {
   const badge = VISIBILITY[workspace.visibility] ?? VISIBILITY.PRIVATE!;
+  const { width } = useWindowDimensions();
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { width: quickCardWidth(width) }]}
       onPress={() => onPress(workspace.id)}
       activeOpacity={0.9}
       accessibilityRole="button"
@@ -75,11 +83,11 @@ export function WorkspaceQuickCard({
           workspaceId={workspace.id}
           name={workspace.name}
           {...(workspace.topics ? { topics: workspace.topics } : {})}
+          hasCover={workspace.hasCover}
+          version={workspace.updatedAt}
         />
+        <CoverScrim />
       </View>
-
-      {/* Lớp tối cho chữ đọc được trên bất kỳ bức ảnh nào. */}
-      <View style={styles.scrim} pointerEvents="none" />
 
       <View style={styles.top}>
         {latest ? (
@@ -110,8 +118,7 @@ export function WorkspaceQuickCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
+    aspectRatio: COVER_ASPECT,
     borderRadius: radii.xl,
     overflow: 'hidden',
     justifyContent: 'space-between',
@@ -119,16 +126,8 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
 
-  /** Ảnh và lớp tối trải kín thẻ, nằm dưới mọi nội dung. */
+  /** Ảnh và lớp tối nửa dưới trải kín thẻ, nằm dưới mọi nội dung. */
   coverFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  scrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(8, 12, 24, 0.52)',
-  },
 
   top: {
     flexDirection: 'row',
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(0, 0, 0, 0.32)',
+    backgroundColor: palette.trenAnhNen,
   },
   chipText: { ...typography.labelSm, color: palette.trenAnh, fontWeight: '700' },
 

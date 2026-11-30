@@ -95,6 +95,8 @@ export function AssistantChatView({ workspaceId, conversationId, initialQuestion
                 workspaceId={workspaceId}
                 workspaceName={name}
                 topics={workspace?.topics}
+                hasCover={workspace?.hasCover}
+                coverVersion={workspace?.updatedAt}
                 readiness={readiness}
                 suggestions={readiness?.ready === 0 ? [] : suggestions}
                 onSelectPrompt={(prompt) => void sendMessage(prompt)}

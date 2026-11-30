@@ -15,7 +15,7 @@ describe('WorkspaceCard', () => {
 
   it('renders workspace details properly in "mine" mode', async () => {
     const onPressMock = jest.fn();
-    const { getByText, getByTestId } = await render(
+    const { getByText, queryByText, getByTestId } = await render(
       <WorkspaceCard
         workspace={mockWorkspace}
         mode="mine"
@@ -24,7 +24,8 @@ describe('WorkspaceCard', () => {
     );
 
     expect(getByText('Giải tích 1')).toBeTruthy();
-    expect(getByText('Tài liệu và đề thi Giải tích 1')).toBeTruthy();
+    // Như thẻ của web: mô tả làm thẻ cao quá khổ ảnh nên chỉ nằm ở trang nhóm.
+    expect(queryByText('Tài liệu và đề thi Giải tích 1')).toBeNull();
     expect(getByText('8 tài liệu')).toBeTruthy();
     expect(getByText('25 thành viên')).toBeTruthy();
     expect(getByText('Công khai')).toBeTruthy();
