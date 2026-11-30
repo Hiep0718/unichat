@@ -44,9 +44,9 @@ const FILTERS: readonly { key: FeedFilter; label: string; icon: IconName }[] = [
 ];
 
 const EMPTY_TEXT: Record<FeedFilter, { title: string; hint: string }> = {
-  NEW: { title: 'Chưa có bài viết nào', hint: 'Bài viết trong các nhóm của bạn sẽ hiện ở đây.' },
+  NEW: { title: 'Chưa có bài viết nào', hint: 'Bài viết trong các Workspace của bạn sẽ hiện ở đây.' },
   UNANSWERED: { title: 'Mọi câu hỏi đều đã được giải đáp', hint: 'Không còn câu nào đang chờ. Quay lại sau nhé.' },
-  MINE: { title: 'Bạn chưa đăng bài nào', hint: 'Bài bạn đăng trong các nhóm sẽ xuất hiện ở đây.' },
+  MINE: { title: 'Bạn chưa đăng bài nào', hint: 'Bài bạn đăng trong các Workspace sẽ xuất hiện ở đây.' },
   SAVED: { title: 'Chưa lưu bài nào', hint: 'Bấm biểu tượng lưu trên một bài để đọc lại sau, trên cả web lẫn điện thoại.' },
 };
 

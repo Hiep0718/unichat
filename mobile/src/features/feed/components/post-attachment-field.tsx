@@ -24,8 +24,8 @@ interface PostAttachmentFieldProps {
 /** Nói trước tệp đi đâu: tài liệu vào kho của nhóm, ảnh thì không. */
 function hintFor(role: WorkspaceRole | null | undefined): string {
   const library = role === 'VIEWER'
-    ? 'Tài liệu PDF, DOCX, TXT sẽ chờ duyệt trước khi vào thư viện của nhóm.'
-    : 'Tài liệu PDF, DOCX, TXT sẽ vào thư viện của nhóm để trợ lý AI đọc được.';
+    ? 'Tài liệu PDF, DOCX, TXT sẽ chờ duyệt trước khi vào thư viện của Workspace.'
+    : 'Tài liệu PDF, DOCX, TXT sẽ vào thư viện của Workspace để trợ lý AI đọc được.';
   return `${library} Ảnh chỉ hiển thị trong bài viết. Tối đa ${MAX_ATTACHMENTS} tệp, mỗi tệp 20 MiB.`;
 }
 

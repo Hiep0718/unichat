@@ -30,9 +30,9 @@ const MARK_SIZE = 64;
 
 /** Tên tiếng Việt của mức hiển thị, như dòng phụ dưới tên nhóm viết ra. */
 const VISIBILITY_LABEL: Record<string, string> = {
-  PUBLIC: 'Nhóm công khai',
-  SHARED: 'Nhóm chia sẻ',
-  PRIVATE: 'Nhóm riêng tư',
+  PUBLIC: 'Workspace công khai',
+  SHARED: 'Workspace chia sẻ',
+  PRIVATE: 'Workspace riêng tư',
 };
 
 /**
@@ -87,7 +87,7 @@ export function GroupHero({ workspace, documentCount, memberCount, onBack, onMen
         </View>
         <Text style={styles.name} numberOfLines={2} accessibilityRole="header">{workspace.name}</Text>
         <Text style={styles.meta} numberOfLines={1}>
-          {`${VISIBILITY_LABEL[workspace.visibility] ?? 'Nhóm'} · ${memberCount} thành viên · ${documentCount} tệp`}
+          {`${VISIBILITY_LABEL[workspace.visibility] ?? 'Workspace'} · ${memberCount} thành viên · ${documentCount} tệp`}
         </Text>
         <TouchableOpacity style={styles.askBtn} onPress={onAskAssistant} accessibilityRole="button" accessibilityLabel="Hỏi Trợ lý AI">
           <UCIcon name="auto-awesome" size={18} color={button.primaryInk} />

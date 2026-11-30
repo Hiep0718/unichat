@@ -95,7 +95,7 @@ describe('covers are not cropped', () => {
     const card = await render(<WorkspaceCard workspace={group()} mode="mine" />);
     const quick = await render(<WorkspaceQuickCard workspace={group()} onPress={jest.fn()} />);
 
-    const quickStyle = StyleSheet.flatten(quick.getByLabelText('Mở nhóm Mongodb').props.style);
+    const quickStyle = StyleSheet.flatten(quick.getByLabelText('Mở Workspace Mongodb').props.style);
     expect(quickStyle.height).toBeUndefined();
     expect(StyleSheet.flatten(card.getByTestId('workspace-card-ws-1').props.style).aspectRatio).toBe(COVER_ASPECT);
     expect(quickStyle.aspectRatio).toBe(COVER_ASPECT);
@@ -137,7 +137,7 @@ describe('GroupHero', () => {
     await fireEvent.press(screen.getByLabelText('Hỏi Trợ lý AI'));
 
     Object.values(handlers).forEach((handler) => expect(handler).toHaveBeenCalledTimes(1));
-    expect(screen.getByText('Nhóm công khai · 3 thành viên · 2 tệp')).toBeTruthy();
+    expect(screen.getByText('Workspace công khai · 3 thành viên · 2 tệp')).toBeTruthy();
     expect(images(screen.getByTestId('group-cover').parent ? screen.toJSON() : null)).toHaveLength(1);
   });
 });

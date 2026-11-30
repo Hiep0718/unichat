@@ -17,9 +17,10 @@ function heroProps(overrides: Record<string, unknown> = {}) {
 
 describe('WorkspaceHero', () => {
   it('greets the member under the same title the tab carries', async () => {
-    const { getByText } = await render(<WorkspaceHero {...heroProps()} />);
+    const { getAllByText, getByText } = await render(<WorkspaceHero {...heroProps()} />);
 
-    expect(getByText('Nhóm')).toBeTruthy();
+    // Tên tab và nhãn của ô số liệu đầu tiên.
+    expect(getAllByText('Workspace')).toHaveLength(2);
     expect(getByText(/^Chào buổi (sáng|chiều|tối), Lan Nguyễn$/)).toBeTruthy();
   });
 
@@ -44,11 +45,11 @@ describe('WorkspaceHero', () => {
   });
 
   it('keeps every counter labelled for an account with nothing in it', async () => {
-    const { getByText } = await render(
+    const { getAllByText, getByText } = await render(
       <WorkspaceHero {...heroProps({ workspaceCount: 0, documentCount: 0, memberCount: 0 })} />,
     );
 
-    expect(getByText('nhóm')).toBeTruthy();
+    expect(getAllByText('Workspace')).toHaveLength(2);
     expect(getByText('tài liệu')).toBeTruthy();
     expect(getByText('thành viên')).toBeTruthy();
   });

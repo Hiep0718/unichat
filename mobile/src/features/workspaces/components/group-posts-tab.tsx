@@ -52,7 +52,7 @@ export function GroupPostsTab({ workspaceId, canPost, header }: GroupPostsTabPro
       setPosts(page.content);
     } catch (err: unknown) {
       showToast({
-        message: err instanceof Error ? err.message : 'Không tải được bài viết của nhóm',
+        message: err instanceof Error ? err.message : 'Không tải được bài viết của Workspace',
         type: 'error',
       });
     } finally {
@@ -118,7 +118,7 @@ export function GroupPostsTab({ workspaceId, canPost, header }: GroupPostsTabPro
           ) : (
             <UCEmptyState
               title="Chưa có bài viết nào"
-              description="Hãy là người đầu tiên đặt câu hỏi hoặc mở một chủ đề trong nhóm."
+              description="Hãy là người đầu tiên đặt câu hỏi hoặc mở một chủ đề trong Workspace."
               icon="forum"
             />
           )

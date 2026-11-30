@@ -19,7 +19,7 @@ import type { IconName } from '../../../components/uc-icon';
 export type WorkspaceTab = 'mine' | 'explore';
 
 const TABS: readonly { key: WorkspaceTab; label: string; icon: IconName }[] = [
-  { key: 'mine', label: 'Nhóm của tôi', icon: 'folder' },
+  { key: 'mine', label: 'Của tôi', icon: 'folder' },
   { key: 'explore', label: 'Khám phá', icon: 'travel-explore' },
 ];
 
@@ -61,17 +61,17 @@ interface WorkspaceListHeadProps {
 export function WorkspaceListHead({ tab, count, onCreate }: WorkspaceListHeadProps) {
   return (
     <View style={styles.listHead}>
-      <Text style={styles.sectionTitle}>{tab === 'mine' ? 'Tất cả nhóm' : 'Nhóm công khai'}</Text>
+      <Text style={styles.sectionTitle}>{tab === 'mine' ? 'Tất cả Workspace' : 'Workspace công khai'}</Text>
       <Text style={styles.count}>{count}</Text>
       {tab === 'mine' ? (
         <Pressable
           style={({ pressed }) => [styles.create, pressed && styles.pressed]}
           onPress={onCreate}
           accessibilityRole="button"
-          accessibilityLabel="Tạo nhóm mới"
+          accessibilityLabel="Tạo Workspace mới"
         >
           <UCIcon name="add" size={18} color={button.primaryInk} />
-          <Text style={styles.createText}>Tạo nhóm</Text>
+          <Text style={styles.createText}>Tạo mới</Text>
         </Pressable>
       ) : null}
     </View>
@@ -90,12 +90,12 @@ export function WorkspaceSearch({ value, onChange }: WorkspaceSearchProps) {
       <UCIcon name="search" size={18} color={palette.mucMo} />
       <TextInput
         style={styles.searchInput}
-        placeholder="Tìm nhóm..."
+        placeholder="Tìm Workspace..."
         placeholderTextColor={palette.mucMo}
         value={value}
         onChangeText={onChange}
         returnKeyType="search"
-        accessibilityLabel="Tìm nhóm"
+        accessibilityLabel="Tìm Workspace"
       />
       {value.length > 0 ? (
         <Pressable onPress={() => onChange('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm">
@@ -134,10 +134,10 @@ interface ListEmptyProps {
 
 /** Không có nhóm nào để hiện, theo chữ của web. */
 export function WorkspaceListEmpty({ tab, searching, onCreate }: ListEmptyProps) {
-  const title = searching ? 'Không tìm thấy nhóm' : tab === 'mine' ? 'Chưa có nhóm nào' : 'Chưa có nhóm công khai';
+  const title = searching ? 'Không tìm thấy Workspace' : tab === 'mine' ? 'Chưa có Workspace nào' : 'Chưa có Workspace công khai';
   const body = searching
     ? 'Thử thay đổi từ khóa tìm kiếm.'
-    : tab === 'mine' ? 'Tạo nhóm đầu tiên để bắt đầu tổ chức tài liệu của bạn.' : null;
+    : tab === 'mine' ? 'Tạo Workspace đầu tiên để bắt đầu tổ chức tài liệu của bạn.' : null;
   return (
     <View style={styles.empty}>
       <UCIcon name={searching ? 'search-off' : 'school'} size={34} color={colors.primary} />
@@ -145,7 +145,7 @@ export function WorkspaceListEmpty({ tab, searching, onCreate }: ListEmptyProps)
       {body ? <Text style={styles.emptyBody}>{body}</Text> : null}
       {tab === 'mine' && !searching ? (
         <Pressable style={({ pressed }) => [styles.primary, pressed && styles.pressed]} onPress={onCreate} accessibilityRole="button">
-          <Text style={styles.primaryText}>Tạo nhóm</Text>
+          <Text style={styles.primaryText}>Tạo Workspace</Text>
           <UCIcon name="add" size={16} color={button.primaryInk} />
         </Pressable>
       ) : null}

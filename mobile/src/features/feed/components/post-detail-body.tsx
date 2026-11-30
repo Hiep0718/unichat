@@ -51,7 +51,7 @@ export function PostDetailBody({ post, bookmarked, onBookmark, onReactionsChange
       <View style={styles.head}>
         <GroupMark workspaceId={post.workspaceId} name={post.workspaceName ?? ''} size={36} />
         <View style={styles.headText}>
-          <Text style={styles.group} numberOfLines={1}>{post.workspaceName ?? 'Nhóm'}</Text>
+          <Text style={styles.group} numberOfLines={1}>{post.workspaceName ?? 'Workspace'}</Text>
           <Text style={styles.byline} numberOfLines={1}>
             {post.authorName} · {formatRelativeTime(post.createdAt)}{post.editedAt ? ' · đã sửa' : ''}
           </Text>

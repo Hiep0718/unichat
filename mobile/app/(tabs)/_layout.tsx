@@ -87,7 +87,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Nhóm',
+          title: 'Workspace',
           // Dải chào của màn này đã mang thương hiệu, ngày và lời chào, và nó
           // chạy hẳn lên dưới thanh trạng thái. Một thanh "Không gian làm việc"
           // nữa ở trên chỉ chen vào giữa, nên tắt riêng cho tab này.

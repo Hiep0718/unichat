@@ -26,7 +26,7 @@ export function PostComposerForm({ composer }: { readonly composer: PostComposer
   return (
     <View style={styles.form}>
       <View style={[styles.form, locked && styles.locked]} testID="post-fields">
-        <Field label="Nhóm">
+        <Field label="Workspace">
           <GroupField composer={composer} disabled={locked} />
         </Field>
         <Field label="Loại bài viết">
@@ -99,7 +99,7 @@ function GroupField({ composer, disabled }: { readonly composer: PostComposer; r
   if (groups.isError) {
     return (
       <Pressable style={styles.group} onPress={() => void groups.refetch()} accessibilityRole="button">
-        <Text style={styles.groupEmpty}>Không tải được danh sách nhóm. Chạm để thử lại.</Text>
+        <Text style={styles.groupEmpty}>Không tải được danh sách Workspace. Chạm để thử lại.</Text>
       </Pressable>
     );
   }
@@ -110,12 +110,12 @@ function GroupField({ composer, disabled }: { readonly composer: PostComposer; r
         onPress={() => setOpen(true)}
         disabled={disabled || groups.isLoading}
         accessibilityRole="button"
-        accessibilityLabel={group ? `Đăng vào ${group.name}` : 'Chọn nhóm để đăng'}
+        accessibilityLabel={group ? `Đăng vào ${group.name}` : 'Chọn Workspace để đăng'}
         testID="post-group"
       >
         {group && <GroupMark workspaceId={group.id} name={group.name} size={32} />}
         <Text style={group ? styles.groupName : styles.groupEmpty} numberOfLines={1}>
-          {group?.name ?? (groups.isLoading ? 'Đang tải nhóm...' : 'Chọn nhóm để đăng')}
+          {group?.name ?? (groups.isLoading ? 'Đang tải Workspace...' : 'Chọn Workspace để đăng')}
         </Text>
         <UCIcon name="expand-more" size={22} color={workplace.inkMuted} />
       </Pressable>

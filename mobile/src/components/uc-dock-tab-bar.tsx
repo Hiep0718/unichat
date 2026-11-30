@@ -77,7 +77,8 @@ const DockButton = React.memo(function DockButton(props: DockButtonProps) {
           </View>
         )}
       </View>
-      <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
+      {/* Máy rộng 320 chỉ có 56 điểm cho mỗi tab: thu chữ lại thay vì cắt cụt. */}
+      <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
       </Text>
     </Pressable>
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 3 },
   pressed: { opacity: 0.7, transform: [{ scale: 0.94 }] },
-  label: { fontSize: 11, fontFamily: fonts.medium, color: dock.icon },
+  label: { fontSize: 10.5, letterSpacing: -0.2, fontFamily: fonts.medium, color: dock.icon },
   labelActive: { fontFamily: fonts.bold, color: dock.iconActive },
   ai: {
     width: 54,

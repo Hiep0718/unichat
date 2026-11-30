@@ -41,7 +41,7 @@ describe('GroupAboutTab description', () => {
     const { getByText } = await renderTab({ description: '' });
 
     // Assert
-    expect(getByText(/Viết vài dòng để người mới biết nhóm học gì/)).toBeTruthy();
+    expect(getByText(/Viết vài dòng để người mới biết Workspace học về chủ đề gì/)).toBeTruthy();
     expect(getByText('Thêm mô tả')).toBeTruthy();
   });
 
@@ -116,7 +116,7 @@ describe('GroupAboutTab facts', () => {
     const { getByText } = await renderTab({}, { onAsk });
 
     // Act
-    await fireEvent.press(getByText('Trợ lý AI của nhóm'));
+    await fireEvent.press(getByText('Trợ lý AI của Workspace'));
 
     // Assert
     expect(onAsk).toHaveBeenCalledTimes(1);

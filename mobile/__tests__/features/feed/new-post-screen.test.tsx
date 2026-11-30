@@ -177,7 +177,7 @@ describe('NewPostScreen', () => {
     jest.mocked(workspaceApi.getWorkspaces).mockRejectedValueOnce(new Error('down'));
     const screen = await renderComposer();
 
-    await fireEvent.press(await screen.findByText('Không tải được danh sách nhóm. Chạm để thử lại.'));
+    await fireEvent.press(await screen.findByText('Không tải được danh sách Workspace. Chạm để thử lại.'));
 
     expect(await screen.findByText('Khoa CNTT')).toBeTruthy();
   });

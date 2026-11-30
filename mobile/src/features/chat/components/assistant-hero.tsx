@@ -63,8 +63,8 @@ export function AssistantHero({ group, onPickGroup, onNewChat, onAsk }: Assistan
             onChangeText={setText}
             // Ngắn và không mang tên nhóm: tên dài xuống dòng sẽ đẩy dải này cao
             // hơn các tab khác. Tên nhóm ở ngay chip bên dưới.
-            placeholder={group ? 'Đặt câu hỏi...' : 'Chọn một nhóm để hỏi'}
-            accessibilityLabel={group ? `Đặt câu hỏi trong nhóm ${group.name}` : 'Chọn một nhóm để hỏi'}
+            placeholder={group ? 'Đặt câu hỏi...' : 'Chọn một Workspace để hỏi'}
+            accessibilityLabel={group ? `Đặt câu hỏi trong Workspace ${group.name}` : 'Chọn một Workspace để hỏi'}
             placeholderTextColor={palette.mucMo}
             multiline
             // Textarea của web mặc định cao hai hàng. Trên máy thật số này lại
@@ -99,13 +99,13 @@ function QuestionScope({ group, onPickGroup }: Pick<AssistantHeroProps, 'group' 
       <Pressable style={styles.groupChip} onPress={onPickGroup} accessibilityRole="button" testID="assistant-group-chip">
         {group && <GroupMark workspaceId={group.id} name={group.name} size={24} />}
         <Text style={styles.groupLabel}>Hỏi trong</Text>
-        <Text style={styles.groupName} numberOfLines={1}>{group?.name ?? 'Chọn nhóm'}</Text>
+        <Text style={styles.groupName} numberOfLines={1}>{group?.name ?? 'Chọn Workspace'}</Text>
         <UCIcon name="keyboard-arrow-down" size={18} color={workplace.inkMuted} />
       </Pressable>
       <Text style={styles.hint}>
         {group && group.documentCount === 0
-          ? 'Nhóm này chưa có tài liệu nên chưa hỏi được.'
-          : `Chỉ trả lời từ tài liệu của nhóm ${group?.name ?? ''}.`}
+          ? 'Workspace này chưa có tài liệu nên chưa hỏi được.'
+          : `Chỉ trả lời từ tài liệu của Workspace ${group?.name ?? ''}.`}
       </Text>
     </View>
   );

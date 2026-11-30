@@ -70,10 +70,10 @@ export function GroupPickerSheet(props: GroupPickerSheetProps) {
         <ScrollView contentContainerStyle={styles.list}>
           {recent.length > 0 && <Text style={styles.section}>DÙNG GẦN ĐÂY</Text>}
           {recent.map(row)}
-          {others.length > 0 && <Text style={styles.section}>{recent.length > 0 ? 'NHÓM KHÁC' : 'NHÓM CỦA BẠN'}</Text>}
+          {others.length > 0 && <Text style={styles.section}>{recent.length > 0 ? 'WORKSPACE KHÁC' : 'WORKSPACE CỦA BẠN'}</Text>}
           {others.map(row)}
           {recent.length + others.length === 0 && (
-            <Text style={styles.empty}>Bạn chưa tham gia nhóm nào. Vào tab Nhóm để tham gia hoặc tạo nhóm.</Text>
+            <Text style={styles.empty}>Bạn chưa tham gia Workspace nào. Vào tab Workspace để tham gia hoặc tạo Workspace.</Text>
           )}
         </ScrollView>
       </View>

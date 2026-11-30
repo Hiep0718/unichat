@@ -5156,3 +5156,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng trên bản gộp: Core API 652 test qua; web `tsc -b` 0 lỗi, ESLint sạch, Vitest 742 qua, build được; mobile `tsc` 0 lỗi, ESLint sạch, Jest 496 qua. `ai-service` giống hệt `origin/main` (0 tệp khác) nên không chạy lại; máy này không có ruff, mypy, pytest. Testcontainers không chạy vì Docker chưa bật.
 - E2E web chạy trên máy chủ cô lập, không chạm Core API thật, có đặt sẵn cờ phiên: bản gộp 16/27, `main` 12/23, 11 ca hỏng của hai bên trùng khít nhau nên việc gộp không làm hỏng thêm. Nhánh trước gộp hỏng 9 ca, đều nằm trong 11 ca đó. Không đặt cờ thì bốn ca của nhánh vẫn qua nhờ mục 4; các fixture đăng nhập khác của `main` (hive, workspace-ai-policy...) chưa có cờ nên sẽ hỏng, chưa sửa vì ngoài phạm vi.
 - Ranh giới: Không push bản gộp, không chạy migration.
+
+## 2026-12-01 — Mobile: đổi "nhóm" thành "Workspace"
+
+- Bối cảnh: `main` đã ghi quy ước trong `DESIGN.md`; người dùng duyệt đổi trên mobile, làm thành commit riêng sau khi gộp.
+- Quyết định:
+  1. Đổi 80 chuỗi hiển thị (kể cả nhãn trợ năng) bằng script đọc cây cú pháp TypeScript, nên chú thích, tên biến và đường dẫn không bị đụng. Giữ "nhóm chat" ở Tin nhắn; ô tìm ở đó thành "Tìm người hoặc nhóm chat..." cho rõ.
+  2. Đổi 31 chuỗi trong test, gồm cả các phép kiểm "không được hiện" vốn sẽ qua một cách vô nghĩa nếu bỏ sót. Giữ dữ liệu mẫu và thông báo lỗi từ máy chủ.
+  3. Chữ mới dài hơn nên ở máy rộng 320 bị cụt ở dock và ô số liệu: thu nhẹ cỡ chữ và lề; thanh chuyển thành "Của tôi", nút tạo thành "Tạo mới" (nhãn trợ năng vẫn là "Tạo Workspace mới").
+- Kiểm chứng: `tsc` 0 lỗi, ESLint sạch, Jest 75 bộ / 496 test qua. Đo trên trình duyệt ở 320 và 390: không chữ "Workspace" nào bị cắt, dải đầu vẫn 172; riêng tiêu đề "Tất cả Workspace" xuống hai dòng ở 320.
+- Chưa đổi: chuỗi web do nhánh này thêm ("Rời nhóm", "Gỡ ... khỏi nhóm") và thông báo lỗi của Core API.
+- Ranh giới: Không push.

@@ -41,13 +41,13 @@ function nameFrom(displayName?: string, email?: string): string {
 export function WorkspaceHero(props: WorkspaceHeroProps) {
   const who = nameFrom(props.displayName, props.email);
   const stats = [
-    { value: props.workspaceCount, label: 'nhóm' },
+    { value: props.workspaceCount, label: 'Workspace' },
     { value: props.documentCount, label: 'tài liệu' },
     { value: props.memberCount, label: 'thành viên' },
   ];
   return (
     <UCTabHero
-      title="Nhóm"
+      title="Workspace"
       subtitle={who ? `${greeting(new Date())}, ${who}` : greeting(new Date())}
       testID="workspace-hero"
       action={<HeroActions initial={(who || '?').charAt(0).toUpperCase()} onNotifications={props.onNotifications} onAccount={props.onAccount} />}
@@ -85,13 +85,13 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10 },
   avatar: { backgroundColor: '#F2C79A', borderColor: '#F2C79A' },
   avatarText: { color: '#3A2A14', fontSize: 16, fontFamily: fonts.bold },
-  stats: { flexDirection: 'row', gap: 10 },
+  stats: { flexDirection: 'row', gap: 8 },
   // Nền đặc như ô số liệu của Bảng tin, để độ tương phản của chữ không đổi.
   stat: {
     flex: 1,
     minHeight: HERO_SLOT_HEIGHT,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: radii.xl,
     backgroundColor: palette.rayNoi,
     borderWidth: 1,

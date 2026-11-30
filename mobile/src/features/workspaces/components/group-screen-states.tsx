@@ -34,7 +34,7 @@ export function GroupLoadingSkeleton({ onBack }: { readonly onBack: () => void }
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   return (
-    <View style={styles.screen} testID="group-loading" accessibilityLabel="Đang tải nhóm" accessibilityState={{ busy: true }}>
+    <View style={styles.screen} testID="group-loading" accessibilityLabel="Đang tải Workspace" accessibilityState={{ busy: true }}>
       <LinearGradient colors={DARK} style={{ height: coverHeight(width, insets.top, false) }}>
         <View style={[styles.bar, { marginTop: insets.top }]}>
           <BackButton onBack={onBack} />
@@ -81,9 +81,9 @@ export function GroupErrorState({ kind, onBack, onRetry }: GroupErrorStateProps)
       </LinearGradient>
       <View style={styles.errorBody}>
         <UCIcon name={failed ? 'cloud-off' : 'search-off'} size={40} color={workplace.inkMuted} />
-        <Text style={styles.errorTitle}>{failed ? 'Không tải được nhóm' : 'Không tìm thấy nhóm này'}</Text>
+        <Text style={styles.errorTitle}>{failed ? 'Không tải được Workspace' : 'Không tìm thấy Workspace này'}</Text>
         <Text style={styles.errorText}>
-          {failed ? 'Kiểm tra kết nối rồi thử lại.' : 'Nhóm có thể đã bị xoá, hoặc bạn không còn là thành viên.'}
+          {failed ? 'Kiểm tra kết nối rồi thử lại.' : 'Workspace có thể đã bị xoá, hoặc bạn không còn là thành viên.'}
         </Text>
         {failed && (
           <Pressable style={styles.retry} onPress={onRetry} accessibilityRole="button" testID="group-retry">

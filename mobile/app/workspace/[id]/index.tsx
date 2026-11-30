@@ -74,7 +74,7 @@ export default function WorkspaceDetailScreen() {
       setLoadError(missing ? 'missing' : 'failed');
       // Đã có dữ liệu (đang kéo làm mới) thì giữ màn, chỉ báo lỗi.
       if (hasWorkspace.current) {
-        showToast({ message: err instanceof Error ? err.message : 'Không tải được thông tin nhóm', type: 'error' });
+        showToast({ message: err instanceof Error ? err.message : 'Không tải được thông tin Workspace', type: 'error' });
       }
     } finally {
       setLoading(false);
@@ -147,17 +147,17 @@ export default function WorkspaceDetailScreen() {
       },
     ];
     if (isOwner) {
-      options.push({ text: 'Xoá nhóm này', style: 'destructive', onPress: confirmDelete });
+      options.push({ text: 'Xoá Workspace này', style: 'destructive', onPress: confirmDelete });
     }
     options.push({ text: 'Đóng', style: 'cancel' });
-    Alert.alert(workspace?.name ?? 'Nhóm', undefined, options);
+    Alert.alert(workspace?.name ?? 'Workspace', undefined, options);
   };
 
   const confirmDelete = () => {
     if (!id || !workspace) return;
     Alert.alert(
-      'Xoá nhóm',
-      `Bạn có chắc muốn xoá nhóm "${workspace.name}"? Mọi tài liệu và cuộc trò chuyện sẽ bị xoá vĩnh viễn.`,
+      'Xoá Workspace',
+      `Bạn có chắc muốn xoá Workspace "${workspace.name}"? Mọi tài liệu và cuộc trò chuyện sẽ bị xoá vĩnh viễn.`,
       [
         { text: 'Huỷ', style: 'cancel' },
         {
@@ -166,11 +166,11 @@ export default function WorkspaceDetailScreen() {
           onPress: async () => {
             try {
               await workspaceApi.deleteWorkspace(id);
-              showToast({ message: 'Đã xoá nhóm', type: 'success' });
+              showToast({ message: 'Đã xoá Workspace', type: 'success' });
               router.replace('/(tabs)');
             } catch (err: unknown) {
               showToast({
-                message: err instanceof Error ? err.message : 'Không xoá được nhóm',
+                message: err instanceof Error ? err.message : 'Không xoá được Workspace',
                 type: 'error',
               });
             }
@@ -238,7 +238,7 @@ export default function WorkspaceDetailScreen() {
                 isOwner={isOwner}
                 onEditDescription={() =>
                   showToast({
-                    message: 'Sửa mô tả nhóm hiện chỉ có trên bản web.',
+                    message: 'Sửa mô tả Workspace hiện chỉ có trên bản web.',
                     type: 'info',
                   })
                 }

@@ -76,7 +76,7 @@ export function GroupDocumentsTab({ workspaceId, canEdit, header }: GroupDocumen
         <View style={styles.summary}>
           <Text style={styles.summaryText}>
             {total === 0 ? (
-              'Chưa có tệp nào trong nhóm'
+              'Chưa có tệp nào trong Workspace'
             ) : (
               <>
                 <Text style={styles.summaryStrong}>{`${ready}/${total}`}</Text>

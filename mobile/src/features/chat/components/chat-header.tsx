@@ -33,7 +33,7 @@ export function ChatHeader(props: ChatHeaderProps) {
         onPress={onPickGroup}
         disabled={!onPickGroup || isStreaming}
         accessibilityRole="button"
-        accessibilityLabel={`Đang hỏi trong ${workspaceName}. Đổi nhóm`}
+        accessibilityLabel={`Đang hỏi trong ${workspaceName}. Đổi Workspace`}
         testID="chat-header-group"
       >
         <View style={[styles.dot, isStreaming && styles.dotBusy]} />

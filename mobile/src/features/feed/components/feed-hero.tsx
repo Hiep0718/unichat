@@ -64,7 +64,7 @@ export function FeedHero({ stats, active, onSelect }: FeedHeroProps) {
   return (
     <UCTabHero
       title="Bảng tin"
-      subtitle="Câu hỏi và thảo luận trong nhóm."
+      subtitle="Câu hỏi và thảo luận trong Workspace."
       testID="feed-hero"
       action={
         <Pressable

@@ -76,7 +76,7 @@ export function WorkspaceQuickCard({
       onPress={() => onPress(workspace.id)}
       activeOpacity={0.9}
       accessibilityRole="button"
-      accessibilityLabel={`Mở nhóm ${workspace.name}`}
+      accessibilityLabel={`Mở Workspace ${workspace.name}`}
     >
       <View style={styles.coverFill} pointerEvents="none">
         <WorkspaceCover

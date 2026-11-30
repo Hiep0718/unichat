@@ -52,7 +52,7 @@ export function AssistantChatView({ workspaceId, conversationId, initialQuestion
   const history = useAssistantHistory(sheet === 'groups' ? workspaces.data : undefined);
   const documents = useGroupDocuments(workspaceId);
   const workspace = workspaces.data?.find((item) => item.id === workspaceId);
-  const name = workspace?.name ?? 'Nhóm';
+  const name = workspace?.name ?? 'Workspace';
   const readiness = documents.data ? countReady(documents.data) : null;
   const suggestions = useMemo(() => buildSuggestions(documents.data ?? []), [documents.data]);
   const groups = useMemo(
@@ -119,7 +119,7 @@ export function AssistantChatView({ workspaceId, conversationId, initialQuestion
         <ChatInputBar
           onSend={(text, expanded) => void sendMessage(text, expanded)}
           disabled={chat.isStreaming || readiness?.ready === 0}
-          placeholder={readiness?.ready === 0 ? 'Nhóm chưa có tài liệu sẵn sàng' : `Hỏi kho ${name}...`}
+          placeholder={readiness?.ready === 0 ? 'Workspace chưa có tài liệu sẵn sàng' : `Hỏi kho ${name}...`}
           sourceCount={readiness?.ready}
           onOpenSources={() => setSheet('sources')}
         />

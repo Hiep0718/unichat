@@ -23,6 +23,7 @@
 
 ### Changed
 
+- The mobile app now calls a knowledge space "Workspace" instead of "nhóm", following the terminology rule in `DESIGN.md`. "Nhóm chat" stays in Tin nhắn. The tab switch reads "Của tôi" and the create button "Tạo mới", and the dock and counters were tightened so the longer word fits a 320 px screen.
 - Every mobile header now has one of two heights. The five tabs share `UCTabHero` at 172 px plus the safe area (they ranged from 142 to 318), including Nhóm, whose greeting became the subtitle and whose ask box moved into the body. Sub-screens (post, composer, message thread, AI chat, chat history, change password) share `UCScreenHeader` at 57 px (they ranged from 45 to 111).
 - Mobile group covers are shown whole, as on the web. Cards have the picture's 16:11 shape and only their lower half is darkened; the description left the card. On the group page the name sits under the picture instead of on it.
 - The Tin nhắn conversation list was restyled. A group without a picture now draws two members diagonally inside the same square as one person's avatar, so a group row's name lines up with the others; a two-person group shows one face and "+N" sits in the empty top-right corner. Avatars are 44px, the first row no longer touches the panel's top edge, the open row gets an accent bar, and bold text now marks unread conversations instead of the open one.

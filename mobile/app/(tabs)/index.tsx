@@ -31,10 +31,10 @@ function describeLoadFailure(reason: unknown): string {
     if (reason.status === 401 || reason.status === 403) {
       return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
     }
-    return `Không tải được danh sách nhóm (lỗi ${reason.status}).`;
+    return `Không tải được danh sách Workspace (lỗi ${reason.status}).`;
   }
   if (reason instanceof Error && reason.message) return reason.message;
-  return 'Không tải được danh sách nhóm.';
+  return 'Không tải được danh sách Workspace.';
 }
 
 export default function WorkspaceTabScreen() {
@@ -91,11 +91,11 @@ export default function WorkspaceTabScreen() {
   const handleJoin = async (workspaceId: string) => {
     try {
       await workspaceApi.joinWorkspace(workspaceId);
-      showToast({ message: 'Đã tham gia nhóm.', type: 'success' });
+      showToast({ message: 'Đã tham gia Workspace.', type: 'success' });
       await loadData();
       setTab('mine');
     } catch (err: any) {
-      showToast({ message: err.message || 'Không tham gia được nhóm', type: 'error' });
+      showToast({ message: err.message || 'Không tham gia được Workspace', type: 'error' });
     }
   };
 

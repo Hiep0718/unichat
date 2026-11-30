@@ -74,7 +74,7 @@ export function GroupAboutTab({
         <Text style={styles.body}>
           {hasDescription
             ? workspace.description?.trim()
-            : 'Nhóm này chưa có mô tả. Viết vài dòng để người mới biết nhóm học gì.'}
+            : 'Workspace này chưa có mô tả. Viết vài dòng để người mới biết Workspace học về chủ đề gì.'}
         </Text>
 
         {topics.length > 0 && (
@@ -94,9 +94,9 @@ export function GroupAboutTab({
         accessibilityRole="button"
         accessibilityLabel="Bắt đầu hỏi Trợ lý AI"
       >
-        <Text style={styles.aiTitle}>Trợ lý AI của nhóm</Text>
+        <Text style={styles.aiTitle}>Trợ lý AI của Workspace</Text>
         <Text style={styles.aiBody}>
-          Trả lời dựa trên các tệp của nhóm, kèm trích dẫn. Thiếu căn cứ trong tài
+          Trả lời dựa trên các tệp của Workspace, kèm trích dẫn. Thiếu căn cứ trong tài
           liệu thì trợ lý từ chối thay vì đoán.
         </Text>
       </TouchableOpacity>

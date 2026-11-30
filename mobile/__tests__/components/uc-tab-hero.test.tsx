@@ -24,7 +24,7 @@ const noop = () => undefined;
 
 const HEROES: [string, React.ReactElement][] = [
   ['Bảng tin', <FeedHero key="f" stats={{ totalPosts: 1, unansweredCount: 1 }} active="NEW" onSelect={noop} />],
-  ['Nhóm', <WorkspaceHero key="w" displayName="Lan" workspaceCount={1} documentCount={2} memberCount={3} />],
+  ['Workspace', <WorkspaceHero key="w" displayName="Lan" workspaceCount={1} documentCount={2} memberCount={3} />],
   ['Trợ lý AI', <AssistantHero key="a" group={null} onPickGroup={noop} onNewChat={noop} onAsk={noop} />],
   ['Tài khoản', <AccountHero key="c" displayName="Lan" email="lan@iuh.edu.vn" />],
 ];
