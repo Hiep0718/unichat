@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { UCIcon } from '../../../components/uc-icon';
-import { UCTabHero, heroButtonStyle } from '../../../components/uc-tab-hero';
+import { HERO_SLOT_HEIGHT, UCTabHero, heroButtonStyle } from '../../../components/uc-tab-hero';
 import { button, palette, radii, workplace } from '../../../design/tokens';
 import { GroupMark } from '../../workspaces/components/group-mark';
 import { fonts } from '../../../design/typography';
@@ -23,8 +23,8 @@ interface AssistantHeroProps {
 /**
  * Dải đầu của màn Trợ lý AI: tiêu đề, và ô hỏi ngay kèm nhóm sẽ hỏi.
  *
- * Nhóm luôn hiện rõ trên ô hỏi, nên không thể vô tình hỏi trên tài liệu của
- * một nhóm khác.
+ * Nhóm luôn hiện rõ ngay dưới ô hỏi, nên không thể vô tình hỏi trên tài liệu
+ * của một nhóm khác.
  */
 export function AssistantHero({ group, onPickGroup, onNewChat, onAsk }: AssistantHeroProps) {
   const [text, setText] = useState('');
@@ -38,37 +38,38 @@ export function AssistantHero({ group, onPickGroup, onNewChat, onAsk }: Assistan
   };
 
   return (
-    <UCTabHero
-      title="Trợ lý AI"
-      subtitle="Hỏi trên tài liệu của nhóm, câu trả lời luôn kèm nguồn trích dẫn."
-      action={
-        <Pressable
-          style={({ pressed }) => [heroButtonStyle, pressed && styles.pressed]}
-          onPress={onNewChat}
-          disabled={group === null}
-          accessibilityRole="button"
-          accessibilityLabel="Cuộc trò chuyện mới"
-          testID="assistant-new-chat"
-        >
-          <UCIcon name="add" size={22} color={palette.trenAnh} />
-        </Pressable>
-      }
-    >
-      <View style={styles.card}>
-        <Pressable style={styles.groupChip} onPress={onPickGroup} accessibilityRole="button" testID="assistant-group-chip">
-          {group && <GroupMark workspaceId={group.id} name={group.name} size={22} />}
-          <Text style={styles.groupLabel}>Hỏi trong</Text>
-          <Text style={styles.groupName} numberOfLines={1}>{group?.name ?? 'Chọn nhóm'}</Text>
-          <UCIcon name="keyboard-arrow-down" size={18} color={workplace.inkMuted} />
-        </Pressable>
+    <>
+      <UCTabHero
+        title="Trợ lý AI"
+        testID="assistant-hero"
+        subtitle="Câu trả lời luôn kèm nguồn trích dẫn."
+        action={
+          <Pressable
+            style={({ pressed }) => [heroButtonStyle, pressed && styles.pressed]}
+            onPress={onNewChat}
+            disabled={group === null}
+            accessibilityRole="button"
+            accessibilityLabel="Cuộc trò chuyện mới"
+            testID="assistant-new-chat"
+          >
+            <UCIcon name="add" size={22} color={palette.trenAnh} />
+          </Pressable>
+        }
+      >
         <View style={styles.inputRow}>
           <TextInput
             style={styles.input}
             value={text}
             onChangeText={setText}
-            placeholder={group ? `Hỏi kho ${group.name}...` : 'Chọn một nhóm để hỏi'}
+            // Ngắn và không mang tên nhóm: tên dài xuống dòng sẽ đẩy dải này cao
+            // hơn các tab khác. Tên nhóm ở ngay chip bên dưới.
+            placeholder={group ? 'Đặt câu hỏi...' : 'Chọn một nhóm để hỏi'}
+            accessibilityLabel={group ? `Đặt câu hỏi trong nhóm ${group.name}` : 'Chọn một nhóm để hỏi'}
             placeholderTextColor={palette.mucMo}
             multiline
+            // Textarea của web mặc định cao hai hàng. Trên máy thật số này lại
+            // khoá ô nhập ở một dòng, nên chỉ đặt cho web.
+            numberOfLines={Platform.OS === 'web' ? 1 : undefined}
             maxLength={MAX_QUESTION}
             editable={group !== null}
             testID="assistant-question-input"
@@ -85,19 +86,34 @@ export function AssistantHero({ group, onPickGroup, onNewChat, onAsk }: Assistan
             <UCIcon name="arrow-upward" size={20} color={palette.trenAnh} />
           </Pressable>
         </View>
-        <Text style={styles.hint}>
-          {group && group.documentCount === 0
-            ? 'Nhóm này chưa có tài liệu nên chưa hỏi được.'
-            : `Chỉ trả lời từ tài liệu của nhóm ${group?.name ?? ''}.`}
-        </Text>
-      </View>
-    </UCTabHero>
+      </UCTabHero>
+      <QuestionScope group={group} onPickGroup={onPickGroup} />
+    </>
+  );
+}
+
+/** Nhóm sẽ được hỏi, ngay dưới ô hỏi; bấm để đổi nhóm. */
+function QuestionScope({ group, onPickGroup }: Pick<AssistantHeroProps, 'group' | 'onPickGroup'>) {
+  return (
+    <View style={styles.scope}>
+      <Pressable style={styles.groupChip} onPress={onPickGroup} accessibilityRole="button" testID="assistant-group-chip">
+        {group && <GroupMark workspaceId={group.id} name={group.name} size={24} />}
+        <Text style={styles.groupLabel}>Hỏi trong</Text>
+        <Text style={styles.groupName} numberOfLines={1}>{group?.name ?? 'Chọn nhóm'}</Text>
+        <UCIcon name="keyboard-arrow-down" size={18} color={workplace.inkMuted} />
+      </Pressable>
+      <Text style={styles.hint}>
+        {group && group.documentCount === 0
+          ? 'Nhóm này chưa có tài liệu nên chưa hỏi được.'
+          : `Chỉ trả lời từ tài liệu của nhóm ${group?.name ?? ''}.`}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
-  card: { gap: 10, marginTop: 16, padding: 12, borderRadius: 22, backgroundColor: workplace.card },
+  scope: { gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   groupChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -108,12 +124,23 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: 8,
     borderRadius: radii.full,
-    backgroundColor: workplace.chip,
+    backgroundColor: workplace.card,
+    borderWidth: 1,
+    borderColor: workplace.line,
   },
   groupLabel: { color: workplace.inkMuted, fontSize: 13 },
   groupName: { flexShrink: 1, color: workplace.ink, fontSize: 13.5, fontFamily: fonts.bold },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingVertical: 10, paddingHorizontal: 4, fontSize: 16, color: workplace.ink },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+    minHeight: HERO_SLOT_HEIGHT,
+    padding: 6,
+    paddingLeft: 16,
+    borderRadius: 18,
+    backgroundColor: workplace.card,
+  },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingVertical: 11, fontSize: 16, lineHeight: 22, color: workplace.ink },
   send: { width: 44, height: 44, borderRadius: button.radius, alignItems: 'center', justifyContent: 'center', backgroundColor: button.disabledBg },
   sendActive: { backgroundColor: button.primaryBg },
   hint: { color: workplace.inkMuted, fontSize: 12 },

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, StatusBar, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { router } from 'expo-router';
 import { palette, spacing } from '../../src/design/tokens';
 import { fonts, typography } from '../../src/design/typography';
 import { UCIcon } from '../../src/components/uc-icon';
@@ -11,6 +11,7 @@ import { workspaceApi } from '../../src/features/workspaces/workspace-api';
 import { WorkspaceItem } from '../../src/features/workspaces/workspace-types';
 import { WorkspaceHero } from '../../src/features/workspaces/components/workspace-hero';
 import { WorkspaceCard } from '../../src/features/workspaces/components/workspace-card';
+import { WorkspaceQuickAsk } from '../../src/features/workspaces/components/workspace-quick-ask';
 import { WorkspaceQuickCard } from '../../src/features/workspaces/components/workspace-quick-card';
 import {
   WorkspaceListEmpty,
@@ -80,15 +81,7 @@ export default function WorkspaceTabScreen() {
     loadData();
   }, [loadData]);
 
-  // Dải chào chạy lên dưới thanh trạng thái từ khi header của trình điều hướng
-  // bị tắt, nên chữ trên thanh phải sáng; các tab khác vẫn nền sáng nên trả
-  // lại khi rời màn hình.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setBarStyle('light-content');
-      return () => StatusBar.setBarStyle('dark-content');
-    }, []),
-  );
+  // Chữ sáng trên thanh trạng thái do dải đầu dùng chung (UCTabHero) lo.
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -156,12 +149,12 @@ export default function WorkspaceTabScreen() {
           workspaceCount={myWorkspaces.length}
           documentCount={totalDocuments}
           memberCount={totalMembers}
-          onQuickChat={() => router.push('/(tabs)/chat' as any)}
           onNotifications={() => router.push('/(tabs)/feed' as any)}
           onAccount={() => router.push('/(tabs)/account' as any)}
         />
 
         <View style={styles.body}>
+          <WorkspaceQuickAsk onPress={() => router.push('/(tabs)/chat' as any)} />
           <WorkspaceSegment value={tab} onChange={setTab} />
 
           {/* Truy cập nhanh — chỉ có ở tab "Của tôi": khám phá là danh mục của

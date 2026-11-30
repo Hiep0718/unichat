@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Alert, RefreshControl, ScrollView, Text, TouchableOpacity } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UCScreenContainer } from '../../../src/components/uc-screen-container';
 import { UCSkeletonList } from '../../../src/components/uc-skeleton';
 import { chatApi } from '../../../src/features/chat/chat-api';
@@ -19,7 +18,6 @@ export default function WorkspaceConversationsScreen() {
 }
 function ConversationListScreen({ workspaceId }: { workspaceId: string }) {
   const list = useConversationList(workspaceId);
-  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -35,7 +33,7 @@ function ConversationListScreen({ workspaceId }: { workspaceId: string }) {
     { text: 'Hủy', style: 'cancel' }, { text: 'Xóa', style: 'destructive', onPress: () => void remove(item) },
   ]);
   return <UCScreenContainer surface="canvas">
-    <ConversationListHeader top={insets.top} name={list.workspace?.name} query={query} onQuery={setQuery} onBack={() => router.back()} onNew={newChat} />
+    <ConversationListHeader name={list.workspace?.name} query={query} onQuery={setQuery} onBack={() => router.back()} onNew={newChat} />
     <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}
       refreshControl={<RefreshControl refreshing={list.loading && list.page >= 0} onRefresh={() => void list.refresh()} />}>
       {(list.error || deleteError) && <Text accessibilityRole="alert">{list.error || deleteError}</Text>}
