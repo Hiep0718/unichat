@@ -20,6 +20,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -161,6 +162,17 @@ public final class GlobalErrorHandler {
 
 
     /**
+     * Ignores disconnected SSE or streaming clients without writing a ProblemDetail
+     * onto an already-committed {@code text/event-stream} response.
+     *
+     * @param error disconnected client exception
+     */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleAsyncRequestNotUsable(AsyncRequestNotUsableException error) {
+        LOGGER.debug("client_stream_disconnected reason={}", error.getMessage());
+    }
+
+    /**
      * Handles unexpected failures with a safe response and detailed server log.
      *
      * @param error   unexpected failure
@@ -171,6 +183,10 @@ public final class GlobalErrorHandler {
     public ResponseEntity<ProblemDetail> handleUnexpectedError(
             Exception error,
             HttpServletRequest request) {
+        if (error.getCause() instanceof AsyncRequestNotUsableException) {
+            LOGGER.debug("client_stream_disconnected reason={}", error.getCause().getMessage());
+            return null;
+        }
         var internalError = new InternalError();
         logUnexpected(internalError, error, request);
         return response(internalError, request, Map.of());

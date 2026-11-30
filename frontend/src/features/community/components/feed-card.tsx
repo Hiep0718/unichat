@@ -12,6 +12,7 @@ import { Icon } from '../../../components/icon';
 import { formatRelativeTime } from '../../../lib/format-time';
 import type { FeedPostResponse } from '../feed-api';
 import { hasResolutionState, resolveAnswerStatus } from './answer-status';
+import { toPlainPreview } from './plain-preview';
 import { ReactionBar } from './reaction-bar';
 import { PostAttachments } from './post-attachments';
 import { PostBackgroundPanel } from './post-background-panel';
@@ -66,18 +67,6 @@ function AssistantAnsweredStrip({ onView }: { readonly onView: () => void }) {
       </button>
     </div>
   );
-}
-
-/** Strips Markdown syntax so the preview line reads as plain prose. */
-function toPlainPreview(body: string): string {
-  return body
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^>\s?/gm, '')
-    .replace(/[*_`]/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 export function FeedCard({

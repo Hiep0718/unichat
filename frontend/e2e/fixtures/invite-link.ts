@@ -61,6 +61,8 @@ async function apiRequest(route: Route, scenario: InviteLinkScenario): Promise<v
 /** Mocks every API and blocks remote resources and sockets. */
 export async function installInviteLinkScenario(page: Page): Promise<InviteLinkScenario> {
   const scenario: InviteLinkScenario = { invites: [], created: [] };
+  // Without it the app takes the visitor for signed out and never asks to refresh.
+  await page.addInitScript(() => localStorage.setItem('unichat.has-session', '1'));
   await page.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**/*', async (route) => {
     const address = new URL(route.request().url());

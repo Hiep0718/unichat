@@ -24,6 +24,7 @@ import com.unichat.core.workspace.domain.WorkspaceTopic;
  */
 public record WorkspaceCardStats(
         long documentCount,
+        long readyDocumentCount,
         long memberCount,
         long recentPostCount,
         long postCount,
@@ -33,7 +34,7 @@ public record WorkspaceCardStats(
 
     /** A group with nothing counted yet, used where no page context exists. */
     public static WorkspaceCardStats empty() {
-        return new WorkspaceCardStats(0, 0, 0, 0, List.of(), List.of());
+        return new WorkspaceCardStats(0, 0, 0, 0, 0, List.of(), List.of());
     }
 
     /**

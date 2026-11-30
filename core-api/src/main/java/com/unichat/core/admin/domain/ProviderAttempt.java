@@ -1,6 +1,7 @@
 package com.unichat.core.admin.domain;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,12 +40,14 @@ public class ProviderAttempt {
             if (!sameResult(request)) throw new ConflictError("Provider attempt already completed.");
             return;
         }
-        if (request.occurredAt().isBefore(startedAt)) throw new ConflictError("Provider attempt timestamps are invalid.");
-        endedAt = request.occurredAt(); outcome = request.outcome(); latencyMs = request.latencyMs();
+        Instant normalizedEnd = request.occurredAt().truncatedTo(ChronoUnit.MICROS);
+        if (normalizedEnd.isBefore(startedAt.truncatedTo(ChronoUnit.MICROS))) throw new ConflictError("Provider attempt timestamps are invalid.");
+        endedAt = normalizedEnd; outcome = request.outcome(); latencyMs = request.latencyMs();
         inputTokens = request.inputTokens(); outputTokens = request.outputTokens(); errorCode = request.errorCode();
     }
     private boolean sameResult(ProviderAttemptRequest request) {
-        return endedAt.equals(request.occurredAt()) && java.util.Objects.equals(outcome, request.outcome())
+        return endedAt.truncatedTo(ChronoUnit.MICROS).equals(request.occurredAt().truncatedTo(ChronoUnit.MICROS))
+                && java.util.Objects.equals(outcome, request.outcome())
                 && java.util.Objects.equals(latencyMs, request.latencyMs())
                 && java.util.Objects.equals(inputTokens, request.inputTokens())
                 && java.util.Objects.equals(outputTokens, request.outputTokens())

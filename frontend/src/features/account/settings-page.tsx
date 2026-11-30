@@ -34,7 +34,7 @@ function SettingsPage() {
   const { data: profile } = useQuery({ queryKey: ['userProfile'], queryFn: authApi.getMe });
 
   return (
-    <main className="settings">
+    <div className="settings">
       <PageHeader
         className="settings__head"
         title="Cài đặt tài khoản"
@@ -55,7 +55,7 @@ function SettingsPage() {
           {area === 'appearance' && <AppearanceSection />}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

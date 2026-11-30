@@ -77,13 +77,29 @@
   gap: 3px;
 }
 
-.doc-row__name-line {
+.doc-row__name-line,
+.doc-row__name-btn {
   overflow: hidden;
   color: var(--ws-ink);
   font: var(--font-label-md);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.doc-row__name-btn {
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.doc-row__name-btn:hover,
+.doc-row__name-btn:focus-visible {
+  color: var(--ws-accent, var(--nhan));
+  text-decoration: underline;
 }
 
 .doc-row__dupe {

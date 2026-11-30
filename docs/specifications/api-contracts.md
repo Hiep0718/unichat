@@ -90,15 +90,17 @@ Danh sách khám phá sắp theo `updatedAt DESC, id DESC` — trước đây kh
 `WorkspaceResponse` trả thêm `postCount`: **mọi** bài còn sống của nhóm, khác với
 `recentPostCount` vốn chỉ đếm bài trong một tuần. Huy hiệu số bên cạnh tab "Bài
 viết" đọc `postCount`; dùng `recentPostCount` ở đó thì một nhóm 200 bài mà tuần
-qua im ắng sẽ hiện 0. Cả hai được gom một truy vấn nhóm cho mỗi trang, nên danh
-sách nhóm không trả thêm một truy vấn mỗi thẻ.
+qua im ắng sẽ hiện 0. Đồng thời `WorkspaceResponse` trả thêm `readyDocumentCount`
+(số tài liệu đã ở trạng thái `PROCESSED` sẵn sàng cho RAG, tách biệt với
+`documentCount` đếm toàn bộ tệp chưa xóa). Cả ba được gom truy vấn nhóm cho mỗi
+trang, nên danh sách nhóm không trả thêm truy vấn mỗi thẻ.
 
-`DiscussionResponse` trả thêm `hasAiAnswer`: nhóm đã có câu trả lời của trợ lý
-cho bài này chưa, suy từ `discussion_replies.is_ai_answer`. Thẻ bài viết vẽ một
-dải từ cờ này, để người đọc phân biệt câu hỏi đã được trả lời với câu hỏi còn mở
-mà không phải mở từng bài. Endpoint danh sách gom **một** truy vấn cho cả trang;
-các đường một-bài hỏi riêng cho bài đó. Endpoint bảng tin toàn cục
-(`FeedPostResponse`) **không** mang trường này, nên thẻ ở đó không vẽ dải.
+`DiscussionResponse` trả thêm `hasAiAnswer` (nhóm đã có câu trả lời của trợ lý
+cho bài này chưa, suy từ `discussion_replies.is_ai_answer`) và `isBookmarked`
+(người gọi hiện tại đã lưu bài viết này hay chưa, đồng bộ với `FeedPostResponse`).
+Endpoint danh sách gom **một** truy vấn cho cả trang cho mỗi cờ; các đường một-bài
+hỏi riêng cho bài đó. Endpoint bảng tin toàn cục (`FeedPostResponse`) mang sẵn
+`isBookmarked` nhưng **không** mang `hasAiAnswer`.
 
 `WorkspaceMemberResponse` trả thêm `displayName`, `hasAvatar` và `avatarColor`:
 tab Thành viên vẽ ảnh đại diện thật nếu có, không thì chữ cái trên nền màu. Ba
@@ -176,9 +178,10 @@ Question timeout ở client không đồng nghĩa thất bại; client retry cù
 | GET | /admin/metrics | ADMIN |
 | GET | /admin/users | ADMIN |
 | PATCH | /admin/users/{userId}/status | ADMIN |
+| PATCH | /admin/users/{userId}/role | ADMIN |
 | GET | /admin/audit-events | ADMIN, chỉ metadata hệ thống |
 
-ADMIN không có endpoint đọc nội dung Workspace riêng tư.
+`UserResponse` trả thêm `systemAccount` (`true` đối với các tài khoản hệ thống nội bộ như `assistant@unichat.system`); `AdminUserService` từ chối mọi yêu cầu đổi trạng thái hoặc vai trò trên tài khoản hệ thống bằng `409 CONFLICT`. `AuditEventResponse` trả thêm `actorEmail` và `actorDisplayName` (tra theo lô trên từng trang) để bảng kiểm toán hiển thị danh tính dễ đọc bên cạnh `actorId`. ADMIN không có endpoint đọc nội dung Workspace riêng tư.
 
 ## 7. Evaluation
 

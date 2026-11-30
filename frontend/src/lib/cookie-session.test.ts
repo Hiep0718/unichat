@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loginCookieSession, refreshAccessToken } from './cookie-session';
+import { loginCookieSession, refreshAccessToken, restoreCookieSession } from './cookie-session';
+import { getSessionSnapshot } from './session-store';
 
 describe('loginCookieSession', () => {
   afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
@@ -66,6 +67,17 @@ describe('loginCookieSession', () => {
     const session = await loginCookieSession({ email: profile.email, password: 'valid-password' });
 
     expect(session.accessToken).toBe('access');
+    expect(localStorage.getItem('unichat.has-session')).toBe('1');
     expect(request.mock.calls.map((call: unknown[]) => call[0])).toEqual(['/api/v1/auth/login', '/api/v1/users/me']);
+  });
+
+  it('should skip /auth/refresh probe for first-time anonymous visitors without session hint', async () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+
+    await restoreCookieSession();
+
+    expect(request).not.toHaveBeenCalled();
+    expect(getSessionSnapshot().status).toBe('anonymous');
   });
 });

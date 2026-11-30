@@ -16,7 +16,12 @@ public final class PostgresFixture {
         database.execute("CREATE ROLE anon NOLOGIN");
         database.execute("CREATE ROLE authenticated NOLOGIN");
         database.execute("CREATE ROLE service_role NOLOGIN");
-        Flyway.configure().dataSource(source).locations("classpath:db/migration").load().migrate();
+        Flyway flyway = Flyway.configure().dataSource(source).locations("classpath:db/migration")
+                .baselineVersion("0").load();
+        flyway.baseline();
+        // V23 must skip history: Flyway's separate history connection holds a conflicting table lock.
+        database.execute("ALTER TABLE public.flyway_schema_history ENABLE ROW LEVEL SECURITY");
+        flyway.migrate();
         return source;
     }
 }

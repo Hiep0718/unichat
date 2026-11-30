@@ -263,7 +263,7 @@ export function WorkChatPage() {
           />
         </aside>
 
-        <main className="work-chat__main">
+        <section className="work-chat__main" aria-label="Khung hội thoại">
           {error && (
             <p className="work-chat__error" role="alert">
               <Icon name="error_outline" size={16} /> {error}
@@ -288,7 +288,7 @@ export function WorkChatPage() {
               <p>Chọn một cuộc trò chuyện, hoặc bắt đầu cuộc mới.</p>
             </div>
           )}
-        </main>
+        </section>
 
         {settingsVisible && (
           <GroupSettingsPanel

@@ -11,14 +11,36 @@ import heroPortrait from '../../assets/login-hero-portrait.jpg';
 import './login-page.css';
 import './components/login-form.css';
 
+const RESET_FLOW_KEY = 'unichat.password-reset';
+
+function readSavedResetFlow(): { step: 1 | 2; email: string } {
+  try {
+    const raw = sessionStorage.getItem(RESET_FLOW_KEY);
+    if (!raw) return { step: 1, email: '' };
+    const parsed = JSON.parse(raw) as { step?: unknown; email?: unknown };
+    if (parsed.step === 2 && typeof parsed.email === 'string' && parsed.email.trim()) {
+      return { step: 2, email: parsed.email };
+    }
+  } catch { /* ignore storage errors */ }
+  return { step: 1, email: '' };
+}
+
+function saveResetFlow(next: { step: 1 | 2; email: string } | null): void {
+  try {
+    if (!next || next.step === 1) sessionStorage.removeItem(RESET_FLOW_KEY);
+    else sessionStorage.setItem(RESET_FLOW_KEY, JSON.stringify(next));
+  } catch { /* ignore storage errors */ }
+}
+
 /**
  * ForgotPasswordPage renders a step-based password recovery flow.
  * Step 1: Input registered email to request a 6-digit OTP.
  * Step 2: Input received OTP and a new password (min 12 characters).
  */
 function ForgotPasswordPage() {
-  const [step, setStep] = useState<1 | 2>(1);
-  const [email, setEmail] = useState('');
+  const initialFlow = readSavedResetFlow();
+  const [step, setStep] = useState<1 | 2>(initialFlow.step);
+  const [email, setEmail] = useState(initialFlow.email);
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -31,10 +53,11 @@ function ForgotPasswordPage() {
   // Mutation to request OTP code
   const requestOtpMutation = useMutation({
     mutationFn: authApi.forgotPassword,
-    onSuccess: () => {
-      setSuccessMsg('Mã OTP đã được gửi thành công. Vui lòng kiểm tra log console của Backend.');
+    onSuccess: (_res, variables) => {
+      setSuccessMsg('Nếu địa chỉ email đã đăng ký, mã OTP 6 chữ số đã được gửi tới hộp thư của bạn (hiệu lực 5 phút).');
       setErrorMsg(null);
       setStep(2);
+      saveResetFlow({ step: 2, email: variables.email });
     },
     onError: (error: ApiError) => {
       setErrorMsg(error.message || 'Yêu cầu gửi mã OTP thất bại. Vui lòng kiểm tra lại email.');
@@ -46,6 +69,7 @@ function ForgotPasswordPage() {
   const resetPasswordMutation = useMutation({
     mutationFn: authApi.resetPassword,
     onSuccess: () => {
+      saveResetFlow(null);
       setSuccessMsg('Đặt lại mật khẩu thành công. Hệ thống đang chuyển hướng về trang đăng nhập...');
       setErrorMsg(null);
       setTimeout(() => {
@@ -173,6 +197,7 @@ function ForgotPasswordPage() {
                   <input
                     className="login-form__input login-form__input--icon"
                     id="reset-email"
+                    name="email"
                     type="email"
                     placeholder="Nhập địa chỉ email của bạn"
                     value={email}
@@ -200,6 +225,7 @@ function ForgotPasswordPage() {
                   <input
                     className="login-form__input login-form__input--icon"
                     id="otp-code"
+                    name="otp"
                     type="text"
                     placeholder="Nhập 6 ký số OTP"
                     value={otp}
@@ -218,6 +244,7 @@ function ForgotPasswordPage() {
                   <input
                     className="login-form__input login-form__input--icon login-form__input--password"
                     id="new-password"
+                    name="newPassword"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Nhập mật khẩu mới từ 12-128 ký tự"
                     value={newPassword}
@@ -243,6 +270,7 @@ function ForgotPasswordPage() {
                   <input
                     className="login-form__input login-form__input--icon login-form__input--password"
                     id="confirm-password"
+                    name="confirmPassword"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Nhập lại mật khẩu mới"
                     value={confirmPassword}
@@ -260,6 +288,20 @@ function ForgotPasswordPage() {
               >
                 {resetPasswordMutation.isPending ? 'Đang cập nhật mật khẩu...' : 'Xác nhận thay đổi'}
                 {!resetPasswordMutation.isPending && <Icon name="check" size={18} />}
+              </button>
+              <button
+                type="button"
+                className="login-card__link"
+                style={{ alignSelf: 'center', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}
+                onClick={() => {
+                  saveResetFlow(null);
+                  setStep(1);
+                  setOtp('');
+                  setErrorMsg(null);
+                  setSuccessMsg(null);
+                }}
+              >
+                Nhập lại địa chỉ email khác
               </button>
             </form>
           )}

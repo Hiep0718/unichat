@@ -2,12 +2,11 @@
 
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from app.evaluation.runner import EvaluationRunner
 from app.evaluation.storage import EvaluationStore
 
-
-from unittest.mock import patch
 
 def test_evaluation_runner_paired() -> None:
     with tempfile.TemporaryDirectory() as tmpdir, \

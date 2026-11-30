@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAdminAuditEvents } from './admin-api';
+import { formatAdminTimestamp, formatAuditActor } from './admin-format';
 import { getSessionSnapshot } from '../../lib/session-store';
 import { SelectMenu } from '../../components/select-menu';
 
@@ -78,18 +79,18 @@ export function AdminAuditPage() {
           <thead>
             <tr>
               <th>Thời gian</th>
-              <th>Actor</th>
+              <th>Người thực hiện</th>
               <th>Hành động</th>
               <th>Đối tượng</th>
               <th>Kết quả</th>
-              <th>Request ID</th>
+              <th>Mã yêu cầu</th>
             </tr>
           </thead>
           <tbody>
             {data?.content.map((event) => (
               <tr key={event.id}>
-                <td>{new Date(event.occurredAt).toLocaleString('vi-VN')}</td>
-                <td>{event.actorId ?? 'Ẩn danh'}</td>
+                <td>{formatAdminTimestamp(event.occurredAt)}</td>
+                <td title={event.actorId ?? undefined}>{formatAuditActor(event)}</td>
                 <td>
                   <span style={{ fontWeight: 600 }}>{event.action}</span>
                 </td>
@@ -100,7 +101,7 @@ export function AdminAuditPage() {
                   </span>
                 </td>
                 <td>
-                  <code style={{ fontSize: '0.8rem', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
+                  <code style={{ fontSize: '0.8rem', background: 'rgb(148 163 184 / 16%)', padding: '2px 6px', borderRadius: '4px' }}>
                     {event.requestId}
                   </code>
                 </td>

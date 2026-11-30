@@ -101,15 +101,8 @@ export interface DiscussionResponse {
    * question from an open one without opening it.
    */
   hasAiAnswer: boolean;
-  /**
-   * Whether the caller bookmarked this post.
-   *
-   * Optional because the Core API does not send it on any discussion endpoint:
-   * bookmarks are a feed concept. The post detail page binds its "Lưu" button
-   * to this and therefore cannot reflect the real state — a pre-existing bug
-   * that needs the server to report the field, not a client fix.
-   */
-  isBookmarked?: boolean;
+  /** Whether the caller bookmarked this post. */
+  isBookmarked: boolean;
   attachments: PostAttachment[];
 }
 

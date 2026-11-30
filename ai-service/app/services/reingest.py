@@ -1,20 +1,19 @@
 """Re-ingestion script for document vector collections (R-18)."""
 
 import argparse
-import os
 from pathlib import Path
 from typing import Any
 
+import httpx
 import structlog
 
+from app.core.settings import get_settings
 from app.services.chunker import chunk_blocks_hybrid
+from app.services.sync_tracker import global_sync_tracker
 from app.services.text_extractor import extract_blocks
 from app.services.vector_store import COLLECTION_V1, COLLECTION_V2, store_document_chunks
 
-import httpx
-
-from app.core.settings import get_settings
-
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 logger = structlog.get_logger(__name__)
 
 
@@ -53,11 +52,8 @@ def reingest_document(
     return count
 
 
-from app.services.sync_tracker import global_sync_tracker
-
-
 def _reingest_all_supabase() -> dict[str, Any]:
-    """Scan Supabase Storage bucket and re-ingest all stored workspace documents into ChromaDB."""
+    """Scan Supabase Storage bucket and re-ingest stored workspace documents into ChromaDB."""
     settings = get_settings()
     list_url = f"{settings.supabase_storage_url}/object/list/{settings.supabase_storage_bucket}"
     headers = {
@@ -83,14 +79,17 @@ def _reingest_all_supabase() -> dict[str, Any]:
             continue
 
         try:
-            f_res = httpx.post(list_url, headers=headers, json={"prefix": folder_name, "limit": 100}, timeout=30.0)
+            f_res = httpx.post(
+                list_url, headers=headers, json={"prefix": folder_name, "limit": 100}, timeout=30.0
+            )
             f_res.raise_for_status()
             file_items = f_res.json()
             for f_item in file_items:
                 file_name = f_item.get("name")
                 if file_name and file_name != folder_name:
                     all_file_tasks.append((folder_name, file_name))
-        except Exception:
+        except Exception as err:
+            logger.warning("Skipping inaccessible folder", folder=folder_name, error=str(err))
             continue
 
     total_files_count = len(all_file_tasks)
@@ -110,16 +109,21 @@ def _reingest_all_supabase() -> dict[str, Any]:
         if suffix == ".pdf":
             media_type = "application/pdf"
         elif suffix == ".docx":
-            media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            media_type = DOCX_MIME
 
         try:
-            download_url = f"{settings.supabase_storage_url}/object/authenticated/{settings.supabase_storage_bucket}/{storage_key}"
+            bucket = settings.supabase_storage_bucket
+            download_url = (
+                f"{settings.supabase_storage_url}/object/authenticated/{bucket}/{storage_key}"
+            )
             d_res = httpx.get(download_url, headers=headers, timeout=60.0)
             d_res.raise_for_status()
             file_bytes = d_res.content
 
             if file_bytes:
-                c2 = reingest_document(workspace_id, document_id, file_bytes, media_type, COLLECTION_V2)
+                c2 = reingest_document(
+                    workspace_id, document_id, file_bytes, media_type, COLLECTION_V2
+                )
                 reingest_document(workspace_id, document_id, file_bytes, media_type, COLLECTION_V1)
                 processed_files += 1
                 total_chunks += c2
@@ -127,7 +131,10 @@ def _reingest_all_supabase() -> dict[str, Any]:
         except Exception as e:
             logger.error("Failed to re-ingest Supabase file", storage_key=storage_key, error=str(e))
 
-    global_sync_tracker.complete_sync(f"Đã hoàn tất đồng bộ {processed_files}/{total_files_count} tài liệu ({total_chunks} chunks).")
+    global_sync_tracker.complete_sync(
+        f"Đã hoàn tất đồng bộ {processed_files}/{total_files_count} "
+        f"tài liệu ({total_chunks} chunks)."
+    )
 
     return {
         "status": "SUCCESS",
@@ -185,14 +192,18 @@ def reingest_all_from_storage(storage_dir_path: str | None = None) -> dict[str, 
                 if suffix == ".pdf":
                     media_type = "application/pdf"
                 elif suffix == ".docx":
-                    media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    media_type = DOCX_MIME
 
                 try:
                     with open(file_path, "rb") as f:
                         file_bytes = f.read()
                     if file_bytes:
-                        c2 = reingest_document(workspace_id, document_id, file_bytes, media_type, COLLECTION_V2)
-                        reingest_document(workspace_id, document_id, file_bytes, media_type, COLLECTION_V1)
+                        c2 = reingest_document(
+                            workspace_id, document_id, file_bytes, media_type, COLLECTION_V2
+                        )
+                        reingest_document(
+                            workspace_id, document_id, file_bytes, media_type, COLLECTION_V1
+                        )
                         processed_files += 1
                         total_chunks += c2
                 except Exception as e:
@@ -208,12 +219,17 @@ def reingest_all_from_storage(storage_dir_path: str | None = None) -> dict[str, 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Re-ingest all stored workspace documents into ChromaDB.")
+    parser = argparse.ArgumentParser(
+        description="Re-ingest all stored workspace documents into ChromaDB."
+    )
     parser.add_argument("--storage-dir", help="Path to local storage directory")
     args = parser.parse_args()
 
     result = reingest_all_from_storage(args.storage_dir)
-    print(f"Sync complete: Processed {result['processed_files']} files, {result['total_chunks']} chunks stored in ChromaDB.")
+    print(
+        f"Sync complete: Processed {result['processed_files']} files, "
+        f"{result['total_chunks']} chunks stored in ChromaDB."
+    )
 
 
 if __name__ == "__main__":

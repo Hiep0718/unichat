@@ -1,9 +1,10 @@
 import io
-from enum import Enum
+from enum import StrEnum
+
 from pypdf import PdfReader
 
 
-class PdfLayoutType(str, Enum):
+class PdfLayoutType(StrEnum):
     SLIDE_PRESENTATION = "SLIDE_PRESENTATION"
     CONTINUOUS_TEXT = "CONTINUOUS_TEXT"
 

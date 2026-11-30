@@ -21,6 +21,8 @@ public record WorkspaceResponse(
     WorkspaceVisibility visibility,
     boolean cloudAllowed,
     long documentCount,
+    /** Processed documents currently indexed and ready for AI retrieval. */
+    long readyDocumentCount,
     long memberCount,
     /** Posts in the last week, so a dormant group reads as dormant. */
     long recentPostCount,
@@ -57,6 +59,7 @@ public record WorkspaceResponse(
             workspace.getVisibility(),
             workspace.isCloudAllowed(),
             stats.documentCount(),
+            stats.readyDocumentCount(),
             stats.memberCount(),
             stats.recentPostCount(),
             stats.postCount(),

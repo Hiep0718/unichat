@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Icon } from '../../../components/icon';
 import { SelectMenu } from '../../../components/select-menu';
+import { pickChatWorkspace } from '../pick-chat-workspace';
 
 import type { WorkspaceDto } from '../workspace-schema';
 
@@ -22,10 +23,12 @@ interface HeroAskProps {
 export function HeroAsk({ workspaces }: HeroAskProps) {
   const navigate = useNavigate();
   const [question, setQuestion] = useState('');
-  const [target, setTarget] = useState(() => workspaces[0]?.id ?? '');
+  const defaultId = pickChatWorkspace(workspaces) ?? '';
+  const [target, setTarget] = useState(defaultId);
 
-  const chosen = target || workspaces[0]?.id || '';
-  const ready = question.trim().length > 0 && chosen !== '';
+  const chosen = (target && workspaces.some((ws) => ws.id === target) ? target : defaultId) || '';
+  const chosenWorkspace = workspaces.find((ws) => ws.id === chosen);
+  const ready = question.trim().length > 0 && chosen !== '' && chosenWorkspace?.cloudAllowed !== false;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -42,19 +45,24 @@ export function HeroAsk({ workspaces }: HeroAskProps) {
       <Icon name="auto_awesome" size={18} className="hero-ask__spark" />
 
       <input
+        id="hero-ask-question"
+        name="question"
         type="text"
         className="hero-ask__input"
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
-        placeholder="Hỏi UniChat về tài liệu trong nhóm của bạn..."
+        placeholder="Hỏi UniChat về tài liệu trong Workspace của bạn..."
         aria-label="Câu hỏi"
       />
 
       <SelectMenu
         className="hero-ask__select"
-        label="Nhóm để hỏi"
+        label="Workspace để hỏi"
         value={chosen}
-        options={workspaces.map((ws) => ({ value: ws.id, label: ws.name }))}
+        options={workspaces.map((ws) => ({
+          value: ws.id,
+          label: ws.cloudAllowed === false ? `${ws.name} (AI đang tắt)` : ws.name,
+        }))}
         onChange={setTarget}
       />
 

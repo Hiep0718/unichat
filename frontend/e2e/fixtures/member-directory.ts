@@ -60,6 +60,8 @@ async function apiRequest(route: Route, scenario: MemberDirectoryScenario): Prom
 /** Mocks every API and blocks remote resources and sockets. */
 export async function installMemberDirectoryScenario(page: Page): Promise<MemberDirectoryScenario> {
   const scenario: MemberDirectoryScenario = { paths: [], left: false };
+  // Without it the app takes the visitor for signed out and never asks to refresh.
+  await page.addInitScript(() => localStorage.setItem('unichat.has-session', '1'));
   await page.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**/*', async (route) => {
     const address = new URL(route.request().url());

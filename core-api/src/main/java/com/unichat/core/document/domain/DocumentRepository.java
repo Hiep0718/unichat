@@ -62,6 +62,16 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
     List<Object[]> countGroupedByWorkspaceIds(@Param("workspaceIds") List<UUID> workspaceIds);
 
     /**
+     * Counts RAG-ready ({@code PROCESSED}) documents per workspace in one query.
+     *
+     * @return rows of {workspaceId, count}; a workspace with none is absent
+     */
+    @Query("SELECT d.workspaceId, COUNT(d) FROM Document d "
+            + "WHERE d.workspaceId IN :workspaceIds AND d.status = 'PROCESSED' "
+            + "GROUP BY d.workspaceId")
+    List<Object[]> countReadyGroupedByWorkspaceIds(@Param("workspaceIds") List<UUID> workspaceIds);
+
+    /**
      * Sums total byte size of documents in a workspace.
      */
     @Query("SELECT COALESCE(SUM(d.byteSize), 0) FROM Document d WHERE d.workspaceId = :workspaceId AND d.status <> 'DELETING'")

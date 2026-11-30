@@ -118,8 +118,8 @@ export function RegisterForm() {
         />
         <label htmlFor="terms" className="register-form__terms-label">
           Tôi đồng ý với các{' '}
-          <a href="#" className="register-form__link">Điều khoản sử dụng</a> và{' '}
-          <a href="#" className="register-form__link">Chính sách bảo mật</a> của UniChat.
+          <span className="register-form__link">Điều khoản sử dụng</span> và{' '}
+          <span className="register-form__link">Chính sách bảo mật</span> của UniChat.
         </label>
       </div>
 

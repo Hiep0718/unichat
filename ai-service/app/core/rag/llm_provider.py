@@ -178,7 +178,12 @@ def _validated_generation(
         try:
             parsed = validate_generated_answer(result.text, citations, expanded)
         except ValueError as err:
-            logger.warning("citation_validation_retry retry=%s err=%s snippet=%s", retry, err, result.text[:200])
+            logger.warning(
+                "citation_validation_retry retry=%s err=%s snippet=%s",
+                retry,
+                err,
+                result.text[:200],
+            )
             if retry:
                 return _refusal("CITATION_VALIDATION_FAILED")
             prompt = _retry_prompt(prompt, expanded)

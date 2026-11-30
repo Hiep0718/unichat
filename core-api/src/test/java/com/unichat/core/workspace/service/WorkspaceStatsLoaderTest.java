@@ -56,6 +56,7 @@ class WorkspaceStatsLoaderTest {
                 Clock.fixed(Instant.parse("2026-09-26T00:00:00Z"), ZoneOffset.UTC));
 
         when(documentRepository.countGroupedByWorkspaceIds(anyList())).thenReturn(List.of());
+        when(documentRepository.countReadyGroupedByWorkspaceIds(anyList())).thenReturn(List.of());
         when(memberRepository.countGroupedByWorkspaceIds(anyList(), any())).thenReturn(List.of());
         when(discussionRepository.countRecentGroupedByWorkspaceIds(anyList(), any()))
                 .thenReturn(List.of());
@@ -69,12 +70,15 @@ class WorkspaceStatsLoaderTest {
         // made a library of six files look like an empty one.
         when(documentRepository.countGroupedByWorkspaceIds(List.of(busy)))
                 .thenReturn(List.<Object[]>of(new Object[] { busy, 6L }));
+        when(documentRepository.countReadyGroupedByWorkspaceIds(List.of(busy)))
+                .thenReturn(List.<Object[]>of(new Object[] { busy, 4L }));
 
         // Act
         Map<UUID, WorkspaceCardStats> stats = loader.loadFor(List.of(busy));
 
         // Assert
         assertEquals(6, stats.get(busy).documentCount());
+        assertEquals(4, stats.get(busy).readyDocumentCount());
     }
 
     @Test

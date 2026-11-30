@@ -7,6 +7,7 @@ interface AccessResponse { readonly accessToken: string; readonly tokenType: str
 const runtime = { queue: Promise.resolve() as Promise<unknown>, refresh: null as Promise<string> | null,
   refreshGeneration: -1, epoch: readBrowserEpoch(), channel: null as BroadcastChannel | null, started: false };
 const TOMBSTONE = 'unichat.logged-out';
+const SESSION_HINT = 'unichat.has-session';
 
 /** Resolves the configured Core API origin, retaining same-origin development. */
 export function getApiBaseUrl(): string {
@@ -19,6 +20,14 @@ function tombstone(value?: boolean): boolean {
     if (value === true) localStorage.setItem(TOMBSTONE, '1');
     if (value === false) localStorage.removeItem(TOMBSTONE);
     return localStorage.getItem(TOMBSTONE) === '1';
+  } catch { return value ?? false; }
+}
+
+function sessionHint(value?: boolean): boolean {
+  try {
+    if (value === true) localStorage.setItem(SESSION_HINT, '1');
+    if (value === false) localStorage.removeItem(SESSION_HINT);
+    return localStorage.getItem(SESSION_HINT) === '1';
   } catch { return value ?? false; }
 }
 
@@ -58,10 +67,11 @@ export function startSessionChannel(): void {
   runtime.channel = new BroadcastChannel('unichat.session');
   runtime.channel.onmessage = (event: MessageEvent<unknown>) => {
     const message = readSessionMessage(event.data);
-    if (message?.type === 'invalidate') { runtime.epoch = message.epoch; invalidateSession(); }
+    if (message?.type === 'invalidate') { runtime.epoch = message.epoch; sessionHint(false); invalidateSession(); }
     if (message?.type === 'token' && typeof message.accessToken === 'string' && !tombstone()) {
       const generation = message.epoch !== runtime.epoch ? invalidateSession('restoring') : getSessionSnapshot().generation;
       runtime.epoch = message.epoch;
+      sessionHint(true);
       storeAccessToken(message.accessToken, generation);
       void resolveSessionUser(generation).catch(() => {
         if (getSessionSnapshot().generation === generation) invalidateSession('recovery', 'Cần xác minh lại phiên đăng nhập');
@@ -94,12 +104,14 @@ export function refreshAccessToken(): Promise<string> {
     if (getSessionSnapshot().revision !== snapshot.revision && getSessionSnapshot().token) return getSessionSnapshot().token as string;
     const data = await cookieRequest<AccessResponse>('/auth/refresh');
     if (epoch !== readBrowserEpoch()) throw new DOMException('Phiên đã thay đổi', 'AbortError');
+    sessionHint(true);
     storeAccessToken(data.accessToken, snapshot.generation);
     notifyToken(data.accessToken, epoch);
     return data.accessToken;
   }).catch((error: unknown) => {
     if (getSessionSnapshot().generation === snapshot.generation && epoch === readBrowserEpoch()) {
       const definitive = error instanceof ApiError && [400, 401].includes(error.status);
+      if (definitive) sessionHint(false);
       invalidateSession(definitive ? 'anonymous' : 'recovery', definitive
         ? 'Phiên đăng nhập đã hết hạn' : 'Không xác định được kết quả làm mới phiên. Vui lòng đăng nhập lại.');
       if (!definitive) tombstone(true);
@@ -131,6 +143,7 @@ export async function loginCookieSession(credentials: { email: string; password:
     storeAccessToken(data.accessToken, generation);
     await resolveSessionUser(generation);
     tombstone(false);
+    sessionHint(true);
     runtime.epoch = epoch;
     notifyToken(data.accessToken, epoch);
     return data;
@@ -149,16 +162,18 @@ export async function loginCookieSession(credentials: { email: string; password:
 export async function logoutCookieSession(): Promise<void> {
   const generation = invalidateSession();
   advanceBrowserEpoch();
+  sessionHint(false);
   tombstone(true);
   notifyInvalidation();
   await runCookieMutation(() => cookieRequest('/auth/logout'));
   if (getSessionSnapshot().generation === generation) tombstone(false);
 }
 
-/** Restores an identity only after refresh and /me; pending offline logout wins. */
+/** Restores an identity only after refresh and /me; skips probe when never signed in. */
 export async function restoreCookieSession(): Promise<void> {
   startSessionChannel();
   if (tombstone()) { await logoutCookieSession(); return; }
+  if (!sessionHint()) { invalidateSession('anonymous'); return; }
   const generation = getSessionSnapshot().generation;
   await refreshAccessToken();
   await resolveSessionUser(generation);

@@ -21,6 +21,7 @@ vi.mock('../../../components/loading-screen', () => ({
 vi.mock('./contribution-modal', () => ({ ContributionModal: () => null }));
 vi.mock('./pdf-split-modal', () => ({ PdfSplitModal: () => null }));
 vi.mock('./sync-vector-modal', () => ({ SyncVectorModal: () => null }));
+vi.mock('./document-preview-modal', () => ({ DocumentPreviewModal: () => null }));
 
 afterEach(() => {
   cleanup();
@@ -212,5 +213,42 @@ describe('DocumentTable', () => {
         resolveDelete?.();
       });
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('loads every page when a workspace has more than one page of documents', async () => {
+      const pageZeroDocs: DocumentResponse[] = Array.from({ length: 20 }, (_, index) => ({
+        ...processingDocument,
+        id: `doc-${index + 1}`,
+        originalName: index === 0 ? 'trung-ten.pdf' : `bai-giang-${index + 1}.pdf`,
+        status: 'PROCESSED',
+      }));
+      const pageOneDocs: DocumentResponse[] = Array.from({ length: 13 }, (_, index) => ({
+        ...processingDocument,
+        id: `doc-${index + 21}`,
+        originalName: index === 12 ? 'trung-ten.pdf' : `bai-giang-${index + 21}.pdf`,
+        status: 'PROCESSED',
+      }));
+      vi.mocked(fetchWorkspaceDocuments)
+        .mockResolvedValueOnce({
+          content: pageZeroDocs,
+          totalElements: 33,
+          totalPages: 2,
+          number: 0,
+          size: 100,
+        })
+        .mockResolvedValueOnce({
+          content: pageOneDocs,
+          totalElements: 33,
+          totalPages: 2,
+          number: 1,
+          size: 100,
+        });
+
+      renderTable(false);
+
+      expect(await screen.findByText('33/33 tệp đã sẵn sàng cho Trợ lý AI')).toBeInTheDocument();
+      expect(screen.getAllByText('Trùng tên với một tệp khác').length).toBeGreaterThan(0);
+      expect(fetchWorkspaceDocuments).toHaveBeenNthCalledWith(1, 'workspace-1', 0, 100);
+      expect(fetchWorkspaceDocuments).toHaveBeenNthCalledWith(2, 'workspace-1', 1, 100);
     });
 });

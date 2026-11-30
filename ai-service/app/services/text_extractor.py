@@ -113,7 +113,7 @@ def extract_pdf_blocks(file_bytes: bytes) -> list[ExtractedBlock]:
             if not raw_text:
                 continue
 
-            lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
+            lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
             if not lines:
                 continue
 

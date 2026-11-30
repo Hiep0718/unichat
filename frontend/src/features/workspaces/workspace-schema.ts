@@ -27,6 +27,8 @@ export interface WorkspaceDto {
   readonly visibility: WorkspaceVisibility;
   readonly cloudAllowed: boolean;
   readonly documentCount: number;
+  /** Processed documents ready for RAG retrieval; optional on older mocks. */
+  readonly readyDocumentCount?: number;
   readonly memberCount: number;
   /** Posts in the last week, so a dormant group reads as dormant. */
   readonly recentPostCount: number;
