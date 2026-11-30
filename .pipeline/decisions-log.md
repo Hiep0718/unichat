@@ -4747,3 +4747,32 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Ranh giới: Không commit, không push.
 
 - Cập nhật 23/11: người dùng quyết định **hoãn S7**. Đã đánh dấu ⏸️ "để sau" trong báo cáo rà soát (dòng S7 ở mục 3.6, mục 0.3 và checklist mục 8), kèm ba hệ quả và hai hướng sửa để quay lại sau.
+
+## 2026-11-30 — Đăng bài trên mobile (mức 1: soạn bài, mức 2: đính kèm tệp)
+
+- Bối cảnh: Người dùng thấy Bảng tin mobile không có chỗ đăng bài. Kiểm tra cho thấy chức năng chưa từng được làm; người dùng duyệt mức 1 + 2. Mức 3 (sửa/xóa bài, nền bài viết, gợi ý @tên, gợi ý bài trùng, mở tệp đính kèm) chưa làm.
+- Quyết định:
+  1. Màn `app/post/new.tsx`, mở bằng nút nổi dùng chung `CreatePostFab` ở Bảng tin và ở tab Bài viết của nhóm (thay thông báo "chỉ có trên bản web"). Trong nhóm, nút chỉ hiện khi `userRole` khác null, vì khách của nhóm công khai bị Core API từ chối. Không sửa backend, không thêm gói, không migration.
+  2. Không tự chọn nhóm đầu tiên như web, để khỏi đăng nhầm nhóm; chỉ tự chọn khi người dùng có đúng một nhóm. Danh sách lấy tối đa 100 nhóm như web.
+  3. Tệp gửi sau khi bài đã tạo. Tệp hỏng thì giữ bài và chỉ gửi lại tệp thiếu, không tạo bài lần hai. (Modal của web đang báo "Đăng bài thất bại" và bấm lại sẽ đăng trùng; chưa sửa vì ngoài phạm vi.)
+  4. Gửi tệp bằng XMLHttpRequest (`src/lib/upload-file.ts`), truyền vào `fetchAuthorized` như một transport nên vẫn tự làm mới token. Lý do: `fetch` toàn cục của Expo SDK 58 ném "Unsupported FormDataPart implementation" với phần `{uri}`, xác nhận bằng cách chạy `convertFormDataAsync`. Hệ quả: ảnh đại diện (`account-api.ts`) và tải tài liệu (`workspace-api.ts`) trên máy thật nhiều khả năng đang hỏng vì cùng lý do; chưa sửa, chờ người dùng quyết.
+  5. Tên tệp gửi bằng `filename*` (RFC 5987), vì React Native mã hóa phần trăm `filename` mà Spring 7.0.8 không giải mã (đã chạy `ContentDisposition.parse` để xác nhận cả hai trường hợp).
+  6. `GroupPickerSheet` nhận thêm `title` và `describe` để dùng lại cho đăng bài, nơi nhóm chưa có tài liệu vẫn chọn được. Danh sách bài của nhóm và số đếm tải lại khi quay về màn (`useRefocus`).
+- Kiểm chứng: xem mục "Kết quả" bên dưới. Chưa chạy trên máy Android/iOS thật và chưa chạy với Core API thật. Mobile chưa có bộ Playwright trong repo; kịch bản trình duyệt chạy một lần với API giả, không lưu lại.
+- Sự cố trong lúc kiểm chứng: lượt thử phá mã bị dừng giữa chừng để lại một dòng bị xóa trong `use-post-composer.ts` (chống bấm đúp). Đã phát hiện, khôi phục, đối chiếu đủ 12 điểm, và thêm test vì 23 test lúc đó không bắt được thiếu sót này.
+- Kết quả: mobile `tsc --noEmit` 0 lỗi, ESLint `--max-warnings 0` sạch, Jest 70 bộ / 458 test qua (độ phủ dòng của các tệp mới 93–100%); 12/12 phép thử phá mã bị test bắt. Bản web của app chạy trên Chromium với API giả: lượt đầu qua đủ các bước; lượt sau cùng hỏng một lần ở bước "mở từ nhóm" (hết giờ chờ ô nhóm chọn sẵn, không còn ảnh), chạy lại 32/32 lần đều qua kể cả khi giảm CPU và làm trễ API, chưa rõ nguyên nhân.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-30 — Mobile: ảnh bìa nhóm hiện trọn và header đồng đều
+
+- Bối cảnh: Người dùng muốn ảnh bìa hiện hết như web và các header bằng nhau. Đo bằng trình duyệt ở bề rộng 390 trước khi sửa: header 5 tab cao 199 / 318 / 290 / 184 / 142; màn con 45 / 57 / 63 / 63 / 111, riêng Đổi mật khẩu dùng header của trình điều hướng; thẻ nhóm 358x256 (tỷ lệ 1,398 so với ảnh 1,455) và bị phủ hai lớp tối; ảnh bìa tải lên không được tải lần nào.
+- Quyết định:
+  1. `UCTabHero` có ba hàng với chiều cao tối thiểu cố định (tiêu đề 44, dòng phụ một dòng, ô nội dung 56); dòng phụ và ô nội dung thành bắt buộc. Dùng `minHeight` để cỡ chữ lớn của máy không bị cắt. Bỏ hình chồng giấy ở Tài khoản và ảnh nền ở Nhóm vì làm các tab khác nhau (`assets/images/workspace-hero.jpg` không còn nơi dùng, chưa xóa).
+  2. Tab Nhóm: tiêu đề "Nhóm", lời chào thành dòng phụ, bỏ dòng ngày, ô hỏi nhanh xuống thân màn. Trợ lý AI: ô hỏi ở trong dải đầu, chip chọn nhóm và ghi chú xuống ngay dưới; chữ gợi ý không mang tên nhóm vì tên dài xuống dòng sẽ đẩy dải cao lên.
+  3. `UCScreenHeader` (hàng 56 + viền 1) cho sáu màn con; ô tìm ở Lịch sử hội thoại ra khỏi header.
+  4. Thẻ nhóm và thẻ truy cập nhanh giữ tỷ lệ 16:11, lớp tối dùng đúng các nấc của web, bỏ mô tả như thẻ web. Thẻ truy cập nhanh co theo màn hình (trước rộng cố định 300, bị cắt ở máy 320).
+  5. Trang nhóm theo bố cục web: ảnh ở trên không phủ tối, tên ở dưới, ô chữ cái đè mép ảnh. Ảnh mặc định 16:11; ảnh tải lên được Core API lưu 3:1 nên vẽ trọn ở tỷ lệ đó, dưới thanh trạng thái, trên nền là bản mờ của chính nó. Trên thẻ, ảnh 3:1 vẫn bị cắt hai bên, giống web.
+  6. Ảnh tải lên đi qua `fetchAuthorized` (tự làm mới token), giữ dạng data URI trong bộ nhớ tối đa 40 ảnh, khóa theo phiên đăng nhập + nhóm + `updatedAt`.
+- Kiểm chứng: `tsc` 0 lỗi, ESLint `--max-warnings 0` sạch, Jest 74 bộ / 493 test qua; 17/17 phép thử phá mã bị bắt, đối chiếu mã nguyên vẹn sau đó. Đo lại bằng trình duyệt với API giả: 5 tab đều 172 và 6 màn con đều 57 ở bề rộng 320, 390, 768 (768 đo trước lần sửa cuối cho máy hẹp). Chưa chạy trên máy thật nên vùng an toàn (tai thỏ) và `blurRadius` trên Android/iOS chưa được xem tận mắt.
+- Phát hiện thêm, người dùng duyệt sửa ngay: nút "Bắt đầu trò chuyện mới" ở Lịch sử hội thoại trống là chữ trắng trên nền sáng nên không nhìn thấy. `conversation-list-body.tsx` nay dùng kiểu nền `emptyActionBtn` vốn có sẵn mà không nơi nào gọi; thêm `conversation-list-body.test.tsx`.
+- Ranh giới: Không commit, không push.
