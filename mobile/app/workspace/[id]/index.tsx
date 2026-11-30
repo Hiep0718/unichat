@@ -30,6 +30,7 @@ import { GroupMembersTab } from '../../../src/features/workspaces/components/gro
 import { GroupPostsTab } from '../../../src/features/workspaces/components/group-posts-tab';
 import { GroupDocumentsTab } from '../../../src/features/workspaces/components/group-documents-tab';
 import { GroupErrorState, GroupLoadingSkeleton } from '../../../src/features/workspaces/components/group-screen-states';
+import { useRefocus } from '../../../src/lib/use-refocus';
 import { isValidUuid } from '../../../src/lib/uuid';
 
 import type { GroupTabKey } from '../../../src/features/workspaces/components/group-tab-bar';
@@ -84,6 +85,9 @@ export default function WorkspaceDetailScreen() {
   useEffect(() => {
     loadWorkspace();
   }, [loadWorkspace]);
+
+  // Vừa đăng bài xong thì số đếm cạnh tab phải theo kịp danh sách.
+  useRefocus(loadWorkspace);
 
   // Dải bìa chạy lên dưới thanh trạng thái, nên chữ trên thanh phải sáng; các
   // màn khác vẫn nền sáng nên trả lại khi rời đi.
@@ -259,7 +263,7 @@ export default function WorkspaceDetailScreen() {
         </ScrollView>
       ) : (
         <View style={styles.flex}>
-          {tab === 'posts' && <GroupPostsTab workspaceId={id} header={header} />}
+          {tab === 'posts' && <GroupPostsTab workspaceId={id} canPost={Boolean(workspace.userRole)} header={header} />}
           {tab === 'documents' && (
             <GroupDocumentsTab workspaceId={id} canEdit={isOwner} header={header} />
           )}

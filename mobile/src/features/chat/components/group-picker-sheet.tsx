@@ -10,6 +10,12 @@ import { fonts } from '../../../design/typography';
 
 import type { WorkspaceItem } from '../../workspaces/workspace-types';
 
+/** Một dòng trong bảng: chọn được không, và dòng chữ phụ bên dưới tên. */
+export interface GroupOption {
+  readonly enabled: boolean;
+  readonly subtitle: string;
+}
+
 interface GroupPickerSheetProps {
   readonly visible: boolean;
   readonly recent: readonly WorkspaceItem[];
@@ -17,25 +23,35 @@ interface GroupPickerSheetProps {
   readonly selectedId: string | null;
   /** "5/6 tài liệu sẵn sàng" của nhóm đang chọn, khi đã biết. */
   readonly selectedReadiness?: string;
+  /** Mặc định là bảng hỏi AI. */
+  readonly title?: string;
+  /** Chọn để làm gì khác hỏi AI thì tự nói nhóm nào chọn được và vì sao. */
+  readonly describe?: (workspace: WorkspaceItem) => GroupOption;
   readonly onPick: (workspace: WorkspaceItem) => void;
   readonly onClose: () => void;
 }
 
+/** Cách nhìn của bảng hỏi AI: chỉ nhóm có tài liệu mới hỏi được. */
+function describeForAsking(workspace: WorkspaceItem, readiness?: string): GroupOption {
+  if (!canAsk(workspace)) return { enabled: false, subtitle: 'Chưa có tài liệu, chưa hỏi được' };
+  return { enabled: true, subtitle: readiness ?? `${workspace.documentCount} tài liệu` };
+}
+
 /**
- * Chọn nhóm để hỏi.
+ * Chọn nhóm, mặc định là để hỏi trợ lý.
  *
  * Nhóm chưa có tài liệu nào bị làm mờ và không chọn được: hỏi vào đó chỉ nhận
  * về một lời từ chối vì không có căn cứ.
  */
 export function GroupPickerSheet(props: GroupPickerSheetProps) {
-  const { visible, recent, others, selectedId, selectedReadiness, onPick, onClose } = props;
+  const { visible, recent, others, selectedId, selectedReadiness, title, describe, onPick, onClose } = props;
   const insets = useSafeAreaInsets();
   const row = (workspace: WorkspaceItem) => (
     <GroupRow
       key={workspace.id}
       workspace={workspace}
       selected={workspace.id === selectedId}
-      readiness={workspace.id === selectedId ? selectedReadiness : undefined}
+      option={describe?.(workspace) ?? describeForAsking(workspace, workspace.id === selectedId ? selectedReadiness : undefined)}
       onPick={onPick}
     />
   );
@@ -46,7 +62,7 @@ export function GroupPickerSheet(props: GroupPickerSheetProps) {
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
         <View style={styles.handle} />
         <View style={styles.header}>
-          <Text style={styles.title}>Hỏi trong...</Text>
+          <Text style={styles.title}>{title ?? 'Hỏi trong...'}</Text>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" testID="group-picker-done">
             <Text style={styles.done}>Xong</Text>
           </Pressable>
@@ -68,13 +84,12 @@ export function GroupPickerSheet(props: GroupPickerSheetProps) {
 interface GroupRowProps {
   readonly workspace: WorkspaceItem;
   readonly selected: boolean;
-  readonly readiness?: string;
+  readonly option: GroupOption;
   readonly onPick: (workspace: WorkspaceItem) => void;
 }
 
-function GroupRow({ workspace, selected, readiness, onPick }: GroupRowProps) {
-  const enabled = canAsk(workspace);
-  const subtitle = !enabled ? 'Chưa có tài liệu, chưa hỏi được' : readiness ?? `${workspace.documentCount} tài liệu`;
+function GroupRow({ workspace, selected, option, onPick }: GroupRowProps) {
+  const { enabled, subtitle } = option;
   return (
     <Pressable
       style={({ pressed }) => [styles.row, selected && styles.rowSelected, pressed && enabled && styles.pressed, !enabled && styles.rowDisabled]}

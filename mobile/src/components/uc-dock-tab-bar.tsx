@@ -30,6 +30,14 @@ export function dockIconFor(routeName: string, focused: boolean): IconName {
   return focused ? pair.active : pair.idle;
 }
 
+/** Chiều cao thân dock, không tính khoảng cách tới đáy màn hình. */
+export const DOCK_HEIGHT = 72;
+
+/** Khoảng cách từ dock tới đáy màn hình, theo vùng an toàn của máy. */
+export function dockBottom(insetBottom: number): number {
+  return Platform.OS === 'ios' ? Math.max(insetBottom, 14) : Math.max(insetBottom + 8, 14);
+}
+
 function tapFeedback(): void {
   if (Platform.OS === 'ios') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
@@ -117,7 +125,7 @@ export function UCDockTabBar({ state, descriptors, emitter, navigateToTab, inset
   const focusedStyle = descriptors[state.routes[state.index].key]?.options.tabBarStyle;
   if ((focusedStyle as { display?: string } | undefined)?.display === 'none') return null;
 
-  const bottom = Platform.OS === 'ios' ? Math.max(insets.bottom, 14) : Math.max(insets.bottom + 8, 14);
+  const bottom = dockBottom(insets.bottom);
 
   return (
     <View style={[styles.outer, { bottom }]} pointerEvents="box-none">
@@ -145,7 +153,7 @@ export function UCDockTabBar({ state, descriptors, emitter, navigateToTab, inset
 const styles = StyleSheet.create({
   outer: { position: 'absolute', left: 12, right: 12, zIndex: 999 },
   dock: {
-    height: 72,
+    height: DOCK_HEIGHT,
     borderRadius: 26,
     backgroundColor: dock.surface,
     borderWidth: 1,

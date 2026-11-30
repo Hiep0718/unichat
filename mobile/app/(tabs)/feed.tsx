@@ -10,16 +10,19 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { DOCK_HEIGHT, dockBottom } from '../../src/components/uc-dock-tab-bar';
 import { UCIcon } from '../../src/components/uc-icon';
 import { radii, spacing, workplace } from '../../src/design/tokens';
 import { shadows } from '../../src/design/shadows';
+import { CreatePostFab } from '../../src/features/feed/components/create-post-fab';
 import { DiscussionCard } from '../../src/features/feed/components/discussion-card';
 import { FeedHero } from '../../src/features/feed/components/feed-hero';
 import { feedApi } from '../../src/features/feed/feed-api';
 import { postPath } from '../../src/features/feed/post-route';
-import { flattenFeed, patchFeedPost, useFeed, useToggleBookmark } from '../../src/features/feed/use-feed';
+import { FEED_STATS_KEY, flattenFeed, patchFeedPost, useFeed, useToggleBookmark } from '../../src/features/feed/use-feed';
 import { useToast } from '../../src/lib/toast-context';
 import { fonts } from '../../src/design/typography';
 
@@ -49,10 +52,11 @@ const EMPTY_TEXT: Record<FeedFilter, { title: string; hint: string }> = {
 
 /** Bảng tin cộng đồng: bài viết từ mọi nhóm bạn tham gia. */
 export default function FeedTabScreen() {
+  const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<FeedFilter>('NEW');
   const feed = useFeed(filter);
   // Số liệu là phần phụ của dải đầu: lỗi thì hiện "—", không chặn bảng tin.
-  const stats = useQuery({ queryKey: ['feed-stats'], queryFn: () => feedApi.fetchStats() });
+  const stats = useQuery({ queryKey: FEED_STATS_KEY, queryFn: () => feedApi.fetchStats() });
   const posts = flattenFeed(feed.data);
   const queryClient = useQueryClient();
   const toggleBookmark = useToggleBookmark();
@@ -120,6 +124,7 @@ export default function FeedTabScreen() {
         ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator color={workplace.accent} /> : undefined}
         testID="feed-list"
       />
+      <CreatePostFab bottom={dockBottom(insets.bottom) + DOCK_HEIGHT + 14} />
     </View>
   );
 }
@@ -193,7 +198,8 @@ const styles = StyleSheet.create({
   chipTextActive: { color: workplace.accentInk, fontFamily: fonts.bold },
   // Không đặt lề ngang lên danh sách: dải đầu nằm trong phần đầu của nó và
   // phải chạy hết chiều ngang. Lề thuộc về từng thẻ.
-  list: { paddingBottom: 120, flexGrow: 1 },
+  // Đáy chừa đủ cho cả dock lẫn nút nổi, để bài cuối không bị che.
+  list: { paddingBottom: 190, flexGrow: 1 },
   cardWrap: { paddingHorizontal: spacing.md },
   gap: { height: spacing.md },
   state: { alignItems: 'center', gap: 10, paddingVertical: 56, paddingHorizontal: 24 },
