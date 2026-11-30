@@ -104,8 +104,8 @@ class FeedPostgresIT {
         Instant base = Instant.parse("2026-11-28T10:00:00Z");
 
         database.update("""
-                INSERT INTO users(id, email, password_hash, system_role, status, created_at, updated_at)
-                VALUES (?, ?, 'hash', 'USER', 'ACTIVE', now(), now())
+                INSERT INTO users(id, email, password_hash, system_role, status, display_name, created_at, updated_at)
+                VALUES (?, ?, 'hash', 'USER', 'ACTIVE', 'Sinh viên', now(), now())
                 """, userId, userId + "@example.com");
         database.update("""
                 INSERT INTO workspaces(id, owner_id, name, description, visibility, cloud_allowed, created_at, updated_at)
