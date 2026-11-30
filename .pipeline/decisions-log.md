@@ -5197,3 +5197,17 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: Core API 651 test qua, chạy trên bản sao để không ghi đè `target/` của máy chủ đang chạy; web `tsc`, ESLint sạch, Vitest 742 qua; mobile `tsc` sạch, Jest 496 qua.
 - Đính chính: mục gộp `main` cùng ngày ghi 652 test Core API. Số đúng là 651; lần đó đếm dư một báo cáo cũ còn sót trong `target/surefire-reports`.
 - Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.
+
+## 2026-12-01 — Mobile: đồng bộ màn tạo bài viết và tạo Workspace với web
+
+- Bối cảnh: Người dùng báo hai biểu mẫu trên mobile không khớp web. So từng phần: tạo Workspace thiếu mức "Được chia sẻ", chủ đề, mô tả từng mức, bộ đếm và khóa chống tạo trùng; tạo bài thiếu nền màu, gợi ý @tên, bài tương tự và số tài liệu. Workspace "Được chia sẻ" còn bị ghi nhãn "Riêng tư".
+- Quyết định:
+  1. Lấy `workspace-form.tsx` và `create-post-modal.tsx` của web làm chuẩn về thứ tự, chữ, giới hạn và biểu tượng. Tạo Workspace thành một màn riêng thay cho tấm trượt; hai màn dùng chung `uc-form.tsx`.
+  2. Nhãn chọn sẵn là "Câu hỏi", như nút ở Bảng tin trên web.
+  3. Khóa chống tạo trùng giữ nguyên khi gửi lại cùng nội dung, đổi khi nội dung đổi, theo đúng cách Core API đối chiếu.
+  4. Khác web có chủ ý: mobile không tự chọn Workspace đầu tiên khi người dùng có nhiều Workspace, để khỏi đăng nhầm chỗ; màu nhấn giữ xanh theo `tokens.ts` của mobile, vì web dùng màu mực ở cùng vị trí.
+  5. Mở bài tương tự thì chồng lên màn soạn để giữ bản nháp; nút quay lại của Android chỉ bị chặn khi màn soạn đang hiện.
+  6. Không thêm gói nào, không đổi API hay cơ sở dữ liệu.
+- Kiểm chứng: `form-sync.test.ts` đọc mã web và Core API để bắt lệch. `tsc`, ESLint sạch, Jest 586 test qua; 18/18 phép thử phá mã bị bắt (hai phép lọt ở lần đầu đã được bổ sung test). Bản web của mobile chạy trên Chromium với API giả: 10/10 bước qua, đã xem ảnh ở 390 và 320 px. Chưa thử trên máy thật.
+- Thấy ở web, chưa sửa vì ngoài yêu cầu: ở 390 px chân hộp thoại tạo Workspace bị thanh điều hướng dưới che một phần (z-index 100 so với 110); đóng hộp thoại không xóa chủ đề đã chọn.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { UCIcon } from '../../../components/uc-icon';
-import { radii, workplace } from '../../../design/tokens';
+import { palette, radii, workplace } from '../../../design/tokens';
 import { fonts } from '../../../design/typography';
 import { LABEL_TEXT } from '../post-presentation';
 
@@ -54,12 +54,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 9,
+    minHeight: 38,
     paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: palette.vien,
     borderRadius: radii.full,
-    backgroundColor: workplace.chip,
+    backgroundColor: palette.beMat,
   },
-  chipSelected: { backgroundColor: workplace.accent },
-  text: { color: workplace.inkMuted, fontSize: 13, fontFamily: fonts.medium },
-  textSelected: { color: workplace.accentInk, fontFamily: fonts.bold },
+  chipSelected: { borderColor: workplace.accent, backgroundColor: workplace.accent },
+  text: { color: workplace.inkSoft, fontSize: 14, fontFamily: fonts.medium },
+  textSelected: { color: workplace.accentInk },
 });

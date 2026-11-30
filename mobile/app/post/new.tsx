@@ -1,27 +1,16 @@
-import React, { useCallback, useEffect } from 'react';
-import {
-  ActivityIndicator,
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useCallback } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { UCIcon } from '../../src/components/uc-icon';
+import { FormError, FormFooter } from '../../src/components/uc-form';
 import { UCScreenHeader } from '../../src/components/uc-screen-header';
-import { button, palette, radii, spacing, workplace } from '../../src/design/tokens';
-import { fonts } from '../../src/design/typography';
+import { spacing, workplace } from '../../src/design/tokens';
 import { PostComposerForm } from '../../src/features/feed/components/post-composer-form';
 import { postPath } from '../../src/features/feed/post-route';
 import { usePostComposer } from '../../src/features/feed/use-post-composer';
 import { confirmDestructive } from '../../src/lib/confirm';
 import { useToast } from '../../src/lib/toast-context';
+import { useHardwareBack } from '../../src/lib/use-hardware-back';
 import { isValidUuid } from '../../src/lib/uuid';
 
 import type { CreatedPost, PostComposer } from '../../src/features/feed/use-post-composer';
@@ -55,28 +44,21 @@ function closeComposer({ status, created, dirty }: PostComposer): void {
   });
 }
 
-function submitText({ created, files }: PostComposer): string {
-  if (!created) return 'Đăng';
+function submitText({ created, files, status }: PostComposer): string {
+  if (status !== null) return created ? 'Đang gửi...' : 'Đang đăng...';
+  if (!created) return 'Đăng bài';
   return files.length > 0 ? 'Gửi lại tệp' : 'Xem bài';
 }
 
 /** Màn soạn bài mới, mở từ Bảng tin hoặc từ trong một nhóm. */
 export default function NewPostScreen() {
   const { workspaceId } = useLocalSearchParams<{ workspaceId?: string }>();
-  const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const composer = usePostComposer(isValidUuid(workspaceId) ? workspaceId : undefined);
 
   const close = useCallback(() => closeComposer(composer), [composer]);
 
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      close();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [close]);
+  useHardwareBack(close);
 
   const submit = async () => {
     const post = await composer.submit();
@@ -87,71 +69,27 @@ export default function NewPostScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ComposerHeader composer={composer} onClose={close} onSubmit={() => void submit()} />
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <ComposerNotice status={composer.status} error={composer.error} />
+      <UCScreenHeader title="Tạo bài viết mới" onBack={close} backIcon="close" backLabel="Đóng" backTestID="post-close" />
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <PostComposerForm composer={composer} />
       </ScrollView>
+      <FormError message={composer.error} />
+      <FormFooter
+        onCancel={close}
+        cancelDisabled={composer.status !== null}
+        submitLabel={submitText(composer)}
+        onSubmit={() => void submit()}
+        disabled={!composer.canSubmit}
+        busy={composer.status !== null}
+        status={composer.created ? composer.status : null}
+        submitTestID="post-submit"
+      />
     </KeyboardAvoidingView>
-  );
-}
-
-interface ComposerHeaderProps {
-  readonly composer: PostComposer;
-  readonly onClose: () => void;
-  readonly onSubmit: () => void;
-}
-
-function ComposerHeader({ composer, onClose, onSubmit }: ComposerHeaderProps) {
-  const disabled = !composer.canSubmit;
-  const submit = (
-    <Pressable
-      style={[styles.submit, disabled && styles.submitDisabled]}
-      onPress={onSubmit}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      testID="post-submit"
-    >
-      {composer.status !== null
-        ? <ActivityIndicator size="small" color={palette.trenAnh} />
-        : <Text style={styles.submitText}>{submitText(composer)}</Text>}
-    </Pressable>
-  );
-  return (
-    <UCScreenHeader title="Tạo bài viết" onBack={onClose} backIcon="close" backLabel="Đóng" backTestID="post-close" actions={submit} />
-  );
-}
-
-function ComposerNotice({ status, error }: Pick<PostComposer, 'status' | 'error'>) {
-  if (status !== null) return <Text style={styles.status} accessibilityLiveRegion="polite">{status}</Text>;
-  if (error === null) return null;
-  return (
-    <View style={styles.error} accessibilityRole="alert">
-      <UCIcon name="error-outline" size={18} color={palette.pillHongMuc} />
-      <Text style={styles.errorText}>{error}</Text>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: workplace.card },
-  submit: {
-    minWidth: 84,
-    minHeight: 40,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: button.radius,
-    backgroundColor: button.primaryBg,
-  },
-  submitDisabled: { backgroundColor: button.disabledBg },
-  submitText: { color: button.primaryInk, fontSize: 14.5, fontFamily: fonts.bold },
-  content: { padding: spacing.md, gap: spacing.md },
-  status: { color: workplace.accent, fontSize: 14, fontFamily: fonts.medium },
-  error: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: radii.xl, backgroundColor: palette.pillHongNen },
-  errorText: { flex: 1, color: palette.pillHongMuc, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium },
+  scroll: { flex: 1 },
+  content: { padding: spacing.md, paddingBottom: spacing.xl, gap: 20 },
 });

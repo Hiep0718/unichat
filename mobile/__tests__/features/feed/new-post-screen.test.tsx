@@ -6,14 +6,20 @@ import * as DocumentPicker from 'expo-document-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import NewPostScreen from '../../../app/post/new';
+import { useComposeSuggestions, useMentionableMembers } from '../../../src/features/feed/compose-api';
 import { feedApi } from '../../../src/features/feed/feed-api';
 import { uploadPostAttachment } from '../../../src/features/feed/post-attachment-api';
 import { workspaceApi } from '../../../src/features/workspaces/workspace-api';
 
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn() },
-  useLocalSearchParams: jest.fn(),
-}));
+jest.mock('expo-router', () => {
+  const { useEffect } = require('react');
+  return {
+    router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn() },
+    useLocalSearchParams: jest.fn(),
+    useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
+  };
+});
+jest.mock('../../../src/features/feed/compose-api', () => ({ useComposeSuggestions: jest.fn(), useMentionableMembers: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('../../../src/features/feed/feed-api', () => ({
   ...jest.requireActual('../../../src/features/feed/feed-api'),
@@ -73,6 +79,93 @@ describe('NewPostScreen', () => {
     jest.mocked(workspaceApi.getWorkspaces).mockResolvedValue({ content: GROUPS } as never);
     createPost.mockResolvedValue({ id: POST, workspaceId: OWNED });
     upload.mockResolvedValue({} as never);
+    jest.mocked(useComposeSuggestions).mockReturnValue(undefined);
+    jest.mocked(useMentionableMembers).mockReturnValue([]);
+  });
+
+  it('wears the web’s labels, and says where the post will go', async () => {
+    const screen = await renderComposer();
+
+    expect(await screen.findByText('Bài viết sẽ đăng vào: Khoa CNTT')).toBeTruthy();
+    ['Tạo bài viết mới', 'Chọn Workspace', 'Loại bài viết', 'Tiêu đề', 'Nội dung', 'Hủy', 'Đăng bài'].forEach((text) => expect(screen.getByText(text)).toBeTruthy());
+  });
+
+  it('says so when there is no group to post into', async () => {
+    jest.mocked(workspaceApi.getWorkspaces).mockResolvedValue({ content: [] } as never);
+    const screen = await renderComposer({});
+
+    expect(await screen.findByText('Bạn chưa tham gia Workspace nào. Hãy tham gia một Workspace trước.')).toBeTruthy();
+  });
+
+  it('opens a similar post over the draft, which stays', async () => {
+    jest.mocked(useComposeSuggestions).mockReturnValue({ similarPosts: [{ id: POST, title: 'Giống', replyCount: 1, resolved: false }], documentCount: 1 });
+    const screen = await renderComposer();
+    await screen.findByText('Khoa CNTT');
+    await fill(screen);
+
+    await fireEvent.press(screen.getByTestId(`similar-${POST}`));
+
+    expect(router.push).toHaveBeenCalledWith(`/post/${OWNED}/${POST}`);
+    expect(screen.getByTestId('post-title').props.value).toBe(' Hỏi về SOLID ');
+  });
+
+  it('asks for matches and members in the chosen group', async () => {
+    const screen = await renderComposer({ workspaceId: VIEWED });
+    await screen.findByText('Mongodb');
+    await fireEvent.changeText(screen.getByTestId('post-title'), 'index');
+
+    expect(useComposeSuggestions).toHaveBeenLastCalledWith(VIEWED, 'index');
+    expect(useMentionableMembers).toHaveBeenLastCalledWith(VIEWED);
+  });
+
+  describe('background', () => {
+    it('is previewed behind the words and sent with the post', async () => {
+      const screen = await renderComposer();
+      await screen.findByText('Khoa CNTT');
+      await fill(screen);
+
+      await fireEvent.press(screen.getByLabelText('Đại dương'));
+      expect(screen.getByTestId('post-background').props.children).toBe('Nguyên lý nào quan trọng nhất?');
+      await fireEvent.press(screen.getByTestId('post-submit'));
+
+      await waitFor(() => expect(createPost).toHaveBeenCalledWith(OWNED, expect.objectContaining({ backgroundKey: 'ocean' })));
+    });
+
+    it('can be taken off again', async () => {
+      const screen = await renderComposer();
+      await fill(screen);
+      await fireEvent.press(screen.getByLabelText('Đại dương'));
+
+      await fireEvent.press(screen.getByLabelText('Không dùng nền'));
+
+      expect(screen.queryByTestId('post-background')).toBeNull();
+    });
+
+    it('withdraws, choice included, once the post is too long', async () => {
+      const screen = await renderComposer();
+      await screen.findByText('Khoa CNTT');
+      await fill(screen);
+      await fireEvent.press(screen.getByLabelText('Đại dương'));
+
+      await fireEvent.changeText(screen.getByTestId('post-body'), 'a'.repeat(281));
+      expect(screen.queryByLabelText('Đại dương')).toBeNull();
+      await fireEvent.press(screen.getByTestId('post-submit'));
+
+      await waitFor(() => expect(createPost).toHaveBeenCalledWith(OWNED, expect.objectContaining({ backgroundKey: null })));
+    });
+
+    it('withdraws when a file is attached', async () => {
+      const screen = await renderComposer();
+      await screen.findByText('Khoa CNTT');
+      await fill(screen);
+      await fireEvent.press(screen.getByLabelText('Đại dương'));
+      await attach(screen, 'a.pdf');
+
+      expect(screen.queryByTestId('post-background')).toBeNull();
+      await fireEvent.press(screen.getByTestId('post-submit'));
+
+      await waitFor(() => expect(createPost).toHaveBeenCalledWith(OWNED, expect.objectContaining({ backgroundKey: null })));
+    });
   });
 
   it('posts into the group it was opened from, then shows the post in its place', async () => {
@@ -85,7 +178,7 @@ describe('NewPostScreen', () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/post/${OWNED}/${POST}?saved=0`));
     expect(createPost).toHaveBeenCalledWith(OWNED, {
-      title: ' Hỏi về SOLID ', body: 'Nguyên lý nào quan trọng nhất?', label: 'QUESTION',
+      title: ' Hỏi về SOLID ', body: 'Nguyên lý nào quan trọng nhất?', label: 'QUESTION', backgroundKey: null,
     });
     expect(mockShowToast).toHaveBeenCalledWith({ message: 'Đã đăng bài viết', type: 'success' });
   });
@@ -336,7 +429,7 @@ describe('NewPostScreen', () => {
 
       expect(ask).not.toHaveBeenCalled();
       expect(router.back).not.toHaveBeenCalled();
-      expect(screen.getByText('Đang đăng bài...')).toBeTruthy();
+      expect(screen.getByText('Đang đăng...')).toBeTruthy();
     });
 
     it('guards the Android back button the same way', async () => {

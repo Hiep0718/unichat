@@ -9,6 +9,7 @@
 import { z } from 'zod';
 
 import { fetchJson } from '../../lib/api-client';
+import { MAX_BACKGROUND_BODY, POST_BACKGROUND_KEYS } from './post-background';
 
 import type {
   DiscussionDetail,
@@ -20,6 +21,7 @@ import type {
   ReactionType,
   ReplyItem,
 } from './feed-types';
+import type { PostBackgroundKey } from './post-background';
 
 export const FEED_PAGE_SIZE = 20;
 
@@ -51,6 +53,9 @@ const postSchema = z.object({
     .min(1, 'Nội dung là bắt buộc')
     .max(MAX_POST_BODY, `Nội dung tối đa ${MAX_POST_BODY} ký tự`),
   label: z.enum(['QUESTION', 'DISCUSSION', 'ANNOUNCEMENT']),
+  backgroundKey: z.enum(POST_BACKGROUND_KEYS).nullable().default(null),
+}).refine((post) => post.backgroundKey === null || post.body.length <= MAX_BACKGROUND_BODY, {
+  message: `Bài viết có nền chỉ được tối đa ${MAX_BACKGROUND_BODY} ký tự`,
 });
 const reactionSchema = z.enum(['LIKE', 'LOVE', 'CARE', 'HAHA', 'WOW', 'SAD', 'ANGRY']);
 
@@ -117,7 +122,7 @@ export const feedApi = {
   /** Đăng một bài mới vào nhóm. Tệp đính kèm gửi sau, khi bài đã có mã. */
   createPost(
     workspaceId: string,
-    draft: { title: string; body: string; label: PostLabel },
+    draft: { title: string; body: string; label: PostLabel; backgroundKey?: PostBackgroundKey | null },
   ): Promise<Pick<DiscussionDetail, 'id' | 'workspaceId'>> {
     return fetchJson(`/workspaces/${idSchema.parse(workspaceId)}/discussions`, {
       method: 'POST',

@@ -12,17 +12,22 @@ import { useAuth } from '../auth/auth-context';
 import { workspaceApi } from '../workspaces/workspace-api';
 import { feedApi } from './feed-api';
 import { uploadPostAttachment } from './post-attachment-api';
+import { canUseBackground } from './post-background';
 import { addAttachments, labelsFor } from './post-draft';
 import { FEED_KEY, FEED_STATS_KEY } from './use-feed';
 
 import type { UploadFile } from '../../lib/upload-file';
 import type { PostLabel } from './feed-types';
+import type { PostBackgroundKey } from './post-background';
 import type { PickedAsset } from './post-draft';
 
 export interface CreatedPost {
   readonly id: string;
   readonly workspaceId: string;
 }
+
+/** Loại bài chọn sẵn, giống nút tạo bài ở Bảng tin trên web. */
+export const INITIAL_LABEL: PostLabel = 'QUESTION';
 
 interface UploadOutcome {
   readonly failed: UploadFile[];
@@ -70,7 +75,7 @@ function usePostDraft(initialWorkspaceId?: string) {
   const [pickedGroup, pickGroup] = useState(initialWorkspaceId);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [pickedLabel, pickLabel] = useState<PostLabel>('DISCUSSION');
+  const [pickedLabel, pickLabel] = useState<PostLabel>(INITIAL_LABEL);
 
   const list = groups.data ?? [];
   // Chỉ tự chọn khi không có gì để nhầm: người dùng có đúng một nhóm.
@@ -88,11 +93,16 @@ export function usePostComposer(initialWorkspaceId?: string) {
   const draft = usePostDraft(initialWorkspaceId);
   const { group, title, body, label, filled } = draft;
   const [files, setFiles] = useState<UploadFile[]>([]);
+  const [pickedBackground, pickBackground] = useState<PostBackgroundKey | null>(null);
   const [created, setCreated] = useState<CreatedPost | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Chặn bấm đúp trước cả khi state kịp vẽ lại nút.
   const running = useRef(false);
+
+  // Nền chọn trước khi bài dài ra hoặc có tệp thì rút lại, thay vì bị từ chối.
+  const backgroundAllowed = canUseBackground(body, files.length);
+  const backgroundKey = backgroundAllowed ? pickedBackground : null;
 
   const refreshLists = () => {
     void queryClient.invalidateQueries({ queryKey: FEED_KEY });
@@ -103,7 +113,7 @@ export function usePostComposer(initialWorkspaceId?: string) {
     if (created) return created;
     if (!group || !filled) return null;
     setStatus('Đang đăng bài...');
-    const post = await feedApi.createPost(group.id, { title, body, label });
+    const post = await feedApi.createPost(group.id, { title, body, label, backgroundKey });
     const next = { id: post.id, workspaceId: group.id };
     setCreated(next);
     return next;
@@ -152,6 +162,9 @@ export function usePostComposer(initialWorkspaceId?: string) {
     error,
     canSubmit: status === null && (created !== null || (group !== undefined && filled)),
     dirty: title.trim() !== '' || body.trim() !== '' || files.length > 0,
+    backgroundKey,
+    canUseBackground: backgroundAllowed,
+    pickBackground,
     addFiles,
     removeFile: (uri: string) => setFiles((old) => old.filter((file) => file.uri !== uri)),
     reportError: setError,

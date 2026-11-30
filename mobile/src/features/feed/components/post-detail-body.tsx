@@ -7,8 +7,10 @@ import { radii, workplace } from '../../../design/tokens';
 import { formatRelativeTime } from '../../../lib/format-time';
 import { GroupMark } from '../../workspaces/components/group-mark';
 import { hasResolutionState, resolveAnswerStatus } from '../answer-status';
+import { backgroundFor } from '../post-background';
 import { LABEL_TEXT, STATUS_BG, STATUS_INK, STATUS_TEXT } from '../post-presentation';
 import { PostActions } from './post-actions';
+import { PostBackgroundPanel } from './post-background-panel';
 import { fonts } from '../../../design/typography';
 
 import type { DiscussionDetail, ReactionSummary } from '../feed-types';
@@ -46,6 +48,7 @@ function StatusChip({ post }: { readonly post: DiscussionDetail }) {
  * thô, nên nội dung người dùng không thể chèn mã vào giao diện.
  */
 export function PostDetailBody({ post, bookmarked, onBookmark, onReactionsChange }: PostDetailBodyProps) {
+  const preset = backgroundFor(post.backgroundKey);
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -60,7 +63,7 @@ export function PostDetailBody({ post, bookmarked, onBookmark, onReactionsChange
       </View>
 
       <Text style={styles.title} accessibilityRole="header">{post.title}</Text>
-      <Markdown style={markdownStyles}>{post.body}</Markdown>
+      {preset ? <PostBackgroundPanel preset={preset} body={post.body} /> : <Markdown style={markdownStyles}>{post.body}</Markdown>}
 
       {post.attachments?.length > 0 && (
         <View style={styles.attachments}>

@@ -76,8 +76,19 @@ describe('feedApi', () => {
 
     expect(request).toHaveBeenCalledWith(`/workspaces/${WS}/discussions`, {
       method: 'POST',
-      body: JSON.stringify({ title: 'Hỏi về SOLID', body: 'Giúp mình với', label: 'QUESTION' }),
+      body: JSON.stringify({ title: 'Hỏi về SOLID', body: 'Giúp mình với', label: 'QUESTION', backgroundKey: null }),
     });
+  });
+
+  it('sends the background of a short post, and refuses one the server would', async () => {
+    const post = { title: 'a', body: 'b', label: 'DISCUSSION' as const };
+
+    await feedApi.createPost(WS, { ...post, backgroundKey: 'ocean' });
+
+    expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toMatchObject({ backgroundKey: 'ocean' });
+    expect(() => feedApi.createPost(WS, { ...post, backgroundKey: 'neon' as never })).toThrow();
+    expect(() => feedApi.createPost(WS, { ...post, body: 'a'.repeat(281), backgroundKey: 'ocean' })).toThrow('280 ký tự');
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it('rejects a post the server would refuse, before it leaves the device', () => {
