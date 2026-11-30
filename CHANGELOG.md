@@ -23,6 +23,7 @@
 
 ### Changed
 
+- Core API error messages and fallback names say "Workspace" instead of "nhóm" for a knowledge space, matching both clients. Messages about group chats keep "nhóm".
 - The rest of the web app now says "Workspace" instead of "nhóm" for a knowledge space, finishing the rename started with the sidebar. Group chats in Tin nhắn keep "nhóm", and so do ordinary uses of the word ("Học nhóm", "nhóm lớp", "nhóm nghiên cứu").
 - The web sidebar leaves 20px instead of 10px between the UniChat mark and the first menu item, so the brand reads as its own block.
 - The mobile app now calls a knowledge space "Workspace" instead of "nhóm", following the terminology rule in `DESIGN.md`. "Nhóm chat" stays in Tin nhắn. The tab switch reads "Của tôi" and the create button "Tạo mới", and the dock and counters were tightened so the longer word fits a 320 px screen.

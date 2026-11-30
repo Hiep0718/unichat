@@ -5189,3 +5189,11 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: `tsc`, ESLint sạch, Vitest 742 test qua, build được. E2E (đặt sẵn cờ phiên) 21/31 qua, 10 ca hỏng đều có sẵn trên `main`. So bố cục trước và sau ở 17 trang x 3 bề rộng (390, 768, 1280): không khác; hộp thoại tạo bài được đo lại riêng vì lần đầu dữ liệu giả sai. Hai trang giới thiệu và đăng ký chưa được xem ở trạng thái chưa đăng nhập.
 - Chưa đổi: thông báo lỗi và thông báo đẩy của Core API vẫn ghi "nhóm".
 - Ranh giới: Chưa commit, chưa push.
+
+## 2026-12-01 — Core API: đổi "nhóm" thành "Workspace" trong thông báo
+
+- Bối cảnh: Người dùng duyệt commit phần đổi tên web, đổi nốt Core API rồi push nhánh.
+- Quyết định: Trong 31 chuỗi có chữ "nhóm", đổi 15 chuỗi nói về không gian tri thức, giữ 16 chuỗi về nhóm chat. Hai chuỗi "cùng nhóm" ở Tin nhắn được đổi vì `ContactDirectory.canMessage` kiểm tra Workspace chung. Không client nào so khớp các chuỗi này; mã lỗi và hợp đồng API không đổi. Cập nhật thông báo giả lập trong bốn tệp test cho khớp.
+- Kiểm chứng: Core API 651 test qua, chạy trên bản sao để không ghi đè `target/` của máy chủ đang chạy; web `tsc`, ESLint sạch, Vitest 742 qua; mobile `tsc` sạch, Jest 496 qua.
+- Đính chính: mục gộp `main` cùng ngày ghi 652 test Core API. Số đúng là 651; lần đó đếm dư một báo cáo cũ còn sót trong `target/surefire-reports`.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.

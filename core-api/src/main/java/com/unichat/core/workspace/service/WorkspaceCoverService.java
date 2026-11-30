@@ -123,7 +123,7 @@ public class WorkspaceCoverService {
     public byte[] read(UUID userId, UUID workspaceId) {
         Workspace workspace = requireVisible(userId, workspaceId);
         if (!workspace.hasCoverImage()) {
-            throw new NotFoundError("Nhóm chưa có ảnh bìa");
+            throw new NotFoundError("Workspace chưa có ảnh bìa");
         }
         return storagePort.retrieve(workspace.getCoverStorageKey());
     }

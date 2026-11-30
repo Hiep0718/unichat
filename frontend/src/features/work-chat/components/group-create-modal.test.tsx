@@ -114,7 +114,7 @@ describe('GroupCreateModal', () => {
     // Arrange
     withContacts();
     const onCreate = vi.fn().mockRejectedValue(
-      new Error('Chỉ thêm được thành viên cùng nhóm với bạn'));
+      new Error('Chỉ thêm được thành viên cùng Workspace với bạn'));
     render(<GroupCreateModal onCreate={onCreate} onClose={vi.fn()} />);
     await screen.findByText('Minh Anh');
 
@@ -125,7 +125,7 @@ describe('GroupCreateModal', () => {
 
     // Assert
     expect(await screen.findByRole('alert'))
-      .toHaveTextContent('Chỉ thêm được thành viên cùng nhóm với bạn');
+      .toHaveTextContent('Chỉ thêm được thành viên cùng Workspace với bạn');
   });
 
   it('should say so when the caller shares no group with anyone', async () => {

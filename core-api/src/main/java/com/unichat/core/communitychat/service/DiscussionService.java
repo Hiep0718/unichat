@@ -379,7 +379,7 @@ public class DiscussionService {
     private WorkspaceMember verifyMembership(UUID workspaceId, UUID userId) {
         return memberRepository
                 .findByWorkspaceIdAndUserIdAndStatus(workspaceId, userId, WorkspaceMemberStatus.ACTIVE)
-                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của nhóm này"));
+                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của Workspace này"));
     }
 
     /**

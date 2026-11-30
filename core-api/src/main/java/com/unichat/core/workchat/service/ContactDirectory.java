@@ -88,7 +88,7 @@ public class ContactDirectory {
                 .map(user -> new ContactSummary(
                         user.getId(),
                         user.getDisplayName(),
-                        workspaceNames.getOrDefault(firstSharedGroup.get(user.getId()), "Nhóm")))
+                        workspaceNames.getOrDefault(firstSharedGroup.get(user.getId()), "Workspace")))
                 .sorted(Comparator.comparing(ContactSummary::name))
                 .toList();
     }

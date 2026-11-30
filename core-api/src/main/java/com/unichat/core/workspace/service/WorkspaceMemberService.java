@@ -210,7 +210,7 @@ public class WorkspaceMemberService {
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
 
         if (workspace.getOwnerId().equals(currentUserId)) {
-            throw new ConflictError("Chủ sở hữu không thể rời nhóm. Hãy xóa nhóm nếu không còn dùng.");
+            throw new ConflictError("Chủ sở hữu không thể rời Workspace. Hãy xóa Workspace nếu không còn dùng.");
         }
 
         member.setStatus(WorkspaceMemberStatus.REVOKED);

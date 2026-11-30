@@ -124,7 +124,7 @@ class WorkspaceMemberControllerTest {
     @Test
     void shouldRefuseTheOwnerLeavingWithConflict() throws Exception {
         // Arrange
-        doThrow(new ConflictError("Chủ sở hữu không thể rời nhóm."))
+        doThrow(new ConflictError("Chủ sở hữu không thể rời Workspace."))
                 .when(memberService).leave(CALLER, WORKSPACE);
 
         // Act and Assert

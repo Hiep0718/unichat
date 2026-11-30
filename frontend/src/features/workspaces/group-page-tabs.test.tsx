@@ -229,7 +229,7 @@ describe('Leaving a group from the page menu', () => {
   it('should say why when leaving fails', async () => {
     // Arrange
     asRole('VIEWER');
-    vi.spyOn(workspaceApi, 'leaveWorkspace').mockRejectedValue(new Error('Chủ sở hữu không thể rời nhóm.'));
+    vi.spyOn(workspaceApi, 'leaveWorkspace').mockRejectedValue(new Error('Chủ sở hữu không thể rời Workspace.'));
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderPage(details({ userRole: 'VIEWER' }));
     await openMenu();
@@ -238,6 +238,6 @@ describe('Leaving a group from the page menu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /Rời Workspace/ }));
 
     // Assert
-    expect(await screen.findByRole('alert')).toHaveTextContent('Chủ sở hữu không thể rời nhóm.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chủ sở hữu không thể rời Workspace.');
   });
 });
