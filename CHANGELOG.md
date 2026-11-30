@@ -23,6 +23,7 @@
 
 ### Changed
 
+- The web sidebar leaves 20px instead of 10px between the UniChat mark and the first menu item, so the brand reads as its own block.
 - The mobile app now calls a knowledge space "Workspace" instead of "nhóm", following the terminology rule in `DESIGN.md`. "Nhóm chat" stays in Tin nhắn. The tab switch reads "Của tôi" and the create button "Tạo mới", and the dock and counters were tightened so the longer word fits a 320 px screen.
 - Every mobile header now has one of two heights. The five tabs share `UCTabHero` at 172 px plus the safe area (they ranged from 142 to 318), including Nhóm, whose greeting became the subtitle and whose ask box moved into the body. Sub-screens (post, composer, message thread, AI chat, chat history, change password) share `UCScreenHeader` at 57 px (they ranged from 45 to 111).
 - Mobile group covers are shown whole, as on the web. Cards have the picture's 16:11 shape and only their lower half is darkened; the description left the card. On the group page the name sits under the picture instead of on it.
