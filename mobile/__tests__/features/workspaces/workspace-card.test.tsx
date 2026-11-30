@@ -35,6 +35,14 @@ describe('WorkspaceCard', () => {
     expect(onPressMock).toHaveBeenCalledWith('ws-123');
   });
 
+  it.each([['PRIVATE', 'Riêng tư'], ['SHARED', 'Được chia sẻ'], ['PUBLIC', 'Công khai']] as const)(
+    'names a %s Workspace "%s"', async (visibility, label) => {
+      const { getByText } = await render(<WorkspaceCard workspace={{ ...mockWorkspace, visibility }} mode="mine" />);
+
+      expect(getByText(label)).toBeTruthy();
+    },
+  );
+
   it('renders "Tham gia" button in "explore" mode and triggers onJoin', async () => {
     const onJoinMock = jest.fn();
     const { getByText, getByTestId } = await render(

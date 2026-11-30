@@ -56,6 +56,19 @@ describe('workspaceApi', () => {
     expect(result).toEqual(mockCreated);
   });
 
+  it('sends the idempotency key when given one', async () => {
+    mockFetchJson.mockResolvedValueOnce({ id: 'ws-new' });
+    const payload = { name: 'Kinh tế lượng', visibility: 'SHARED' as const, topics: ['BUSINESS'] };
+
+    await workspaceApi.createWorkspace(payload, 'key-1');
+
+    expect(mockFetchJson).toHaveBeenCalledWith('/workspaces', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Idempotency-Key': 'key-1' },
+    });
+  });
+
   it('calls joinWorkspace with POST method', async () => {
     mockFetchJson.mockResolvedValueOnce({ success: true });
 

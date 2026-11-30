@@ -7,6 +7,7 @@ import { UCIcon } from '../../src/components/uc-icon';
 import { UCSkeletonList } from '../../src/components/uc-skeleton';
 import { useAuth } from '../../src/features/auth/auth-context';
 import { useToast } from '../../src/lib/toast-context';
+import { useRefocus } from '../../src/lib/use-refocus';
 import { workspaceApi } from '../../src/features/workspaces/workspace-api';
 import { WorkspaceItem } from '../../src/features/workspaces/workspace-types';
 import { WorkspaceHero } from '../../src/features/workspaces/components/workspace-hero';
@@ -20,7 +21,6 @@ import {
   WorkspaceSearch,
   WorkspaceSegment,
 } from '../../src/features/workspaces/components/workspace-list-states';
-import { CreateWorkspaceModal } from '../../src/features/workspaces/create-workspace-modal';
 import { ApiError } from '../../src/lib/api-client';
 
 import type { WorkspaceTab } from '../../src/features/workspaces/components/workspace-list-states';
@@ -45,7 +45,6 @@ export default function WorkspaceTabScreen() {
   const [publicWorkspaces, setPublicWorkspaces] = useState<WorkspaceItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -82,6 +81,11 @@ export default function WorkspaceTabScreen() {
   }, [loadData]);
 
   // Chữ sáng trên thanh trạng thái do dải đầu dùng chung (UCTabHero) lo.
+
+  // Quay về từ màn tạo hay từ trang Workspace: danh sách phải có cái vừa tạo.
+  useRefocus(loadData);
+
+  const openCreate = () => router.push('/workspace/new' as never);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -183,7 +187,7 @@ export default function WorkspaceTabScreen() {
             </View>
           ) : null}
 
-          <WorkspaceListHead tab={tab} count={currentList.length} onCreate={() => setIsModalOpen(true)} />
+          <WorkspaceListHead tab={tab} count={currentList.length} onCreate={openCreate} />
           <WorkspaceSearch value={searchQuery} onChange={setSearchQuery} />
 
           {loading ? (
@@ -204,19 +208,10 @@ export default function WorkspaceTabScreen() {
               ))}
             </View>
           ) : (
-            <WorkspaceListEmpty tab={tab} searching={searchQuery.trim().length > 0} onCreate={() => setIsModalOpen(true)} />
+            <WorkspaceListEmpty tab={tab} searching={searchQuery.trim().length > 0} onCreate={openCreate} />
           )}
         </View>
       </ScrollView>
-
-      <CreateWorkspaceModal
-        visible={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={() => {
-          setIsModalOpen(false);
-          void loadData();
-        }}
-      />
     </View>
   );
 }

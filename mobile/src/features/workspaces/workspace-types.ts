@@ -77,6 +77,8 @@ export interface CreateWorkspacePayload {
   name: string;
   description?: string;
   visibility: 'PUBLIC' | 'PRIVATE' | 'SHARED';
+  /** Tên chủ đề theo `WorkspaceTopic`, tối đa ba. */
+  topics?: string[];
 }
 
 /**

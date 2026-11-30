@@ -17,6 +17,7 @@ import { SCREEN_HEADER_HEIGHT } from '../../../components/uc-screen-header';
 import { UCIcon } from '../../../components/uc-icon';
 import { button, palette, spacing, workplace } from '../../../design/tokens';
 import { typography, fonts } from '../../../design/typography';
+import { visibilityOption } from '../workspace-visibility';
 import { GroupMark } from './group-mark';
 import { COVER_ASPECT, UPLOADED_COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 
@@ -27,13 +28,6 @@ import type { WorkspaceDetail } from '../workspace-types';
 const MAX_COVER_WIDTH = 640;
 
 const MARK_SIZE = 64;
-
-/** Tên tiếng Việt của mức hiển thị, như dòng phụ dưới tên nhóm viết ra. */
-const VISIBILITY_LABEL: Record<string, string> = {
-  PUBLIC: 'Workspace công khai',
-  SHARED: 'Workspace chia sẻ',
-  PRIVATE: 'Workspace riêng tư',
-};
 
 /**
  * Chiều cao dải ảnh để thấy trọn bức ảnh.
@@ -87,7 +81,7 @@ export function GroupHero({ workspace, documentCount, memberCount, onBack, onMen
         </View>
         <Text style={styles.name} numberOfLines={2} accessibilityRole="header">{workspace.name}</Text>
         <Text style={styles.meta} numberOfLines={1}>
-          {`${VISIBILITY_LABEL[workspace.visibility] ?? 'Workspace'} · ${memberCount} thành viên · ${documentCount} tệp`}
+          {`${visibilityOption(workspace.visibility).groupLabel} · ${memberCount} thành viên · ${documentCount} tệp`}
         </Text>
         <TouchableOpacity style={styles.askBtn} onPress={onAskAssistant} accessibilityRole="button" accessibilityLabel="Hỏi Trợ lý AI">
           <UCIcon name="auto-awesome" size={18} color={button.primaryInk} />

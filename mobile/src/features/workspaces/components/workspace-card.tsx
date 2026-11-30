@@ -7,6 +7,7 @@ import { shadows } from '../../../design/shadows';
 import { UCIcon } from '../../../components/uc-icon';
 
 import { WorkspaceItem } from '../workspace-types';
+import { visibilityOption } from '../workspace-visibility';
 import { CoverScrim } from './cover-scrim';
 import { COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 import { fonts } from '../../../design/typography';
@@ -32,7 +33,7 @@ interface WorkspaceCardProps {
  */
 export function WorkspaceCard({ workspace, mode, index = 0, onPress, onJoin }: WorkspaceCardProps) {
   const isExplore = mode === 'explore';
-  const isPublic = workspace.visibility === 'PUBLIC';
+  const badge = visibilityOption(workspace.visibility);
 
   return (
     <Animated.View
@@ -56,8 +57,8 @@ export function WorkspaceCard({ workspace, mode, index = 0, onPress, onJoin }: W
         </View>
 
         <View style={styles.visibility}>
-          <UCIcon name={isPublic ? 'public' : 'lock'} size={12} color={palette.trenAnh} />
-          <Text style={styles.visibilityText}>{isPublic ? 'Công khai' : 'Riêng tư'}</Text>
+          <UCIcon name={badge.icon} size={12} color={palette.trenAnh} />
+          <Text style={styles.visibilityText}>{badge.label}</Text>
         </View>
 
         <View style={styles.content}>

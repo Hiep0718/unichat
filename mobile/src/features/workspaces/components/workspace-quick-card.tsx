@@ -4,10 +4,10 @@ import { radii, spacing, palette } from '../../../design/tokens';
 import { shadows } from '../../../design/shadows';
 import { typography } from '../../../design/typography';
 import { UCIcon } from '../../../components/uc-icon';
+import { visibilityOption } from '../workspace-visibility';
 import { CoverScrim } from './cover-scrim';
 import { COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 
-import type { IconName } from '../../../components/uc-icon';
 import type { WorkspaceItem } from '../workspace-types';
 
 interface WorkspaceQuickCardProps {
@@ -16,12 +16,6 @@ interface WorkspaceQuickCardProps {
   readonly latest?: boolean;
   readonly onPress: (id: string) => void;
 }
-
-const VISIBILITY: Readonly<Record<string, { label: string; icon: IconName }>> = {
-  PUBLIC: { label: 'Công khai', icon: 'public' },
-  SHARED: { label: 'Được chia sẻ', icon: 'group-add' },
-  PRIVATE: { label: 'Riêng tư', icon: 'lock' },
-};
 
 /** Bề rộng thẻ trên máy đủ rộng. */
 const MAX_CARD_WIDTH = 300;
@@ -67,7 +61,7 @@ export function WorkspaceQuickCard({
   latest = false,
   onPress,
 }: WorkspaceQuickCardProps) {
-  const badge = VISIBILITY[workspace.visibility] ?? VISIBILITY.PRIVATE!;
+  const badge = visibilityOption(workspace.visibility);
   const { width } = useWindowDimensions();
 
   return (

@@ -86,11 +86,15 @@ export const workspaceApi = {
 
   /**
    * Create a new workspace.
+   *
+   * @param idempotencyKey the same key for a retry of the same payload, so a
+   *        response lost on the way does not end in two workspaces
    */
-  async createWorkspace(payload: CreateWorkspacePayload): Promise<WorkspaceItem> {
+  async createWorkspace(payload: CreateWorkspacePayload, idempotencyKey?: string): Promise<WorkspaceItem> {
     return fetchJson<WorkspaceItem>('/workspaces', {
       method: 'POST',
       body: JSON.stringify(payload),
+      ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}),
     });
   },
 
