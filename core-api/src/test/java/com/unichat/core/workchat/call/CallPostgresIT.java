@@ -47,6 +47,7 @@ class CallPostgresIT {
 
     @BeforeEach
     void arrange() {
+        database.update("DELETE FROM calls");
         caller = insertUser();
         callee = insertUser();
         conversation = UUID.randomUUID();
@@ -178,10 +179,10 @@ class CallPostgresIT {
     }
 
     private static UUID min(UUID a, UUID b) {
-        return a.compareTo(b) <= 0 ? a : b;
+        return a.toString().compareTo(b.toString()) <= 0 ? a : b;
     }
 
     private static UUID max(UUID a, UUID b) {
-        return a.compareTo(b) <= 0 ? b : a;
+        return a.toString().compareTo(b.toString()) <= 0 ? b : a;
     }
 }
