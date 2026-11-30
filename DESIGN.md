@@ -158,7 +158,7 @@ This design system utilizes **Inter** exclusively to ensure maximum legibility a
 
 ## Layout & Spacing
 The layout follows a **Fixed-Fluid Hybrid** model.
-- **Desktop (1440px):** Features a fixed left icon rail (68px) that expands to 260px as an elevated overlay on hover or keyboard focus without shifting or reflowing main content. Global primary links stay pinned above an independent scrollable workspace/group area. The main content is a fluid area for RAG analysis. Tables and chat interfaces utilize a 12-column grid.
+- **Desktop (1440px):** Features a fixed left icon rail (68px) that expands to 260px on hover or keyboard focus. The main content slides aside in step with it, so an open rail never covers the page. Global primary links stay pinned above an independent scrollable workspace/group area. The main content is a fluid area for RAG analysis. Tables and chat interfaces utilize a 12-column grid.
 - **Mobile (390px):** The sidebar collapses into a bottom navigation bar or a hamburger menu. Content transitions to a single-column stack with 16px side margins.
 - **Rhythm:** An 8px base grid governs all padding and margins to maintain strict alignment in data-heavy views.
 

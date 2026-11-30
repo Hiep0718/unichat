@@ -233,8 +233,10 @@
 }
 
 @media (max-width: 1023px) {
+  /* minmax(0, ...): a bare 1fr never shrinks below its content, so with the side
+     rail open the band's right edge was cut off. */
   .welcome-banner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -244,6 +246,7 @@
 
   .welcome-banner__stat {
     flex: 1;
+    min-width: 0;
   }
 }
 

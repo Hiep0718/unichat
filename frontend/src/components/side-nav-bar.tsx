@@ -1,5 +1,6 @@
 /**
- * Desktop left navigation rail (68px resting, 248px elevated overlay on hover/focus).
+ * Desktop left navigation rail: 68px resting, 260px on hover/focus, with the page
+ * moving aside so the open rail covers none of it.
  *
  * Layout hierarchy:
  *  1. Fixed brand header
@@ -44,7 +45,7 @@ const PRIMARY_NAV_CONFIG: readonly PrimaryNavConfig[] = [
   { icon: 'forum', label: 'Tin nhắn', href: '/work-chat' },
 ];
 
-/** Renders the fixed desktop overlay sidebar navigation. */
+/** Renders the fixed desktop sidebar navigation. */
 export function SideNavBar() {
   const location = useLocation();
   const navigate = useNavigate();

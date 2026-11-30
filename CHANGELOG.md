@@ -34,6 +34,7 @@
 
 ### Fixed
 
+- The open web sidebar covered 192px of every page, because the content reserved only the resting 68px rail. The page now slides aside in step with the rail on hover, keyboard focus and while notifications are open, and returns when a destination is chosen. With less room left beside an open rail, the AI chat header no longer overlaps its own buttons and the Workspace greeting band is no longer cut off at its right edge.
 - The "Bắt đầu trò chuyện mới" button of an empty mobile chat history was white text on a light background and could not be seen; it now has the accent background.
 - The mobile app never showed a cover that a group had uploaded: it ignored `hasCover` and always drew a bundled picture. It now loads the cover through the authorised client on cards, the group page and the AI chat start screen.
 - A deleted group no longer lingers. Deleting only moves a workspace to DELETING and keeps its memberships, so its posts stayed in Bảng tin and search, its members stayed in each other's Work Chat contacts, it still counted as a shared group on profiles, and it could still be opened, posted to and commented on. The two membership queries every module authorizes with (`findByWorkspaceIdAndUserIdAndStatus`, `findByUserIdAndStatus`) now skip workspaces that are not ACTIVE, and `GET /workspaces/{id}` answers 404 for a deleted public group. Its data is not cleaned up yet.

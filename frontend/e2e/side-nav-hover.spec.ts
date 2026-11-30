@@ -1,26 +1,45 @@
 import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { installWorkspacePolicyScenario, POLICY_WORKSPACE_ID } from './fixtures/workspace-ai-policy';
 
+const RESTING = 68;
+const OPEN = 260;
 const SCREENSHOTS = process.env.SIDE_NAV_SCREENSHOTS;
+
+interface Shell {
+  readonly nav: Locator;
+  readonly main: Locator;
+}
+
+async function openShell(page: Page, width = 1440): Promise<Shell> {
+  await installWorkspacePolicyScenario(page);
+  // The shared scenario answers every unknown path with a page; this one is a list.
+  await page.route(/\/api\/v1\/notifications\?/, (route) => route.fulfill({ json: [] }));
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`/workspaces/${POLICY_WORKSPACE_ID}/settings`);
+  const nav = page.getByRole('navigation', { name: 'Thanh điều hướng chính' });
+  await expect(nav).toBeVisible();
+  await page.mouse.move(width - 100, 450);
+  return { nav, main: page.locator('.app-shell__main') };
+}
+
+/** The rail is this wide and the content starts exactly where it ends. */
+async function expectSideBySide({ nav, main }: Shell, width: number): Promise<void> {
+  await expect.poll(async () => (await nav.boundingBox())?.width).toBe(width);
+  await expect.poll(async () => (await main.boundingBox())?.x).toBe(width);
+}
 
 test('should rest as an icon rail and push the content aside when it opens on hover', async ({ page }) => {
   // Arrange
-  await installWorkspacePolicyScenario(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/workspaces/${POLICY_WORKSPACE_ID}/settings`);
-  const nav = page.getByRole('navigation', { name: 'Thanh điều hướng chính' });
-  const main = page.locator('.app-shell__main');
+  const shell = await openShell(page);
+  const { nav } = shell;
   const themeIcon = nav.locator('.side-nav__item').filter({ hasText: /Nền/ }).locator('.side-nav__icon-wrap');
-  await expect(nav).toBeVisible();
-  await page.mouse.move(900, 450);
 
   // Assert: resting, only icons, and the content reserves just that width.
-  await expect.poll(async () => (await nav.boundingBox())?.width).toBe(68);
-  await expect(nav.getByText('Tất cả nhóm')).toBeHidden();
+  await expectSideBySide(shell, RESTING);
+  await expect(nav.getByText('Bảng tin')).toBeHidden();
   const restingIcon = await themeIcon.boundingBox();
-  const restingMain = await main.boundingBox();
-  expect(restingMain?.x).toBe(68);
   if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/rail-resting.png` });
 
   // Act
@@ -28,11 +47,9 @@ test('should rest as an icon rail and push the content aside when it opens on ho
 
   // Assert: open with labels, icons in place, and the content moved aside so
   // the rail covers none of it.
-  await expect.poll(async () => (await nav.boundingBox())?.width).toBe(224);
-  await expect(nav.getByText('Tất cả nhóm')).toBeVisible();
-  const openIcon = await themeIcon.boundingBox();
-  expect(openIcon?.x).toBe(restingIcon?.x);
-  await expect.poll(async () => (await main.boundingBox())?.x).toBe(224);
+  await expectSideBySide(shell, OPEN);
+  await expect(nav.getByText('Bảng tin')).toBeVisible();
+  expect((await themeIcon.boundingBox())?.x).toBe(restingIcon?.x);
   await expect(nav.getByRole('button', { name: /Thu gọn|Mở rộng thanh bên/ })).toHaveCount(0);
   if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/rail-open.png` });
 
@@ -40,6 +57,49 @@ test('should rest as an icon rail and push the content aside when it opens on ho
   await page.mouse.move(900, 450);
 
   // Assert: the content returns to the resting margin.
-  await expect.poll(async () => (await nav.boundingBox())?.width).toBe(68);
-  await expect.poll(async () => (await main.boundingBox())?.x).toBe(68);
+  await expectSideBySide(shell, RESTING);
+});
+
+test('should move the content aside on the narrowest desktop too', async ({ page }) => {
+  const shell = await openShell(page, 768);
+
+  await shell.nav.hover({ position: { x: 34, y: 300 } });
+
+  await expectSideBySide(shell, OPEN);
+});
+
+test('should move the content aside when the rail opens from the keyboard', async ({ page }) => {
+  const shell = await openShell(page);
+
+  await page.keyboard.press('Tab');
+  await shell.nav.getByRole('link', { name: 'Tin nhắn' }).focus();
+
+  await expectSideBySide(shell, OPEN);
+});
+
+test('should keep the content aside while the notifications panel holds the rail open', async ({ page }) => {
+  const shell = await openShell(page);
+  await shell.nav.hover({ position: { x: 34, y: 300 } });
+  await expectSideBySide(shell, OPEN);
+
+  await shell.nav.getByRole('button', { name: /Thông báo/ }).click();
+  await page.mouse.move(1300, 450);
+
+  await expect(page.getByRole('region', { name: 'Danh sách thông báo' })).toBeVisible();
+  await expectSideBySide(shell, OPEN);
+});
+
+test('should close both together after a destination is chosen, pointer still on the rail', async ({ page }) => {
+  // Two pages of the same shell: between shells the rail is rebuilt and forgets.
+  const shell = await openShell(page);
+  await page.goto('/account');
+  await shell.nav.hover({ position: { x: 34, y: 300 } });
+  await expectSideBySide(shell, OPEN);
+
+  await shell.nav.getByRole('link', { name: 'Workspace', exact: true }).click();
+  await expect(page).toHaveURL(/\/workspaces$/);
+  await page.mouse.move(30, 160);
+  await page.mouse.move(34, 166);
+
+  await expectSideBySide(shell, RESTING);
 });

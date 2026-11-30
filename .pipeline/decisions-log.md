@@ -5167,3 +5167,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: `tsc` 0 lỗi, ESLint sạch, Jest 75 bộ / 496 test qua. Đo trên trình duyệt ở 320 và 390: không chữ "Workspace" nào bị cắt, dải đầu vẫn 172; riêng tiêu đề "Tất cả Workspace" xuống hai dòng ở 320.
 - Chưa đổi: chuỗi web do nhánh này thêm ("Rời nhóm", "Gỡ ... khỏi nhóm") và thông báo lỗi của Core API.
 - Ranh giới: Không push.
+
+## 2026-12-01 — Web: thanh bên mở ra không che nội dung
+
+- Bối cảnh: Người dùng gửi ảnh thanh bên che một phần trang. Đo bằng trình duyệt: ở cả 12 trang đo được, 5 bề rộng (768 đến 1440), thanh mở 260px nhưng nội dung vẫn bắt đầu ở 68px, tức 60/60 lần đều bị che.
+- Quyết định:
+  1. Nội dung trượt sang cùng nhịp với thanh (`app-shell.css`), theo đúng ba điều kiện làm thanh nở ra; thanh đã thu sau khi bấm (`side-nav--suppressed`) thì không đẩy. Bỏ bóng đổ vì thanh không còn nằm đè lên gì.
+  2. Việc này **thay** quyết định ngày 2026-11-24 ở `main` (thanh bên là lớp phủ, không dời nội dung), vốn được chọn để trang không bị dời. Đã sửa `DESIGN.md` và test tương ứng; cần báo người làm phần đó.
+  3. Đầu trang Chat dùng container query vì bề rộng còn lại tùy thanh bên đang mở hay đóng, điều media query không biết. Dải chào dùng `minmax(0, 1fr)` để không bị cắt mép phải.
+  4. Fixture `workspace-ai-policy` đặt cờ phiên; `side-nav-hover.spec.ts` viết lại (hỏng từ khi `main` đổi thanh bên) thành 5 ca: chuột, màn 768, bàn phím, bảng thông báo, chọn trang.
+- Kiểm chứng: đo lại 14 trang x 5 bề rộng: 70/70 không bị che, không tràn, không chồng chữ; phép đo đã được thử trên bản chưa sửa và bắt đúng 5 lỗi ở hai chỗ trên. 4/4 phép thử phá mã bị E2E bắt. `tsc`, ESLint sạch, Vitest và build qua. Trang quản trị không dùng thanh bên này.
+- Ranh giới: Chưa commit, chưa push.
