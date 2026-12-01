@@ -1,12 +1,14 @@
+/* Top padding matches the sides: the first row used to sit flush against the
+   panel's top edge, so a selected first row looked clipped. */
 .conversation-list {
   flex: 1;
   margin: 0;
-  padding: 0 10px 10px;
+  padding: 8px;
   overflow-y: auto;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .conversation-list__empty {
@@ -21,32 +23,57 @@
 }
 
 .conversation-list__row {
+  /* The ring around a group's overlapping faces takes the row's colour, so it
+     separates the faces without drawing a halo on a tinted row. */
+  --avatar-ring: var(--ws-card);
+
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 11px 12px;
+  min-height: 66px;
+  padding: 10px 12px;
   border: none;
-  border-radius: var(--radius-xl);
-  background: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--avatar-ring);
   text-align: left;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
 
 .conversation-list__row:hover {
-  background: var(--ws-chip);
+  --avatar-ring: var(--ws-chip);
 }
 
-.conversation-list__row--active {
-  background: var(--ws-accent-soft);
+.conversation-list__row:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: -2px;
+}
+
+.conversation-list__row--active,
+.conversation-list__row--active:hover {
+  --avatar-ring: var(--ws-accent-soft);
+}
+
+/* A short bar on the leading edge, so the open conversation still reads as
+   selected where the tint is faint — dark mode, a dim screen. */
+.conversation-list__row--active::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  background: var(--ws-accent);
 }
 
 .conversation-list__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -61,7 +88,7 @@
   overflow: hidden;
   color: var(--ws-ink);
   font: var(--font-label-md);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -70,6 +97,7 @@
   flex-shrink: 0;
   color: var(--ws-ink-muted);
   font: var(--font-label-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .conversation-list__preview {
@@ -80,21 +108,32 @@
   text-overflow: ellipsis;
 }
 
+/* Emphasis goes to what is waiting, not to what is open: the open thread is
+   already on screen beside the list. */
+.conversation-list__row--unread .conversation-list__name {
+  font-weight: 700;
+}
+
+.conversation-list__row--unread .conversation-list__preview {
+  color: var(--ws-ink);
+  font-weight: 600;
+}
+
+.conversation-list__row--unread .conversation-list__time {
+  color: var(--ws-accent);
+  font-weight: 600;
+}
+
 /* Unread messages are the one thing here worth interrupting for, so this is
    the only red in the panel. */
 .conversation-list__unread {
   flex-shrink: 0;
-  min-width: 21px;
-  padding: 2px 7px;
+  min-width: 20px;
+  padding: 2px 6px;
   border-radius: var(--radius-full);
   background: var(--ws-alert);
   color: var(--nen);
   font: var(--font-label-sm);
   font-weight: 700;
   text-align: center;
-}
-
-.conversation-list__row--active .conversation-list__preview {
-  color: var(--ws-ink-soft);
-  font-weight: 600;
 }

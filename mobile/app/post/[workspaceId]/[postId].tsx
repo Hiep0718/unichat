@@ -11,9 +11,8 @@ import {
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { UCIcon } from '../../../src/components/uc-icon';
+import { UCScreenHeader } from '../../../src/components/uc-screen-header';
 import { workplace } from '../../../src/design/tokens';
 import { useAuth } from '../../../src/features/auth/auth-context';
 import { CommentComposer } from '../../../src/features/feed/components/comment-composer';
@@ -63,7 +62,6 @@ interface PostDetailProps {
 }
 
 function PostDetail({ workspaceId, postId, saved }: PostDetailProps) {
-  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { showToast } = useToast();
   const post = usePostDetail(workspaceId, postId);
@@ -108,12 +106,7 @@ function PostDetail({ workspaceId, postId, saved }: PostDetailProps) {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-        <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" accessibilityLabel="Quay lại">
-          <UCIcon name="chevron-left" size={28} color={workplace.ink} />
-        </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>{detail?.workspaceName ?? 'Bài viết'}</Text>
-      </View>
+      <UCScreenHeader title={detail?.workspaceName ?? 'Bài viết'} onBack={goBack} />
 
       {post.detail.isLoading && <ActivityIndicator style={styles.center} color={workplace.accent} />}
       {post.detail.isError && (
@@ -173,17 +166,6 @@ function RepliesState({ loading, failed }: { readonly loading: boolean; readonly
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: workplace.canvas },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingBottom: 10,
-    backgroundColor: workplace.card,
-    borderBottomWidth: 1,
-    borderBottomColor: workplace.line,
-  },
-  headerTitle: { flex: 1, color: workplace.ink, fontSize: 16, fontFamily: fonts.bold },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   list: { padding: 14, paddingBottom: 24 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },

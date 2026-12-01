@@ -1,19 +1,8 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import { WorkspaceHero } from '../../src/features/workspaces/components/workspace-hero';
-
-/** Đếm các nút Image trong cây đã kết xuất.
- *  Bản @testing-library/react-native ở đây không có UNSAFE_getAllByType. */
-function countImages(node: unknown): number {
-  if (!node || typeof node !== 'object') return 0;
-  const n = node as { type?: unknown; children?: unknown };
-  const self = n.type === 'Image' ? 1 : 0;
-  const kids = Array.isArray(n.children) ? n.children : [];
-  return self + kids.reduce<number>((sum, kid) => sum + countImages(kid), 0);
-}
-
-const noop = () => undefined;
+import { WorkspaceQuickAsk } from '../../src/features/workspaces/components/workspace-quick-ask';
 
 function heroProps(overrides: Record<string, unknown> = {}) {
   return {
@@ -22,18 +11,29 @@ function heroProps(overrides: Record<string, unknown> = {}) {
     workspaceCount: 7,
     documentCount: 40,
     memberCount: 14,
-    onQuickChat: noop,
     ...overrides,
   };
 }
 
 describe('WorkspaceHero', () => {
-  it('renders its background artwork from a bundled asset', async () => {
-    // Một require sai đường dẫn làm vỡ cả màn hình, và trước đây không test
-    // nào chạm tới component này.
-    const { toJSON } = await render(<WorkspaceHero {...heroProps()} />);
+  it('greets the member under the same title the tab carries', async () => {
+    const { getAllByText, getByText } = await render(<WorkspaceHero {...heroProps()} />);
 
-    expect(countImages(toJSON())).toBeGreaterThan(0);
+    // Tên tab và nhãn của ô số liệu đầu tiên.
+    expect(getAllByText('Workspace')).toHaveLength(2);
+    expect(getByText(/^Chào buổi (sáng|chiều|tối), Lan Nguyễn$/)).toBeTruthy();
+  });
+
+  it('opens notifications and the account', async () => {
+    const onNotifications = jest.fn();
+    const onAccount = jest.fn();
+    const { getByLabelText } = await render(<WorkspaceHero {...heroProps({ onNotifications, onAccount })} />);
+
+    await fireEvent.press(getByLabelText('Thông báo'));
+    await fireEvent.press(getByLabelText('Tài khoản'));
+
+    expect(onNotifications).toHaveBeenCalledTimes(1);
+    expect(onAccount).toHaveBeenCalledTimes(1);
   });
 
   it('shows the three counts it was given', async () => {
@@ -45,13 +45,13 @@ describe('WorkspaceHero', () => {
   });
 
   it('keeps every counter labelled for an account with nothing in it', async () => {
-    const { getByText } = await render(
+    const { getAllByText, getByText } = await render(
       <WorkspaceHero {...heroProps({ workspaceCount: 0, documentCount: 0, memberCount: 0 })} />,
     );
 
-    expect(getByText('Nhóm')).toBeTruthy();
-    expect(getByText('Tài liệu')).toBeTruthy();
-    expect(getByText('Thành viên')).toBeTruthy();
+    expect(getAllByText('Workspace')).toHaveLength(2);
+    expect(getByText('tài liệu')).toBeTruthy();
+    expect(getByText('thành viên')).toBeTruthy();
   });
 
   it('falls back to the email handle when no display name is set', async () => {
@@ -60,5 +60,16 @@ describe('WorkspaceHero', () => {
     );
 
     expect(getByText(/lan\.nguyen/)).toBeTruthy();
+  });
+});
+
+describe('WorkspaceQuickAsk', () => {
+  it('leads to the assistant', async () => {
+    const onPress = jest.fn();
+    const { getByLabelText } = await render(<WorkspaceQuickAsk onPress={onPress} />);
+
+    await fireEvent.press(getByLabelText('Hỏi UniChat về tài liệu'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

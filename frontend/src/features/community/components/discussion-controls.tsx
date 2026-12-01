@@ -64,8 +64,8 @@ export function DiscussionControls({
             type="search"
             value={searchInput}
             onChange={(e) => onSearch(e.target.value)}
-            placeholder="Tìm trong nhóm này..."
-            aria-label="Tìm bài viết trong nhóm"
+            placeholder="Tìm trong Workspace này..."
+            aria-label="Tìm bài viết trong Workspace"
           />
         </div>
         <button type="button" className="disc-list__new-btn" onClick={onCompose}>

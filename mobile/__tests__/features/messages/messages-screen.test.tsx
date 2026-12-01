@@ -70,7 +70,7 @@ describe('MessagesScreen', () => {
     const screen = await renderScreen();
 
     expect(screen.getByRole('header', { name: 'Tin nhắn' })).toBeTruthy();
-    expect(screen.getByText('Trò chuyện riêng và nhóm chat với người cùng nhóm.')).toBeTruthy();
+    expect(screen.getByText('Trò chuyện riêng và nhóm chat.')).toBeTruthy();
   });
 
   it('lists direct and group conversations with their previews', async () => {

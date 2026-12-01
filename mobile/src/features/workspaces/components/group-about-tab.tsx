@@ -10,6 +10,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { colors, noiBat, palette, radii, spacing } from '../../../design/tokens';
 import { typography } from '../../../design/typography';
 import { UCIcon } from '../../../components/uc-icon';
+import { visibilityOption } from '../workspace-visibility';
 
 import type { WorkspaceDetail, WorkspaceRole } from '../workspace-types';
 
@@ -24,12 +25,6 @@ const ROLE_LABEL: Record<WorkspaceRole, string> = {
   OWNER: 'Chủ sở hữu',
   EDITOR: 'Biên tập viên',
   VIEWER: 'Người xem',
-};
-
-const VISIBILITY_LABEL: Record<string, string> = {
-  PUBLIC: 'Công khai',
-  SHARED: 'Chia sẻ',
-  PRIVATE: 'Riêng tư',
 };
 
 /** Định dạng ngày theo cách đọc của tiếng Việt. */
@@ -74,7 +69,7 @@ export function GroupAboutTab({
         <Text style={styles.body}>
           {hasDescription
             ? workspace.description?.trim()
-            : 'Nhóm này chưa có mô tả. Viết vài dòng để người mới biết nhóm học gì.'}
+            : 'Workspace này chưa có mô tả. Viết vài dòng để người mới biết Workspace học về chủ đề gì.'}
         </Text>
 
         {topics.length > 0 && (
@@ -94,9 +89,9 @@ export function GroupAboutTab({
         accessibilityRole="button"
         accessibilityLabel="Bắt đầu hỏi Trợ lý AI"
       >
-        <Text style={styles.aiTitle}>Trợ lý AI của nhóm</Text>
+        <Text style={styles.aiTitle}>Trợ lý AI của Workspace</Text>
         <Text style={styles.aiBody}>
-          Trả lời dựa trên các tệp của nhóm, kèm trích dẫn. Thiếu căn cứ trong tài
+          Trả lời dựa trên các tệp của Workspace, kèm trích dẫn. Thiếu căn cứ trong tài
           liệu thì trợ lý từ chối thay vì đoán.
         </Text>
       </TouchableOpacity>
@@ -111,7 +106,7 @@ export function GroupAboutTab({
         </Fact>
         <Fact label="Quyền truy cập" divider>
           <Text style={styles.factValue}>
-            {VISIBILITY_LABEL[workspace.visibility] ?? workspace.visibility}
+            {visibilityOption(workspace.visibility).label}
           </Text>
         </Fact>
         <Fact label="Kiểm duyệt tài liệu" divider>

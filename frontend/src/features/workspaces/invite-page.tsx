@@ -74,7 +74,7 @@ export function InvitePage() {
         navigate(`/workspaces/${workspaceId}`, { replace: true });
         return;
       }
-      setJoinError(error instanceof Error ? error.message : 'Không tham gia được nhóm');
+      setJoinError(error instanceof Error ? error.message : 'Không tham gia được Workspace');
       setJoining(false);
     }
   }, [token, navigate, workspaceId]);
@@ -131,7 +131,7 @@ export function InvitePage() {
             onClick={handleJoin}
             disabled={joining}
           >
-            {joining ? 'Đang tham gia…' : 'Tham gia nhóm'}
+            {joining ? 'Đang tham gia…' : 'Tham gia Workspace'}
           </button>
         ) : (
           <>
@@ -159,7 +159,7 @@ function DeadInvite({ message }: { readonly message: string }) {
         <h1 className="invite-page__title">Lời mời không dùng được</h1>
         <p className="invite-page__reason">{message}</p>
         <p className="invite-page__hint">
-          Link mời có thể đã hết hạn, đã dùng hết lượt, hoặc bị chủ nhóm thu hồi.
+          Link mời có thể đã hết hạn, đã dùng hết lượt, hoặc bị chủ Workspace thu hồi.
           Hãy xin người mời một link mới.
         </p>
         <Link className="invite-page__secondary" to="/">

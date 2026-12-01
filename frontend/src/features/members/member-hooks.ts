@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  fetchMemberDirectory,
   getMembers,
   inviteMember,
   removeMember,
@@ -15,16 +16,35 @@ import type { InviteMemberInput, MemberRole } from './member-schema';
 /** Query key factory for member queries. */
 const memberKeys = {
   all: (workspaceId: string) => ['workspaces', workspaceId, 'members'] as const,
+  // Nested under `all`, so every mutation below refreshes it as well.
+  directory: (workspaceId: string) => ['workspaces', workspaceId, 'members', 'directory'] as const,
 };
 
 /**
- * Fetches the list of active members for a workspace.
+ * Fetches the owner's management list of active members, emails included.
+ *
+ * @param enabled false for anyone but the owner: the Core API refuses them,
+ *                and asking anyway only produces an error to hide.
  */
-export function useMembers(workspaceId: string) {
+export function useMembers(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: memberKeys.all(workspaceId),
     queryFn: () => getMembers(workspaceId),
-    enabled: !!workspaceId,
+    enabled: !!workspaceId && enabled,
+  });
+}
+
+/**
+ * Fetches who is in the workspace as any member may see it: names, pictures
+ * and roles, no email addresses.
+ *
+ * @param enabled false where the owner's list is loaded instead
+ */
+export function useMemberDirectory(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: memberKeys.directory(workspaceId),
+    queryFn: () => fetchMemberDirectory(workspaceId),
+    enabled: !!workspaceId && enabled,
   });
 }
 

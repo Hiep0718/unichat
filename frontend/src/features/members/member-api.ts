@@ -28,6 +28,19 @@ export interface WorkspaceMemberResponse {
   invitedById: string | null;
 }
 
+/**
+ * One member as every other member sees them, from `GET /members/directory`.
+ * No email and no inviter: those stay in the owner's management list.
+ */
+export interface MemberDirectoryEntry {
+  userId: string;
+  /** Name to show; null when the server could not read the account. */
+  displayName: string | null;
+  hasAvatar: boolean;
+  avatarColor: string | null;
+  role: WorkspaceRole;
+}
+
 export interface AddWorkspaceMemberRequest {
   email: string;
   role: WorkspaceRole;
@@ -39,6 +52,11 @@ export interface UpdateWorkspaceMemberRequest {
 
 export async function fetchWorkspaceMembers(workspaceId: string): Promise<WorkspaceMemberResponse[]> {
   return fetchJson<WorkspaceMemberResponse[]>(`/workspaces/${workspaceId}/members`);
+}
+
+/** Who is in the workspace, readable by any active member. */
+export async function fetchMemberDirectory(workspaceId: string): Promise<MemberDirectoryEntry[]> {
+  return fetchJson<MemberDirectoryEntry[]>(`/workspaces/${workspaceId}/members/directory`);
 }
 
 export async function addWorkspaceMember(

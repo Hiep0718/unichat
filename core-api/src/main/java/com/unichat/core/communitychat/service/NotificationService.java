@@ -37,7 +37,7 @@ public class NotificationService {
     @Transactional
     public void markAsRead(UUID notificationId, UUID userId) {
         Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new NotFoundError("Notification not found"));
+                .orElseThrow(() -> new NotFoundError("Thông báo không tồn tại"));
         
         // Security check: Only the owner can mark it as read
         if (notification.getUserId().equals(userId)) {

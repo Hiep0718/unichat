@@ -19,7 +19,7 @@ import type { MemberProfile } from './profile-api';
 import './profile-page.css';
 
 const ROLE_TEXT: Record<string, string> = {
-  OWNER: 'Chủ nhóm',
+  OWNER: 'Chủ Workspace',
   EDITOR: 'Biên tập',
   VIEWER: 'Thành viên',
 };
@@ -59,7 +59,7 @@ export function ProfilePage() {
     return (
       <div className="profile-page__state">
         <Icon name="person_off" size={36} />
-        <p>Không tìm thấy thành viên này, hoặc bạn không cùng nhóm nào với họ.</p>
+        <p>Không tìm thấy thành viên này, hoặc bạn không cùng Workspace nào với họ.</p>
       </div>
     );
   }
@@ -113,10 +113,10 @@ export function ProfilePage() {
 
       <section className="profile-card">
         <h2 className="profile-card__heading">
-          {profile.self ? 'Nhóm của bạn' : 'Nhóm chung'} ({profile.sharedGroups.length})
+          {profile.self ? 'Workspace của bạn' : 'Workspace chung'} ({profile.sharedGroups.length})
         </h2>
         {profile.sharedGroups.length === 0 ? (
-          <p className="profile-card__empty">Chưa tham gia nhóm nào.</p>
+          <p className="profile-card__empty">Chưa tham gia Workspace nào.</p>
         ) : (
           <ul className="profile-groups">
             {profile.sharedGroups.map((group) => (

@@ -161,7 +161,7 @@ public class DiscussionService {
         String label = (request.label() != null && !request.label().isBlank()) ? request.label().toUpperCase() : "DISCUSSION";
         
         if ("ANNOUNCEMENT".equals(label) && member.getRole() == WorkspaceRole.VIEWER) {
-            throw new AuthorizationError("Only workspace owners and editors can create announcements");
+            throw new AuthorizationError("Chỉ chủ sở hữu và người biên tập mới được đăng Thông báo");
         }
 
         Discussion discussion = new Discussion(
@@ -233,9 +233,9 @@ public class DiscussionService {
         verifyMembership(workspaceId, userId);
         
         Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Discussion not found"));
+                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
         if (!discussion.getWorkspaceId().equals(workspaceId)) {
-            throw new AuthorizationError("Discussion does not belong to this workspace");
+            throw new AuthorizationError("Bài viết không thuộc Workspace này");
         }
 
         List<DiscussionReply> replies = replyRepository.findByDiscussionIdOrderByCreatedAtAsc(discussionId);
@@ -274,12 +274,12 @@ public class DiscussionService {
         verifyMembership(workspaceId, userId);
 
         Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Discussion not found"));
+                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
         if (!discussion.getWorkspaceId().equals(workspaceId)) {
-            throw new AuthorizationError("Discussion does not belong to this workspace");
+            throw new AuthorizationError("Bài viết không thuộc Workspace này");
         }
         if ("CLOSED".equals(discussion.getStatus()) || "ARCHIVED".equals(discussion.getStatus())) {
-            throw new AuthorizationError("Cannot reply to a closed or archived discussion");
+            throw new AuthorizationError("Bài viết đã đóng, không bình luận thêm được");
         }
 
         DiscussionReply reply = new DiscussionReply(
@@ -324,18 +324,18 @@ public class DiscussionService {
         verifyMembership(workspaceId, userId);
 
         Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Discussion not found"));
+                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
         if (!discussion.getAuthorId().equals(userId)) {
-            throw new AuthorizationError("Only the post author can accept an answer");
+            throw new AuthorizationError("Chỉ tác giả bài viết mới chấp nhận được lời giải");
         }
 
         DiscussionReply reply = replyRepository.findById(replyId)
-                .orElseThrow(() -> new NotFoundError("Reply not found"));
+                .orElseThrow(() -> new NotFoundError("Bình luận không tồn tại"));
 
         // Without this check any reply id can be accepted, including one from
         // another discussion or another workspace entirely.
         if (!reply.getDiscussionId().equals(discussionId)) {
-            throw new AuthorizationError("Reply does not belong to this discussion");
+            throw new AuthorizationError("Bình luận không thuộc bài viết này");
         }
 
         discussion.setAcceptedReplyId(replyId);
@@ -379,7 +379,7 @@ public class DiscussionService {
     private WorkspaceMember verifyMembership(UUID workspaceId, UUID userId) {
         return memberRepository
                 .findByWorkspaceIdAndUserIdAndStatus(workspaceId, userId, WorkspaceMemberStatus.ACTIVE)
-                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của nhóm này"));
+                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của Workspace này"));
     }
 
     /**

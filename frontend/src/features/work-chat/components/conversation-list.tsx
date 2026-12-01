@@ -11,6 +11,21 @@ import { formatRelativeTime } from '../../../lib/format-time';
 import type { Conversation } from '../work-chat-api';
 import './conversation-list.css';
 
+/** Large enough that a group's two faces stay recognisable inside one square. */
+const AVATAR_SIZE = 44;
+
+/**
+ * A row's modifiers. Unread is its own state rather than riding on "active":
+ * the open conversation is already being read, so emphasis belongs to the ones
+ * that are waiting.
+ */
+function rowClass(conversation: Conversation, activeId: string | null): string {
+  const classes = ['conversation-list__row'];
+  if (conversation.id === activeId) classes.push('conversation-list__row--active');
+  if (conversation.unreadCount > 0) classes.push('conversation-list__row--unread');
+  return classes.join(' ');
+}
+
 interface ConversationListProps {
   readonly conversations: readonly Conversation[];
   readonly activeId: string | null;
@@ -37,13 +52,11 @@ export function ConversationList({
         <li key={conversation.id}>
           <button
             type="button"
-            className={`conversation-list__row ${
-              conversation.id === activeId ? 'conversation-list__row--active' : ''
-            }`}
+            className={rowClass(conversation, activeId)}
             onClick={() => onSelect(conversation.id)}
             aria-current={conversation.id === activeId}
           >
-            <ConversationAvatar conversation={conversation} />
+            <ConversationAvatar conversation={conversation} size={AVATAR_SIZE} />
             <span className="conversation-list__body">
               <span className="conversation-list__top">
                 <span className="conversation-list__name">{conversation.title}</span>

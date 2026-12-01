@@ -12,7 +12,7 @@ import {
 import { router } from 'expo-router';
 
 import { UCIcon } from '../../src/components/uc-icon';
-import { UCTabHero, heroButtonStyle } from '../../src/components/uc-tab-hero';
+import { HERO_SLOT_HEIGHT, UCTabHero, heroButtonStyle } from '../../src/components/uc-tab-hero';
 import { dock, messenger, palette } from '../../src/design/tokens';
 import { ContactPickerSheet } from '../../src/features/messages/components/contact-picker-sheet';
 import { ConversationRow } from '../../src/features/messages/components/conversation-row';
@@ -70,13 +70,14 @@ export default function MessagesScreen() {
       >
         <UCTabHero
           title="Tin nhắn"
-          subtitle="Trò chuyện riêng và nhóm chat với người cùng nhóm."
+          testID="messages-hero"
+          subtitle="Trò chuyện riêng và nhóm chat."
           action={
             <Pressable
               style={({ pressed }) => [heroButtonStyle, pressed && styles.pressed]}
               onPress={() => setPickerOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Nhắn tin cho người cùng nhóm"
+              accessibilityLabel="Nhắn tin cho người cùng Workspace"
               testID="new-message-button"
             >
               <UCIcon name="person-add-alt" size={21} color={palette.trenAnh} />
@@ -89,7 +90,7 @@ export default function MessagesScreen() {
               style={styles.searchInput}
               value={query}
               onChangeText={setQuery}
-              placeholder="Tìm người hoặc nhóm..."
+              placeholder="Tìm người hoặc nhóm chat..."
               placeholderTextColor={palette.mucMo}
               testID="conversation-search-input"
             />
@@ -140,7 +141,7 @@ function ConversationsBody({ loading, failed, searching, items, onOpen, onRetry 
       <View style={styles.state} testID="messages-empty">
         <UCIcon name="chat-bubble-outline" size={32} color={messenger.disabled} />
         <Text style={styles.stateText}>
-          {searching ? 'Không tìm thấy cuộc trò chuyện phù hợp.' : 'Chưa có cuộc trò chuyện nào. Nhắn cho người cùng nhóm để bắt đầu.'}
+          {searching ? 'Không tìm thấy cuộc trò chuyện phù hợp.' : 'Chưa có cuộc trò chuyện nào. Nhắn cho người cùng Workspace để bắt đầu.'}
         </Text>
       </View>
     );
@@ -162,9 +163,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 16,
     paddingHorizontal: 16,
-    height: 50,
+    height: HERO_SLOT_HEIGHT,
     borderRadius: 18,
     backgroundColor: messenger.card,
   },

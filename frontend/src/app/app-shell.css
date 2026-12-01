@@ -26,10 +26,30 @@
 }
 
 @media (min-width: 768px) {
-  /* Content always reserves only the 68px resting rail; expanding the sidebar
-     overlays cleanly with elevation shadow so the page never shifts or reflows. */
   .app-shell__main {
     margin-left: var(--rail-width);
     padding-bottom: 0;
+    transition: margin-left var(--rail-motion);
+  }
+
+  /* The page slides aside in step with the rail, so an open sidebar covers none
+     of it. These conditions must match the ones that widen `.side-nav`: a rail
+     suppressed after a click is closed even though the pointer is still on it. */
+  .app-shell:has(
+    .side-nav:not(.side-nav--suppressed):hover,
+    .side-nav:not(.side-nav--suppressed) :focus-visible,
+    .side-nav--expanded
+  ) .app-shell__main {
+    margin-left: var(--sidebar-width);
+  }
+
+  .app-shell:has(.side-nav:not(.side-nav--suppressed):hover) .app-shell__main {
+    transition-delay: var(--rail-open-delay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell__main {
+    transition: none;
   }
 }

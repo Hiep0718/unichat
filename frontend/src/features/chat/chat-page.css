@@ -44,7 +44,11 @@
 }
 
 /* ── Top Header Navigation Bar ── */
+/* A size container: the room this bar has depends on whether the side rail is
+   open, which a media query on the window cannot see. */
 .chat-header {
+  container: chat-header / inline-size;
+  gap: 12px;
   height: 68px;
   padding: 0 28px;
   background: color-mix(in srgb, var(--nen) 88%, transparent);
@@ -128,6 +132,10 @@
 }
 
 .chat-header__workspace {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 700;
   color: var(--color-primary);
 }
@@ -137,6 +145,8 @@
 }
 
 .chat-header__session-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--color-secondary);
   font-weight: 600;
 }
@@ -188,6 +198,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--transition-fast, 0.15s ease);
 }
 
@@ -219,6 +230,19 @@
 
 .chat-header__btn .material-symbols-outlined {
   font-size: 18px;
+}
+
+@container chat-header (max-width: 760px) {
+  .chat-header__info-pill {
+    display: none;
+  }
+}
+
+@container chat-header (max-width: 520px) {
+  .chat-header__sep,
+  .chat-header__session-tag {
+    display: none;
+  }
 }
 
 .chat-header__btn--icon {

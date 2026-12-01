@@ -67,7 +67,7 @@ export function ComposeSuggestions({
         <div className="compose-suggestions__matches">
           <p className="compose-suggestions__heading">
             <Icon name="lightbulb" size={15} />
-            Đã có {similarPosts.length} bài tương tự trong nhóm
+            Đã có {similarPosts.length} bài tương tự trong Workspace
           </p>
           <ul className="compose-suggestions__list">
             {similarPosts.map((post) => (
@@ -103,7 +103,7 @@ function LibraryHint({ documentCount }: { readonly documentCount: number }) {
     return (
       <p className="compose-suggestions__library compose-suggestions__library--empty">
         <Icon name="info" size={14} />
-        Nhóm chưa có tài liệu nào được duyệt, nên trợ lý AI chưa trả lời được.
+        Workspace chưa có tài liệu nào được duyệt, nên trợ lý AI chưa trả lời được.
       </p>
     );
   }
@@ -111,7 +111,7 @@ function LibraryHint({ documentCount }: { readonly documentCount: number }) {
   return (
     <p className="compose-suggestions__library">
       <Icon name="auto_awesome" size={14} />
-      Nhóm có {documentCount} tài liệu — có thể nhắc <strong>@AI</strong> trong bình luận để hỏi.
+      Workspace có {documentCount} tài liệu — có thể nhắc <strong>@AI</strong> trong bình luận để hỏi.
     </p>
   );
 }

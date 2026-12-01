@@ -100,7 +100,7 @@ public class DirectMessageService {
             throw new AuthorizationError("Không thể nhắn tin cho chính mình");
         }
         if (!contactDirectory.canMessage(callerId, otherUserId)) {
-            throw new AuthorizationError("Bạn chỉ nhắn tin được với thành viên cùng nhóm");
+            throw new AuthorizationError("Bạn chỉ nhắn tin được với thành viên cùng Workspace");
         }
 
         DirectConversation conversation = conversationRepository

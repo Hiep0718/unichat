@@ -4776,6 +4776,140 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   3. `cookie-session.ts` (đăng nhập khởi tạo phiên ở `anonymous`) tự merge được.
 - Kiểm chứng sau merge: `tsc -b` 0 lỗi, `eslint . --max-warnings 0` sạch, Vitest 91 tệp, 637 test qua (gồm test chống đệ quy của `main`); backend `./mvnw -o test` 609/609 qua.
 
+## 2026-11-22 — Đưa tạo link mời ra modal "Mời thành viên"
+
+- Bối cảnh: Người dùng thấy chỗ tạo link mời nằm quá sâu (Cài đặt → Quyền truy cập & Thành viên) và đồng ý hướng gộp vào modal mời.
+- Quyết định:
+  1. Modal "Mời thành viên" (`members/components/invite-dialog.tsx`, thay cho `members/invite-form.tsx`) có hai tab "Qua email" và "Qua link". Hai tab cùng mount, chỉ ẩn bằng `hidden`, để đổi tab không làm mất link vừa tạo (token chỉ có trong phản hồi tạo).
+  2. Tab "Qua link" (`workspaces/components/invite-link-creator.tsx`) tạo bằng một lần bấm với mặc định Thành viên, 7 ngày, 1 lượt; hạn và số lượt thu gọn trong `<details>`.
+  3. Tự sao chép ngay khi tạo bằng `lib/copy-text.ts`: dùng Clipboard API trong secure context, ngược lại chọn ô và gọi `execCommand('copy')`, vì môi trường triển khai đang chạy HTTP. Đóng modal (nút, Escape, bấm nền, link quản lý) khi link chưa sao chép thì hỏi xác nhận.
+  4. Trang Cài đặt chỉ còn danh sách link ("Link mời đã tạo"), lượt dùng và thu hồi; không giữ form tạo thứ hai ngay phía trên nút "Mời thành viên".
+  5. Dữ liệu link chuyển sang React Query (`workspaces/invite-hooks.ts`) để tạo trong modal thì danh sách ở Cài đặt cập nhật ngay.
+  6. Quyền giữ nguyên: chỉ chủ nhóm thấy nút mời; `WorkspaceInviteService` ở Core API vẫn kiểm tra OWNER. Không đổi backend.
+- Phát hiện khi kiểm chứng: Vitest chạy từ đường dẫn có ổ đĩa chữ thường (`d:/…`) thì `vi.mock` không áp dụng, 34 tệp test hỏng với `vi.mocked(...).mockReset is not a function`; chạy từ `D:/…` thì qua hết. Đây là lỗi môi trường trên Windows, không do thay đổi này.
+- Kiểm chứng (chạy từ `D:\`): `tsc` 0 lỗi, `eslint . --max-warnings 0` sạch, `npm run build` qua, Vitest 95 tệp, 666 test qua (thêm `copy-text`, `invite-link-creator`, `invite-panel`, `invite-dialog` và 2 test modal trong `member-panel`); độ phủ các tệp mới 93,6% câu lệnh; Playwright `e2e/invite-link.spec.ts` 2/2 qua.
+- Ranh giới: Không commit, không push, không triển khai.
+
+## 2026-11-22 — Dữ liệu mẫu cho trang Khám phá
+
+- Bối cảnh: Trang Khám phá chỉ có một nhóm thử nghiệm vô nghĩa ("ainhantao", mô tả "á ád"). Người dùng yêu cầu xoá nhóm này và thêm một loạt nhóm mẫu; đã chọn hình thức script SQL chạy tay và đưa câu xoá vào script.
+- Quyết định:
+  1. Script nằm ở `infra/scripts/demo-data/`, không phải migration Flyway, vì V12 đã gỡ seed mock khỏi migration để nó không chạy trên mọi môi trường. Agent không chạy script lên CSDL dùng chung; người dùng tự chạy trên Supabase SQL Editor.
+  2. `01-remove-placeholder-workspace.sql`: xoá cứng theo tên, chặn bằng điều kiện khớp đúng một nhóm công khai. Trước khi xoá, gỡ các tham chiếu không có CASCADE (`chat_operations`, `notifications`, `post_attachments.document_id`, `studio_notes.source_message_id`). Tất cả trong một transaction. File trên Storage và vector trên Chroma không tự xoá theo; script hướng dẫn lấy danh sách `storage_key` trước khi chạy.
+  3. `02-seed-explore-demo.sql`: 12 người dùng mẫu (không đăng nhập được vì `password_hash` không phải BCrypt), 14 nhóm công khai có chủ đề thuộc enum `WorkspaceTopic`, thành viên với số lượng khác nhau, 16 bài viết. Id cố định theo tiền tố `de000000-0000-4000-800{0,1,2}-` để gỡ chính xác; mọi INSERT có `ON CONFLICT DO NOTHING` nên chạy lại được.
+  4. Không seed tài liệu: tài liệu giả sẽ trỏ tới file không tồn tại và không có vector, mở ra hoặc hỏi AI đều lỗi. Thẻ nhóm mẫu vì vậy hiện 0 tài liệu.
+  5. `03-remove-explore-demo.sql`: gỡ toàn bộ dữ liệu mẫu theo tiền tố id.
+- Thực thi: Người dùng yêu cầu agent chạy luôn lên Supabase. Chạy qua pgjdbc (driver trong `~/.m2`) bằng thông tin trong `.env`, không in thông tin đăng nhập.
+  1. Trước khi xoá: nhóm `019fbb93-3b75-78dc-9215-85298ab8af9e` có 9 tài liệu (tài liệu Quản lý dự án ITPM và `hello.txt`), 1 thành viên, 8 hội thoại. Danh sách `storage_key` đã lưu lại để dọn Storage/Chroma bằng tay.
+  2. `01`: xoá thành công, không có dòng `chat_operations`/`notifications`/`post_attachments` nào phải gỡ.
+  3. `02`: thêm 12 người dùng, 14 nhóm, 24 chủ đề, 79 thành viên, 16 bài viết.
+- Kiểm chứng: truy vấn theo đúng điều kiện khám phá (ACTIVE, PUBLIC) thấy 14 nhóm mẫu cùng 4 nhóm thật có sẵn; không còn nhóm `ainhantao`; dấu tiếng Việt lưu đúng.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Sửa giao diện danh sách hội thoại ở trang Tin nhắn
+
+- Bối cảnh: Người dùng yêu cầu chỉnh lại CSS danh sách hội thoại. Lỗi thấy được: avatar nhóm (2 mặt xếp ngang) rộng hơn avatar đơn nên tên nhóm lệch so với các dòng khác; dòng đầu dính sát mép trên khung; dòng đang mở in đậm tin xem trước dù đã đọc.
+- Quyết định:
+  1. `conversation-avatar`: avatar nhóm nằm trong đúng ô vuông của avatar đơn, 2 mặt xếp chéo (mặt sau trên trái, mặt trước dưới phải, 64% cạnh); nhóm 2 người chỉ còn 1 mặt nên lấp đầy ô. Badge "+N" ở góc trên phải (góc trống của bố cục chéo) để không che mặt nào. Mọi kích thước tính theo cạnh ô vì cùng component còn vẽ ở 34px (đầu luồng chat) và 76px (bảng cài đặt nhóm).
+  2. Màu viền quanh các mặt là biến `--avatar-ring`, theo màu nền của dòng (thường, hover, đang chọn), để không hiện quầng trắng trên dòng đang chọn.
+  3. `conversation-list`: avatar 44px, padding đều 4 phía, thêm vạch nhấn ở mép trái dòng đang chọn, thêm focus-visible. Nhấn mạnh chuyển từ "đang mở" sang "chưa đọc" (lớp `conversation-list__row--unread`: tên, tin xem trước và thời gian đậm hơn).
+- Kiểm chứng: Vitest work-chat 8 tệp, 71 test qua (thêm test avatar 1 mặt/2 mặt và test nhấn mạnh tin chưa đọc); `tsc -b` 0 lỗi; ESLint sạch. Đã chụp ảnh thật bằng Playwright qua một trang preview tạm (đã xoá sau khi chụp).
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Bỏ vạch đen ở mép trái bài viết đã ghim
+
+- Bối cảnh: Người dùng thấy một vết đen ở mép trái thẻ bài đã ghim trong tab Bài viết của nhóm.
+- Nguyên nhân: `.feed-card--pinned` có `border-left: 3px solid var(--color-primary)`; trong theme hiện tại `--color-primary` trỏ về `--muc` (màu mực gần đen), nên thẻ có một vạch đen 3px uốn theo góc bo `--radius-2xl`.
+- Quyết định: Bỏ viền trái riêng của thẻ ghim; chip "Đã ghim" ở đầu thẻ đã đủ để nhận biết. Giữ lớp `feed-card--pinned` trong markup. Đã rà các `border-left` khác dùng `--color-primary`/`--muc`: chỉ còn viền 1px cố ý hoặc màu `--color-primary-fixed` (nhạt), không cùng lỗi.
+- Kiểm chứng: Vitest community 16 tệp, 125 test qua.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Sửa W1 (link mời vào nhóm PRIVATE) và W2 (tab Thành viên lỗi với EDITOR/VIEWER)
+
+- Bối cảnh: Người dùng yêu cầu sửa hai lỗi mức Cao W1, W2 trong báo cáo rà soát nghiệp vụ ngày 2026-11-15.
+- W1, quyết định:
+  1. `WorkspaceInviteService.preview()` và `accept()` dùng `requireAdmittingWorkspace`: workspace không ACTIVE hoặc đang PRIVATE trả 404 với đúng thông báo link chết. Không dùng `requireCanAddMember` như báo cáo gợi ý, vì thông báo của nó viết cho chủ nhóm ("Hãy đổi sang chế độ Chia sẻ…") và cho người lạ biết nhóm có tồn tại.
+  2. Hạ xuống PRIVATE thì thu hồi link: `WorkspaceInviteRepository.revokeRedeemable` (một câu UPDATE JPQL, chỉ chạm link còn dùng được, link đã chết giữ nguyên lý do). Gọi từ helper `WorkspaceService.applyVisibility`, dùng chung cho `updateWorkspace` và `setVisibilityAsAdmin`, nên hai đường không lệch nhau. Chuyển lại SHARED không khôi phục link.
+- W2, quyết định:
+  1. Endpoint mới `GET /workspaces/{id}/members/directory` cho mọi thành viên ACTIVE, trả `WorkspaceMemberDirectoryEntry {userId, displayName, hasAvatar, avatarColor, role}`; không có email/inviter, để thành viên không thu thập được email của nhau. Người ngoài nhận 404. Sắp OWNER → EDITOR → VIEWER, theo tên.
+  2. `GET /members` giữ nguyên chỉ cho OWNER. Web: `MemberPanel` gọi `useMembers` khi là chủ nhóm, `useMemberDirectory` khi không, và chỉ một trong hai được gửi. `MemberList` nhận kiểu chung `MemberRowData` (email tùy chọn); nhãn trợ năng vẫn dùng email khi có.
+  3. App mobile không đổi: nó đã tự chỉ nạp danh sách khi là OWNER. Chuyển mobile sang danh bạ là việc tiếp theo.
+- Kiểm chứng: Core API `./mvnw -o test` 622/622 qua (thêm 2 test invite, 4 test đổi visibility, 4 test danh bạ, 3 test controller `WorkspaceMemberControllerTest`). Câu JPQL `revokeRedeemable` được Hibernate parse với metadata thật của Supabase qua một test tạm (đã xoá; chỉ dựng metadata, không thực thi), kèm đối chứng tên trường sai bị từ chối; chưa có test Testcontainers vì Docker không chạy. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 95 tệp / 671 test qua, Playwright `member-directory.spec.ts` (mới) và `invite-link.spec.ts` 3/3 qua.
+- Còn nợ: `WorkspaceService.java` 384 dòng, vượt giới hạn 300 (trước thay đổi đã 366).
+- Ranh giới: Không commit, không push, không triển khai.
+
+## 2026-11-22 — Đánh dấu các mục đã sửa trong báo cáo rà soát nghiệp vụ 2026-11-15
+
+- Bối cảnh: Người dùng yêu cầu cập nhật báo cáo và ghi chú chỗ nào đã sửa.
+- Cách làm: đối chiếu từng mục (W, S, A, C, K, mục 7, mục 8) với mã ở commit `7ef386b` bằng cách đọc lại đúng chỗ báo cáo trỏ tới, không dựa vào lời commit.
+- Kết quả: đã sửa A1, A2, A3, A4, A6 (19/11, `d44a33e`, `c76644b`), W1, W2 (22/11); sửa một phần A7 (chờ 240 s, vẫn polling) và mục 7.1 (có E2E link mời và tab Thành viên, chưa Testcontainers). Mọi mục khác vẫn còn, kể cả S1 (Nghiêm trọng), S2, S3, W3, C1, K1 (Cao) và A5.
+- Trình bày: thêm mục 0.3 tổng hợp; đánh dấu ✅/🟡 kèm commit ngay trong các bảng lỗi, mục 0.1, 0.2 và checklist mục 8; ghi chú "Cập nhật 22/11" ở những đoạn mô tả mã đã đổi (bảng API, luồng thành viên, luồng link mời, mục 4.3, 4.6, 7.1); gạch tên `AiRetrievalClient` đã xóa trong phụ lục. Phần mô tả mã còn lại giữ nguyên như lúc rà soát.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-22 — Đợt 1 sửa lỗi dễ thấy: S1, S2, S3, S11, C6, C7, A5
+
+- Bối cảnh: Người dùng duyệt "đợt 1" trong kế hoạch sửa các lỗi người dùng thấy được, lấy từ báo cáo rà soát 2026-11-15.
+- Quyết định:
+  1. S1 + S3 (`ReactionService`): `requireReachable` tìm bài từ `targetId` (bình luận thì lấy bài cha), bài phải chưa xóa, người gọi phải là thành viên ACTIVE; mọi trường hợp hỏng trả 404 cùng thông báo, theo cách workspace giấu sự tồn tại thay vì 403 như `DiscussionService.verifyMembership`. Đổi loại cảm xúc bằng `Reaction.changeType` trên dòng cũ.
+  2. S2: migration `V50__allow_mention_notifications.sql` chỉ nới CHECK thêm `MENTION`, giữ các giá trị cũ (thu hẹp để cho S16). Không đổi code sang `COMMUNITY_MENTION` vì web dùng loại đó cho câu "nhắc đến trong chat". Số 50 đối chiếu `flyway_schema_history` trên DB dùng chung (đọc, max = 49). Trước khi viết đã xác nhận bằng SELECT: bảng chỉ có 9 dòng `DISCUSSION_REPLY`, chưa từng có thông báo nhắc tên. Agent **không** chạy migration; nó áp dụng khi core-api khởi động lần tới. Không thử DDL trên DB dùng chung (kể cả có rollback). Thay integration test bằng `NotificationTypeConstraintTest`: chạy listener thật và so loại thông báo với CHECK của migration mới nhất; đối chứng: bỏ V50 thì test báo `MENTION` bị từ chối.
+  3. S11: dịch 14 thông điệp lỗi tiếng Anh trong module cộng đồng (request DTO, `DiscussionService`, `BookmarkService`, `NotificationService`). Không client hay test nào so khớp các chuỗi cũ. Phần giới hạn độ dài và kiểm tra `label` chưa làm.
+  4. C7: tin đến thuộc cuộc đang mở thì `markConversationRead` rồi mới tải lại danh sách. C6: hook `useReconnectRefresh` gọi lại khi kết nối trở lại sau khi mất (không gọi ở lần kết nối đầu, vì trang đã tải lúc mount). `work-chat-page.tsx` 328 dòng, trong giới hạn 500 cho UI phức tạp.
+  5. A5: chỉ đổi chữ gợi ý ô soạn bài, chỉ sang @AI trong bình luận. Cho @AI chạy trong bài để đợt 3 nếu người dùng muốn.
+- Kiểm chứng: Core API `./mvnw -o test` 630/630 qua (thêm `ReactionServiceTest` 7 test, `NotificationTypeConstraintTest`). Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 97 tệp / 676 test qua (thêm `use-reconnect-refresh.test.ts`, `create-post-modal.test.tsx`).
+- Ranh giới: Không commit, không push, không chạy migration lên DB.
+
+## 2026-11-23 — Đợt 2 sửa lỗi dễ thấy: C1, S14, W2 (mobile), W4
+
+- Bối cảnh: Người dùng duyệt commit đợt 1 và làm tiếp đợt 2. Giữa chừng ổ C: đầy 100% (0 MB); được người dùng đồng ý, agent đã dọn npm cache (`npm cache clean --force`) và file trong `%LOCALAPPDATA%\Temp` cũ hơn 2 ngày (chừa thư mục `Temp\claude` của phiên). Không xóa thư mục tạm 2.3 GB của bộ cài Visual Studio/.NET vì có thể đang dùng. C: còn khoảng 2.1 GB.
+- Quyết định:
+  1. C1: hook `useMessageHistory` giữ lịch sử của cuộc đang mở, tải từng trang với `size=20` gửi rõ ràng (trang ngắn hơn nghĩa là hết), gộp theo id vì phân trang theo offset sẽ lặp tin khi có tin mới; bỏ phản hồi đến muộn khi đã đổi cuộc. Nút "Xem tin cũ hơn" thay vì tải khi cuộn, vì khung tin không neo đáy nên trigger cuộn ở đầu sẽ bắn ngay với luồng ngắn. Khi kết nối lại thì gộp trang mới nhất chứ không thay, để giữ các trang cũ. `onError` giữ trong ref: lần đầu viết phụ thuộc trực tiếp khiến callback mới mỗi render gây vòng lặp tải lại (lộ ra khi test crash worker), đã thêm test hồi quy.
+  2. S14: `lib/upload-with-progress.ts` dùng chung cho ba chỗ upload XHR (tệp bài viết, tài liệu, tệp Work Chat), vì cả ba cùng lỗi không làm mới token; theo `getApiBaseUrl()`, `withCredentials`, gặp 401 thì `refreshAccessToken` và gửi lại một lần, lỗi trả `ApiError` với lý do của server. Xem tệp đính kèm dùng `fetchAuthorized`. Upload ảnh bìa (mục 7.7) chưa kiểm tra.
+  3. W2 mobile: kiểu `GroupMemberRow` (email tùy chọn), `getWorkspaceDirectory`, màn hình nhóm nạp danh bạ khi không phải chủ nhóm; tab hiện danh sách cho mọi người, chỉ chủ nhóm thấy hàng mời và dấu gỡ.
+  4. W4: `WorkspaceMemberService.leave` + `DELETE /members/me` (đường chữ `/me` được ưu tiên hơn `/{userId}`, có test controller xác nhận). Chỉ chủ sở hữu ghi trong `owner_id` bị từ chối (409); đồng chủ sở hữu role OWNER vẫn rời được ở API, nhưng web ẩn mục này với mọi role OWNER. Web: mục "Rời nhóm" trong menu "…", `window.confirm` như hành động gỡ thành viên, lỗi hiện ngay trong menu. Mobile chưa có nút rời nhóm.
+- Kiểm chứng: Core API 635/635 qua. Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 99 tệp / 699 test qua, Playwright `member-directory.spec.ts` 2/2 qua (thêm kịch bản rời nhóm). Mobile: `tsc --noEmit` 0 lỗi, ESLint sạch, Jest 63 bộ / 408 test qua.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-23 — Đợt 3: W3, K1, A7 (S7 chờ người dùng chốt hướng)
+
+- Bối cảnh: Người dùng duyệt commit đợt 2 và làm đợt 3 mà chưa trả lời các câu hỏi hướng làm; agent chọn phương án hẹp, an toàn và nêu lại khi báo cáo.
+- Quyết định:
+  1. W3 (chỉ ẩn, chưa dọn): thay vì tạo bean `WorkspaceAccess` như báo cáo đề xuất (phải sửa ~15 service và 62 chỗ mock trong test), viết lại chính hai truy vấn thành viên dùng chung bằng `@Query` có điều kiện `EXISTS workspace ACTIVE` (`WorkspaceMemberRepository.LIVE_WORKSPACE`). Giữ tên `findByWorkspaceIdAndUserIdAndStatus` vì số nơi gọi; Javadoc ghi rõ bộ lọc. Đã rà mọi nơi gọi: không chỗ nào cần tư cách thành viên trong nhóm đã xóa. Thêm lọc `ACTIVE` ở nhánh PUBLIC của `getWorkspace`. Test hợp đồng `WorkspaceMemberRepositoryContractTest` chặn việc đổi lại thành truy vấn tự sinh. JPQL được Hibernate parse với metadata thật (test tạm, đã xóa, không thực thi).
+  2. K1: `PresenceTracker` (thêm `Clock`) ghi thời điểm mất kết nối cuối; người chưa từng thấy từ khi tiến trình khởi động coi như mất kết nối từ lúc khởi động, để cuộc gọi treo từ tiến trình trước vẫn được dọn. `AbandonedCallSweeper` kết thúc `CONNECTION_FAILED` (trạng thái `FAILED`) mọi cuộc gọi `ACTIVE` có một bên mất kết nối quá 30 giây, báo cả hai bên. Khoảng chờ để socket tín hiệu chập chờn không cắt cuộc gọi đang có âm thanh P2P. Giới hạn: chỉ đúng với một instance Core API.
+  3. A7: không cần backend; trả lời của trợ lý và ghi chú lỗi đều là reply AI có `parentReplyId` = bình luận hỏi, nên `findUnansweredAiMention` suy ra câu hỏi còn chờ (gọi @AI, chưa có reply AI con, trong hạn 240 s); `useAiReplyWatch` nhận `replies` và chờ tiếp tới đúng hạn server. Chưa đẩy qua WebSocket; mobile chưa có phần tiếp tục chờ.
+  4. S7 chưa làm: cả hai hướng (cột `username` duy nhất cần migration ghi dữ liệu lên DB dùng chung; hoặc nhắc tên theo userId cần đổi cách hiển thị nội dung ở web và mobile) cần người dùng chốt. A5 tùy chọn (@AI trong bài) chưa làm.
+- Kiểm chứng: Core API 648/648 qua (thêm `PresenceTrackerTest`, `AbandonedCallSweeperTest`, `WorkspaceMemberRepositoryContractTest`, test nhóm PUBLIC đã xóa). Web: `tsc -b` 0 lỗi, ESLint sạch, Vitest 99 tệp / 706 test qua.
+- Ranh giới: Không commit, không push.
+
+- Cập nhật 23/11: người dùng quyết định **hoãn S7**. Đã đánh dấu ⏸️ "để sau" trong báo cáo rà soát (dòng S7 ở mục 3.6, mục 0.3 và checklist mục 8), kèm ba hệ quả và hai hướng sửa để quay lại sau.
+
+## 2026-11-30 — Đăng bài trên mobile (mức 1: soạn bài, mức 2: đính kèm tệp)
+
+- Bối cảnh: Người dùng thấy Bảng tin mobile không có chỗ đăng bài. Kiểm tra cho thấy chức năng chưa từng được làm; người dùng duyệt mức 1 + 2. Mức 3 (sửa/xóa bài, nền bài viết, gợi ý @tên, gợi ý bài trùng, mở tệp đính kèm) chưa làm.
+- Quyết định:
+  1. Màn `app/post/new.tsx`, mở bằng nút nổi dùng chung `CreatePostFab` ở Bảng tin và ở tab Bài viết của nhóm (thay thông báo "chỉ có trên bản web"). Trong nhóm, nút chỉ hiện khi `userRole` khác null, vì khách của nhóm công khai bị Core API từ chối. Không sửa backend, không thêm gói, không migration.
+  2. Không tự chọn nhóm đầu tiên như web, để khỏi đăng nhầm nhóm; chỉ tự chọn khi người dùng có đúng một nhóm. Danh sách lấy tối đa 100 nhóm như web.
+  3. Tệp gửi sau khi bài đã tạo. Tệp hỏng thì giữ bài và chỉ gửi lại tệp thiếu, không tạo bài lần hai. (Modal của web đang báo "Đăng bài thất bại" và bấm lại sẽ đăng trùng; chưa sửa vì ngoài phạm vi.)
+  4. Gửi tệp bằng XMLHttpRequest (`src/lib/upload-file.ts`), truyền vào `fetchAuthorized` như một transport nên vẫn tự làm mới token. Lý do: `fetch` toàn cục của Expo SDK 58 ném "Unsupported FormDataPart implementation" với phần `{uri}`, xác nhận bằng cách chạy `convertFormDataAsync`. Hệ quả: ảnh đại diện (`account-api.ts`) và tải tài liệu (`workspace-api.ts`) trên máy thật nhiều khả năng đang hỏng vì cùng lý do; chưa sửa, chờ người dùng quyết.
+  5. Tên tệp gửi bằng `filename*` (RFC 5987), vì React Native mã hóa phần trăm `filename` mà Spring 7.0.8 không giải mã (đã chạy `ContentDisposition.parse` để xác nhận cả hai trường hợp).
+  6. `GroupPickerSheet` nhận thêm `title` và `describe` để dùng lại cho đăng bài, nơi nhóm chưa có tài liệu vẫn chọn được. Danh sách bài của nhóm và số đếm tải lại khi quay về màn (`useRefocus`).
+- Kiểm chứng: xem mục "Kết quả" bên dưới. Chưa chạy trên máy Android/iOS thật và chưa chạy với Core API thật. Mobile chưa có bộ Playwright trong repo; kịch bản trình duyệt chạy một lần với API giả, không lưu lại.
+- Sự cố trong lúc kiểm chứng: lượt thử phá mã bị dừng giữa chừng để lại một dòng bị xóa trong `use-post-composer.ts` (chống bấm đúp). Đã phát hiện, khôi phục, đối chiếu đủ 12 điểm, và thêm test vì 23 test lúc đó không bắt được thiếu sót này.
+- Kết quả: mobile `tsc --noEmit` 0 lỗi, ESLint `--max-warnings 0` sạch, Jest 70 bộ / 458 test qua (độ phủ dòng của các tệp mới 93–100%); 12/12 phép thử phá mã bị test bắt. Bản web của app chạy trên Chromium với API giả: lượt đầu qua đủ các bước; lượt sau cùng hỏng một lần ở bước "mở từ nhóm" (hết giờ chờ ô nhóm chọn sẵn, không còn ảnh), chạy lại 32/32 lần đều qua kể cả khi giảm CPU và làm trễ API, chưa rõ nguyên nhân.
+- Ranh giới: Không commit, không push.
+
+## 2026-11-30 — Mobile: ảnh bìa nhóm hiện trọn và header đồng đều
+
+- Bối cảnh: Người dùng muốn ảnh bìa hiện hết như web và các header bằng nhau. Đo bằng trình duyệt ở bề rộng 390 trước khi sửa: header 5 tab cao 199 / 318 / 290 / 184 / 142; màn con 45 / 57 / 63 / 63 / 111, riêng Đổi mật khẩu dùng header của trình điều hướng; thẻ nhóm 358x256 (tỷ lệ 1,398 so với ảnh 1,455) và bị phủ hai lớp tối; ảnh bìa tải lên không được tải lần nào.
+- Quyết định:
+  1. `UCTabHero` có ba hàng với chiều cao tối thiểu cố định (tiêu đề 44, dòng phụ một dòng, ô nội dung 56); dòng phụ và ô nội dung thành bắt buộc. Dùng `minHeight` để cỡ chữ lớn của máy không bị cắt. Bỏ hình chồng giấy ở Tài khoản và ảnh nền ở Nhóm vì làm các tab khác nhau (`assets/images/workspace-hero.jpg` không còn nơi dùng, chưa xóa).
+  2. Tab Nhóm: tiêu đề "Nhóm", lời chào thành dòng phụ, bỏ dòng ngày, ô hỏi nhanh xuống thân màn. Trợ lý AI: ô hỏi ở trong dải đầu, chip chọn nhóm và ghi chú xuống ngay dưới; chữ gợi ý không mang tên nhóm vì tên dài xuống dòng sẽ đẩy dải cao lên.
+  3. `UCScreenHeader` (hàng 56 + viền 1) cho sáu màn con; ô tìm ở Lịch sử hội thoại ra khỏi header.
+  4. Thẻ nhóm và thẻ truy cập nhanh giữ tỷ lệ 16:11, lớp tối dùng đúng các nấc của web, bỏ mô tả như thẻ web. Thẻ truy cập nhanh co theo màn hình (trước rộng cố định 300, bị cắt ở máy 320).
+  5. Trang nhóm theo bố cục web: ảnh ở trên không phủ tối, tên ở dưới, ô chữ cái đè mép ảnh. Ảnh mặc định 16:11; ảnh tải lên được Core API lưu 3:1 nên vẽ trọn ở tỷ lệ đó, dưới thanh trạng thái, trên nền là bản mờ của chính nó. Trên thẻ, ảnh 3:1 vẫn bị cắt hai bên, giống web.
+  6. Ảnh tải lên đi qua `fetchAuthorized` (tự làm mới token), giữ dạng data URI trong bộ nhớ tối đa 40 ảnh, khóa theo phiên đăng nhập + nhóm + `updatedAt`.
+- Kiểm chứng: `tsc` 0 lỗi, ESLint `--max-warnings 0` sạch, Jest 74 bộ / 493 test qua; 17/17 phép thử phá mã bị bắt, đối chiếu mã nguyên vẹn sau đó. Đo lại bằng trình duyệt với API giả: 5 tab đều 172 và 6 màn con đều 57 ở bề rộng 320, 390, 768 (768 đo trước lần sửa cuối cho máy hẹp). Chưa chạy trên máy thật nên vùng an toàn (tai thỏ) và `blurRadius` trên Android/iOS chưa được xem tận mắt.
+- Phát hiện thêm, người dùng duyệt sửa ngay: nút "Bắt đầu trò chuyện mới" ở Lịch sử hội thoại trống là chữ trắng trên nền sáng nên không nhìn thấy. `conversation-list-body.tsx` nay dùng kiểu nền `emptyActionBtn` vốn có sẵn mà không nơi nào gọi; thêm `conversation-list-body.test.tsx`.
+- Ranh giới: Không commit, không push.
 
 ## 2026-11-24 — Redesign Web Sidebar Navigation, Overlay Expansion, Mobile Drawer & Fix Role/Membership Flaws
 
@@ -5010,3 +5144,81 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   1. **Core API (`FeedService`, `DiscussionService`, `DiscussionResponse`, `WorkspaceStatsLoader`, `SystemAccounts`, `AdminUserService`, `AdminAuditController`, `GlobalErrorHandler`):** Removed redundant `Sort` injection from `FeedService` and `DiscussionService` (all repository queries define deterministic `ORDER BY`); added `FeedPostgresIT` (`Testcontainers` PostgreSQL 18.4) covering all `sort × scope × q` combinations; added `isBookmarked` to `DiscussionResponse` (batch-loaded on listings, single-checked on detail); added `readyDocumentCount` (`status = 'PROCESSED'`) to `WorkspaceCardStats`/`WorkspaceResponse`; centralized `SystemAccounts` (`00000000-0000-0000-0000-0000000000a1` / `@unichat.system`), exposed `systemAccount` on `UserResponse`, and rejected status/role mutations on system accounts in `AdminUserService` with `409 ConflictError`; batch-resolved `actorEmail` & `actorDisplayName` on `AuditEventResponse`; ignored disconnected-client `AsyncRequestNotUsableException` in `GlobalErrorHandler`. Deferred `L2` (`pypdf` table cell spacing) until after thesis defense so chunk hashes and benchmark figures remain synchronized.
   2. **Frontend & Mobile (`load-all-documents.ts`, `document-preview-modal.tsx`, `plain-preview.ts`, `pick-chat-workspace.ts`, `citation-renumber.ts`, `admin-format.ts`, `cookie-session.ts`, `side-nav-bar.*`, `nginx.conf`):** Loaded all bounded document pages (`batchSize = 100`, up to `1,000` files) in `DocumentTable`, `ChatPage`, and mobile `workspaceApi.getWorkspaceDocuments` while preserving full-corpus duplicate detection and ready counts; added click-to-preview `DocumentPreviewModal`; stripped legacy `<details><summary>` wrappers in `FeedCard` (`toPlainPreview`) and normalized them in `MentionText` (`skipHtml`) without touching generics (`List<String>`); synced `/feed` sort/scope to URL search params (defaulting to `NEW` and preserving back-navigation state); routed `/chat` and `HeroAsk` through `pickChatWorkspace` (skipping AI-disabled/empty workspaces) and added `/messages` → `/work-chat` redirect; fixed `28px` `.side-nav__section-row` height (`0px` hover icon shift), collapsed overlay rail on navigation click (`side-nav--suppressed`), and anchored `NotificationBell` at `left >= 260px` on desktop; fixed Dark Mode heading contrast on `/admin/users`, disabled bot-row actions, formatted percentages/durations/nanosecond timestamps/actors across Admin pages; renumbered post-verification inline citations contiguously; fixed Citation Drawer copy-button wrap; stopped duplicate Nginx `/api/` headers; persisted `/forgot-password` Step 2 in `sessionStorage` with production email notice; added `unichat.has-session` hint to skip anonymous `/auth/refresh` 401 console errors; fixed landing/register placeholder links and nested `<main>` landmarks.
 - **Boundaries:** No `git commit`, `git push`, database mutation, or remote deployment executed without explicit human approval.
+
+## 2026-12-01 — Gộp `origin/main` (20fc41b) vào `feat/knowledge-gap-escalation`
+
+- Bối cảnh: Người dùng duyệt commit phần đang dở, push nhánh, rồi gộp `main`; dừng trước khi push bản gộp. Nhánh tách từ `ca1e764` (19/11): 33 commit ở `main`, 31 ở nhánh.
+- Quyết định:
+  1. `CHANGELOG.md` và nhật ký: giữ cả hai bên; đã đối chiếu từng dòng với hai nguồn, không thiếu không thừa.
+  2. `group-page.tsx`: giữ cả "Rời nhóm" của nhánh lẫn "Tham gia Workspace" của `main`.
+  3. `group-page-tabs.test.tsx`: thêm `isMember` mà `main` mới đưa vào `WorkspaceContextState`.
+  4. Fixture E2E `member-directory` và `invite-link`: đặt cờ `unichat.has-session`, vì `main` coi người chưa có cờ này là chưa đăng nhập và không gọi refresh.
+- Kiểm chứng trên bản gộp: Core API 652 test qua; web `tsc -b` 0 lỗi, ESLint sạch, Vitest 742 qua, build được; mobile `tsc` 0 lỗi, ESLint sạch, Jest 496 qua. `ai-service` giống hệt `origin/main` (0 tệp khác) nên không chạy lại; máy này không có ruff, mypy, pytest. Testcontainers không chạy vì Docker chưa bật.
+- E2E web chạy trên máy chủ cô lập, không chạm Core API thật, có đặt sẵn cờ phiên: bản gộp 16/27, `main` 12/23, 11 ca hỏng của hai bên trùng khít nhau nên việc gộp không làm hỏng thêm. Nhánh trước gộp hỏng 9 ca, đều nằm trong 11 ca đó. Không đặt cờ thì bốn ca của nhánh vẫn qua nhờ mục 4; các fixture đăng nhập khác của `main` (hive, workspace-ai-policy...) chưa có cờ nên sẽ hỏng, chưa sửa vì ngoài phạm vi.
+- Ranh giới: Không push bản gộp, không chạy migration.
+
+## 2026-12-01 — Mobile: đổi "nhóm" thành "Workspace"
+
+- Bối cảnh: `main` đã ghi quy ước trong `DESIGN.md`; người dùng duyệt đổi trên mobile, làm thành commit riêng sau khi gộp.
+- Quyết định:
+  1. Đổi 80 chuỗi hiển thị (kể cả nhãn trợ năng) bằng script đọc cây cú pháp TypeScript, nên chú thích, tên biến và đường dẫn không bị đụng. Giữ "nhóm chat" ở Tin nhắn; ô tìm ở đó thành "Tìm người hoặc nhóm chat..." cho rõ.
+  2. Đổi 31 chuỗi trong test, gồm cả các phép kiểm "không được hiện" vốn sẽ qua một cách vô nghĩa nếu bỏ sót. Giữ dữ liệu mẫu và thông báo lỗi từ máy chủ.
+  3. Chữ mới dài hơn nên ở máy rộng 320 bị cụt ở dock và ô số liệu: thu nhẹ cỡ chữ và lề; thanh chuyển thành "Của tôi", nút tạo thành "Tạo mới" (nhãn trợ năng vẫn là "Tạo Workspace mới").
+- Kiểm chứng: `tsc` 0 lỗi, ESLint sạch, Jest 75 bộ / 496 test qua. Đo trên trình duyệt ở 320 và 390: không chữ "Workspace" nào bị cắt, dải đầu vẫn 172; riêng tiêu đề "Tất cả Workspace" xuống hai dòng ở 320.
+- Chưa đổi: chuỗi web do nhánh này thêm ("Rời nhóm", "Gỡ ... khỏi nhóm") và thông báo lỗi của Core API.
+- Ranh giới: Không push.
+
+## 2026-12-01 — Web: thanh bên mở ra không che nội dung
+
+- Bối cảnh: Người dùng gửi ảnh thanh bên che một phần trang. Đo bằng trình duyệt: ở cả 12 trang đo được, 5 bề rộng (768 đến 1440), thanh mở 260px nhưng nội dung vẫn bắt đầu ở 68px, tức 60/60 lần đều bị che.
+- Quyết định:
+  1. Nội dung trượt sang cùng nhịp với thanh (`app-shell.css`), theo đúng ba điều kiện làm thanh nở ra; thanh đã thu sau khi bấm (`side-nav--suppressed`) thì không đẩy. Bỏ bóng đổ vì thanh không còn nằm đè lên gì.
+  2. Việc này **thay** quyết định ngày 2026-11-24 ở `main` (thanh bên là lớp phủ, không dời nội dung), vốn được chọn để trang không bị dời. Đã sửa `DESIGN.md` và test tương ứng; cần báo người làm phần đó.
+  3. Đầu trang Chat dùng container query vì bề rộng còn lại tùy thanh bên đang mở hay đóng, điều media query không biết. Dải chào dùng `minmax(0, 1fr)` để không bị cắt mép phải.
+  4. Fixture `workspace-ai-policy` đặt cờ phiên; `side-nav-hover.spec.ts` viết lại (hỏng từ khi `main` đổi thanh bên) thành 5 ca: chuột, màn 768, bàn phím, bảng thông báo, chọn trang.
+- Kiểm chứng: đo lại 14 trang x 5 bề rộng: 70/70 không bị che, không tràn, không chồng chữ; phép đo đã được thử trên bản chưa sửa và bắt đúng 5 lỗi ở hai chỗ trên. 4/4 phép thử phá mã bị E2E bắt. `tsc`, ESLint sạch, Vitest và build qua. Trang quản trị không dùng thanh bên này.
+- Ranh giới: Chưa commit, chưa push.
+
+## 2026-12-01 — Web: đổi nốt "nhóm" thành "Workspace"
+
+- Bối cảnh: `main` đổi mới một phần giao diện web; người dùng yêu cầu đổi nốt cho khớp quy ước trong `DESIGN.md`.
+- Quyết định:
+  1. Đổi 100 chuỗi hiển thị bằng script đọc cây cú pháp TypeScript; chú thích, tên biến, tên lớp CSS không bị đụng. Đã đọc lại từng dòng thay đổi.
+  2. Giữ "nhóm" ở Tin nhắn vì đó là nhóm chat, và ở các nghĩa thường. Năm câu có cả hai nghĩa được viết lại riêng, ví dụ "Bạn chưa cùng Workspace với ai để tạo nhóm chat."
+  3. Đổi 30 chuỗi trong test và E2E, gồm cả các phép kiểm "không được hiện". Giữ dữ liệu mẫu và thông báo lỗi giả lập từ máy chủ.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 742 test qua, build được. E2E (đặt sẵn cờ phiên) 21/31 qua, 10 ca hỏng đều có sẵn trên `main`. So bố cục trước và sau ở 17 trang x 3 bề rộng (390, 768, 1280): không khác; hộp thoại tạo bài được đo lại riêng vì lần đầu dữ liệu giả sai. Hai trang giới thiệu và đăng ký chưa được xem ở trạng thái chưa đăng nhập.
+- Chưa đổi: thông báo lỗi và thông báo đẩy của Core API vẫn ghi "nhóm".
+- Ranh giới: Chưa commit, chưa push.
+
+## 2026-12-01 — Core API: đổi "nhóm" thành "Workspace" trong thông báo
+
+- Bối cảnh: Người dùng duyệt commit phần đổi tên web, đổi nốt Core API rồi push nhánh.
+- Quyết định: Trong 31 chuỗi có chữ "nhóm", đổi 15 chuỗi nói về không gian tri thức, giữ 16 chuỗi về nhóm chat. Hai chuỗi "cùng nhóm" ở Tin nhắn được đổi vì `ContactDirectory.canMessage` kiểm tra Workspace chung. Không client nào so khớp các chuỗi này; mã lỗi và hợp đồng API không đổi. Cập nhật thông báo giả lập trong bốn tệp test cho khớp.
+- Kiểm chứng: Core API 651 test qua, chạy trên bản sao để không ghi đè `target/` của máy chủ đang chạy; web `tsc`, ESLint sạch, Vitest 742 qua; mobile `tsc` sạch, Jest 496 qua.
+- Đính chính: mục gộp `main` cùng ngày ghi 652 test Core API. Số đúng là 651; lần đó đếm dư một báo cáo cũ còn sót trong `target/surefire-reports`.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.
+
+## 2026-12-01 — Mobile: đồng bộ màn tạo bài viết và tạo Workspace với web
+
+- Bối cảnh: Người dùng báo hai biểu mẫu trên mobile không khớp web. So từng phần: tạo Workspace thiếu mức "Được chia sẻ", chủ đề, mô tả từng mức, bộ đếm và khóa chống tạo trùng; tạo bài thiếu nền màu, gợi ý @tên, bài tương tự và số tài liệu. Workspace "Được chia sẻ" còn bị ghi nhãn "Riêng tư".
+- Quyết định:
+  1. Lấy `workspace-form.tsx` và `create-post-modal.tsx` của web làm chuẩn về thứ tự, chữ, giới hạn và biểu tượng. Tạo Workspace thành một màn riêng thay cho tấm trượt; hai màn dùng chung `uc-form.tsx`.
+  2. Nhãn chọn sẵn là "Câu hỏi", như nút ở Bảng tin trên web.
+  3. Khóa chống tạo trùng giữ nguyên khi gửi lại cùng nội dung, đổi khi nội dung đổi, theo đúng cách Core API đối chiếu.
+  4. Khác web có chủ ý: mobile không tự chọn Workspace đầu tiên khi người dùng có nhiều Workspace, để khỏi đăng nhầm chỗ; màu nhấn giữ xanh theo `tokens.ts` của mobile, vì web dùng màu mực ở cùng vị trí.
+  5. Mở bài tương tự thì chồng lên màn soạn để giữ bản nháp; nút quay lại của Android chỉ bị chặn khi màn soạn đang hiện.
+  6. Không thêm gói nào, không đổi API hay cơ sở dữ liệu.
+- Kiểm chứng: `form-sync.test.ts` đọc mã web và Core API để bắt lệch. `tsc`, ESLint sạch, Jest 586 test qua; 18/18 phép thử phá mã bị bắt (hai phép lọt ở lần đầu đã được bổ sung test). Bản web của mobile chạy trên Chromium với API giả: 10/10 bước qua, đã xem ảnh ở 390 và 320 px. Chưa thử trên máy thật.
+- Thấy ở web, chưa sửa vì ngoài yêu cầu: ở 390 px chân hộp thoại tạo Workspace bị thanh điều hướng dưới che một phần (z-index 100 so với 110); đóng hộp thoại không xóa chủ đề đã chọn.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.
+
+## 2026-12-01 — Web: thu gọn khu lọc ở tab Khám phá
+
+- Bối cảnh: Người dùng báo khu tiêu đề, tìm kiếm và chủ đề ở tab Khám phá chiếm nhiều diện tích; 18 chủ đề chiếm ba hàng và đẩy thẻ Workspace xuống dưới.
+- Quyết định:
+  1. Bỏ tiêu đề và câu mô tả vì trùng với tab ngay phía trên; giữ `h3` cho trình đọc màn hình. Ô tìm kiếm và nút đổi kiểu xem chung một hàng ở mọi bề rộng.
+  2. Chủ đề nằm đúng một hàng, phần không vừa gom vào nút "N chủ đề khác" mở bảng chia theo lĩnh vực. Không đổi thành danh sách chọn, vì trang này cần cho thấy có những chủ đề gì.
+  3. Chủ đề đang chọn luôn nằm trên hàng, đứng cuối nếu vốn không vừa. Bảng nổi trên thẻ nên mở ra không làm nội dung xê dịch. Màn từ 380 px trở xuống nút rút thành "+N".
+  4. Phép chọn chủ đề nào vừa hàng tách thành hàm thuần `topicsOnRow`; bề rộng đo từ một bản sao ẩn. `toTopicBands` chuyển sang `workspace-topics.ts` để dùng chung với `TopicPicker`. Không thêm gói, không đổi API.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 763 test qua, build được. E2E mới `explore-topics.spec.ts` 15/15 qua ở 320, 390, 768, 1280, 1440 px, có axe ở nền sáng và tối, API giả. Từ đáy thanh tab tới thẻ đầu tiên còn 138 px. Chưa chạy lại các E2E khác. Mobile app không có khu lọc này nên không đổi.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`.

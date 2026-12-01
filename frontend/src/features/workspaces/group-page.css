@@ -163,6 +163,22 @@
   background: var(--color-surface-container-high);
 }
 
+/* Leaving is the one destructive entry, so it alone carries the alert colour. */
+.group-page__menu .group-page__menu-danger {
+  color: var(--ws-alert);
+}
+
+.group-page__menu .group-page__menu-danger:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.group-page__menu-error {
+  margin: 4px 12px 6px;
+  color: var(--ws-alert);
+  font: var(--font-label-sm);
+}
+
 /* ── Tabs ───────────────────────────────────────────────── */
 
 /* No line under the row any more: the active tab's own underline already

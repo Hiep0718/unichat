@@ -30,6 +30,11 @@ interface MessageThreadProps {
   readonly onToggleSettings: () => void;
   /** Whether that panel is currently open, so the button can say so. */
   readonly settingsOpen: boolean;
+  /** Whether older messages remain on the server, beyond those loaded. */
+  readonly hasOlder?: boolean;
+  readonly loadingOlder?: boolean;
+  /** Loads the next page back; the button is drawn only when this is given. */
+  readonly onLoadOlder?: () => void;
 }
 
 export function MessageThread({
@@ -39,6 +44,9 @@ export function MessageThread({
   onSend,
   onToggleSettings,
   settingsOpen,
+  hasOlder = false,
+  loadingOlder = false,
+  onLoadOlder,
 }: MessageThreadProps) {
   // Messages and calls are interleaved by time rather than stacked in two
   // groups: a call that happened mid-conversation belongs where it happened.
@@ -82,6 +90,20 @@ export function MessageThread({
       </header>
 
       <div className="message-thread__messages">
+        {/* A button rather than loading on scroll: the transcript is not
+            pinned to its bottom, so a scroll trigger at the top would fire the
+            moment a short thread opened. */}
+        {hasOlder && onLoadOlder && (
+          <button
+            type="button"
+            className="message-thread__older"
+            onClick={onLoadOlder}
+            disabled={loadingOlder}
+          >
+            <Icon name="history" size={16} />
+            {loadingOlder ? 'Đang tải…' : 'Xem tin cũ hơn'}
+          </button>
+        )}
         {ordered.length === 0 ? (
           <p className="message-thread__empty">
             Chưa có tin nhắn. Gửi lời chào trước nhé.

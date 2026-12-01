@@ -1,8 +1,9 @@
 /**
  * Ai đang ở trong nhóm, mỗi người một dòng.
  *
- * Core API chỉ trả danh sách này cho chủ sở hữu, nên màn hình nói thẳng điều đó
- * với người khác thay vì hiện một danh sách rỗng trông như nhóm không có ai.
+ * Mọi thành viên đều xem được: chủ sở hữu nhận danh sách quản lý (có email),
+ * người khác nhận danh bạ chỉ đọc (tên, ảnh, vai trò). Chỉ chủ sở hữu thấy nút
+ * mời và dấu gỡ thành viên.
  */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -13,12 +14,12 @@ import { UCIcon } from '../../../components/uc-icon';
 import { MemberAvatar } from '../../account/components/member-avatar';
 import { toAvatarColorKey } from '../../account/avatar-colours';
 
-import type { GroupMember, WorkspaceRole } from '../workspace-types';
+import type { GroupMemberRow, WorkspaceRole } from '../workspace-types';
 
 interface GroupMembersTabProps {
-  readonly members: readonly GroupMember[];
+  readonly members: readonly GroupMemberRow[];
   readonly loading: boolean;
-  /** Vai trò của người đang xem; chỉ chủ sở hữu đọc được danh sách này. */
+  /** Chỉ chủ sở hữu được mời và gỡ thành viên. */
   readonly isOwner: boolean;
   /** Để đánh dấu dòng của chính người đang xem. */
   readonly currentUserId: string;
@@ -39,17 +40,6 @@ export function GroupMembersTab({
   currentUserId,
   onInvite,
 }: GroupMembersTabProps) {
-  if (!isOwner) {
-    return (
-      <View style={styles.notice}>
-        <UCIcon name="lock-outline" size={22} color={colors.onSurfaceVariant} />
-        <Text style={styles.noticeText}>
-          Chỉ chủ sở hữu xem được danh sách thành viên của nhóm.
-        </Text>
-      </View>
-    );
-  }
-
   if (loading) {
     return (
       <View style={styles.notice}>
@@ -66,33 +56,44 @@ export function GroupMembersTab({
           member={member}
           isSelf={member.userId === currentUserId}
           isFirst={index === 0}
+          canManage={isOwner}
         />
       ))}
 
       {/* Ở cuối thẻ chứ không phải trên đầu: mời ai đó là việc làm sau khi đã
           nhìn xem trong nhóm hiện có những ai. */}
-      <TouchableOpacity
-        style={[styles.inviteRow, members.length > 0 && styles.rowDivider]}
-        onPress={onInvite}
-        accessibilityRole="button"
-        accessibilityLabel="Mời thành viên"
-      >
-        <UCIcon name="person-add" size={20} color={colors.primary} />
-        <Text style={styles.inviteText}>Mời thành viên</Text>
-      </TouchableOpacity>
+      {isOwner && (
+        <TouchableOpacity
+          style={[styles.inviteRow, members.length > 0 && styles.rowDivider]}
+          onPress={onInvite}
+          accessibilityRole="button"
+          accessibilityLabel="Mời thành viên"
+        >
+          <UCIcon name="person-add" size={20} color={colors.primary} />
+          <Text style={styles.inviteText}>Mời thành viên</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
 
 interface MemberRowProps {
-  readonly member: GroupMember;
+  readonly member: GroupMemberRow;
   readonly isSelf: boolean;
   readonly isFirst: boolean;
+  /** Chỉ chủ sở hữu thấy dấu gỡ thành viên. */
+  readonly canManage: boolean;
 }
 
-/** Một thành viên: ảnh đại diện, địa chỉ, và họ được làm gì trong nhóm. */
-function MemberRow({ member, isSelf, isFirst }: MemberRowProps) {
-  const name = member.displayName?.trim() || member.email;
+/** Hiện cho tài khoản Core API không đọc được, thay vì một dòng trống. */
+const UNKNOWN_MEMBER = 'Thành viên';
+
+/**
+ * Một thành viên: ảnh đại diện, địa chỉ (hoặc tên, với danh bạ không có email),
+ * và họ được làm gì trong nhóm.
+ */
+function MemberRow({ member, isSelf, isFirst, canManage }: MemberRowProps) {
+  const name = member.displayName?.trim() || member.email || UNKNOWN_MEMBER;
   const role = ROLE_LABEL[member.role] ?? member.role;
 
   return (
@@ -107,7 +108,7 @@ function MemberRow({ member, isSelf, isFirst }: MemberRowProps) {
 
       <View style={styles.identity}>
         <Text style={styles.email} numberOfLines={1}>
-          {member.email}
+          {member.email ?? name}
         </Text>
         <View style={styles.rolePill}>
           <Text style={styles.roleText}>
@@ -119,7 +120,7 @@ function MemberRow({ member, isSelf, isFirst }: MemberRowProps) {
 
       {/* Chủ sở hữu không gỡ được: nhóm không có chủ là nhóm không ai quản trị
           được nữa. */}
-      {member.role !== 'OWNER' && (
+      {canManage && member.role !== 'OWNER' && (
         <UCIcon name="person-remove" size={20} color={colors.outline} />
       )}
     </View>
@@ -187,10 +188,5 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
-  },
-  noticeText: {
-    ...typography.bodyMd,
-    color: colors.onSurfaceVariant,
-    flex: 1,
   },
 });

@@ -1,16 +1,18 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, StatusBar, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { router } from 'expo-router';
 import { palette, spacing } from '../../src/design/tokens';
 import { fonts, typography } from '../../src/design/typography';
 import { UCIcon } from '../../src/components/uc-icon';
 import { UCSkeletonList } from '../../src/components/uc-skeleton';
 import { useAuth } from '../../src/features/auth/auth-context';
 import { useToast } from '../../src/lib/toast-context';
+import { useRefocus } from '../../src/lib/use-refocus';
 import { workspaceApi } from '../../src/features/workspaces/workspace-api';
 import { WorkspaceItem } from '../../src/features/workspaces/workspace-types';
 import { WorkspaceHero } from '../../src/features/workspaces/components/workspace-hero';
 import { WorkspaceCard } from '../../src/features/workspaces/components/workspace-card';
+import { WorkspaceQuickAsk } from '../../src/features/workspaces/components/workspace-quick-ask';
 import { WorkspaceQuickCard } from '../../src/features/workspaces/components/workspace-quick-card';
 import {
   WorkspaceListEmpty,
@@ -19,7 +21,6 @@ import {
   WorkspaceSearch,
   WorkspaceSegment,
 } from '../../src/features/workspaces/components/workspace-list-states';
-import { CreateWorkspaceModal } from '../../src/features/workspaces/create-workspace-modal';
 import { ApiError } from '../../src/lib/api-client';
 
 import type { WorkspaceTab } from '../../src/features/workspaces/components/workspace-list-states';
@@ -30,10 +31,10 @@ function describeLoadFailure(reason: unknown): string {
     if (reason.status === 401 || reason.status === 403) {
       return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
     }
-    return `Không tải được danh sách nhóm (lỗi ${reason.status}).`;
+    return `Không tải được danh sách Workspace (lỗi ${reason.status}).`;
   }
   if (reason instanceof Error && reason.message) return reason.message;
-  return 'Không tải được danh sách nhóm.';
+  return 'Không tải được danh sách Workspace.';
 }
 
 export default function WorkspaceTabScreen() {
@@ -44,7 +45,6 @@ export default function WorkspaceTabScreen() {
   const [publicWorkspaces, setPublicWorkspaces] = useState<WorkspaceItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -80,15 +80,12 @@ export default function WorkspaceTabScreen() {
     loadData();
   }, [loadData]);
 
-  // Dải chào chạy lên dưới thanh trạng thái từ khi header của trình điều hướng
-  // bị tắt, nên chữ trên thanh phải sáng; các tab khác vẫn nền sáng nên trả
-  // lại khi rời màn hình.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setBarStyle('light-content');
-      return () => StatusBar.setBarStyle('dark-content');
-    }, []),
-  );
+  // Chữ sáng trên thanh trạng thái do dải đầu dùng chung (UCTabHero) lo.
+
+  // Quay về từ màn tạo hay từ trang Workspace: danh sách phải có cái vừa tạo.
+  useRefocus(loadData);
+
+  const openCreate = () => router.push('/workspace/new' as never);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -98,11 +95,11 @@ export default function WorkspaceTabScreen() {
   const handleJoin = async (workspaceId: string) => {
     try {
       await workspaceApi.joinWorkspace(workspaceId);
-      showToast({ message: 'Đã tham gia nhóm.', type: 'success' });
+      showToast({ message: 'Đã tham gia Workspace.', type: 'success' });
       await loadData();
       setTab('mine');
     } catch (err: any) {
-      showToast({ message: err.message || 'Không tham gia được nhóm', type: 'error' });
+      showToast({ message: err.message || 'Không tham gia được Workspace', type: 'error' });
     }
   };
 
@@ -156,12 +153,12 @@ export default function WorkspaceTabScreen() {
           workspaceCount={myWorkspaces.length}
           documentCount={totalDocuments}
           memberCount={totalMembers}
-          onQuickChat={() => router.push('/(tabs)/chat' as any)}
           onNotifications={() => router.push('/(tabs)/feed' as any)}
           onAccount={() => router.push('/(tabs)/account' as any)}
         />
 
         <View style={styles.body}>
+          <WorkspaceQuickAsk onPress={() => router.push('/(tabs)/chat' as any)} />
           <WorkspaceSegment value={tab} onChange={setTab} />
 
           {/* Truy cập nhanh — chỉ có ở tab "Của tôi": khám phá là danh mục của
@@ -190,7 +187,7 @@ export default function WorkspaceTabScreen() {
             </View>
           ) : null}
 
-          <WorkspaceListHead tab={tab} count={currentList.length} onCreate={() => setIsModalOpen(true)} />
+          <WorkspaceListHead tab={tab} count={currentList.length} onCreate={openCreate} />
           <WorkspaceSearch value={searchQuery} onChange={setSearchQuery} />
 
           {loading ? (
@@ -211,19 +208,10 @@ export default function WorkspaceTabScreen() {
               ))}
             </View>
           ) : (
-            <WorkspaceListEmpty tab={tab} searching={searchQuery.trim().length > 0} onCreate={() => setIsModalOpen(true)} />
+            <WorkspaceListEmpty tab={tab} searching={searchQuery.trim().length > 0} onCreate={openCreate} />
           )}
         </View>
       </ScrollView>
-
-      <CreateWorkspaceModal
-        visible={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={() => {
-          setIsModalOpen(false);
-          void loadData();
-        }}
-      />
     </View>
   );
 }

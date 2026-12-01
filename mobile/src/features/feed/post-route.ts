@@ -3,6 +3,11 @@
  */
 import type { FeedPost } from './feed-types';
 
+/** Màn soạn bài; có `workspaceId` thì nhóm đó được chọn sẵn. */
+export function newPostPath(workspaceId?: string): string {
+  return workspaceId ? `/post/new?workspaceId=${workspaceId}` : '/post/new';
+}
+
 /**
  * Trạng thái lưu đi kèm trong đường dẫn vì endpoint chi tiết không báo nó;
  * bỏ trống (như từ danh sách của một nhóm) thì màn chi tiết ẩn nút lưu.

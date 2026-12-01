@@ -53,6 +53,8 @@ export async function installWorkspacePolicyScenario(page: Page, userRole: Works
       faces: [], hasCover: false, topics: [], createdAt: '', updatedAt: '' },
     conflictNextSave: false, updates: [],
   };
+  // Without it the app takes the visitor for signed out and never asks to refresh.
+  await page.addInitScript(() => localStorage.setItem('unichat.has-session', '1'));
   await page.routeWebSocket('**/*', (socket) => socket.close());
   await page.route('**/*', async (route) => {
     const address = new URL(route.request().url());

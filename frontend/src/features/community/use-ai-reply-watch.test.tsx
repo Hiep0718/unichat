@@ -59,6 +59,40 @@ describe('useAiReplyWatch', () => {
     expect(communityApi.fetchReplies).not.toHaveBeenCalled();
   });
 
+  it('picks the wait back up after a reload when a question is still unanswered', async () => {
+    // Arrange: the thread loaded with a question asked 20 seconds ago.
+    const asked = {
+      id: 'trigger', parentReplyId: null, isAiAnswer: false, body: '@AI tóm tắt giúp',
+      createdAt: new Date(Date.now() - 20_000).toISOString(),
+    } as ReplyResponse;
+    vi.mocked(communityApi.fetchReplies).mockResolvedValue([asked, answer]);
+    const onAnswer = vi.fn();
+    const { result } = renderHook(() => useAiReplyWatch('ws', 'post', onAnswer, [asked]));
+
+    // Act
+    expect(result.current.pending).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    // Assert
+    expect(onAnswer).toHaveBeenCalledWith(answer);
+  });
+
+  it('does not wait on a thread whose questions are all answered', () => {
+    // Arrange
+    const asked = {
+      id: 'trigger', parentReplyId: null, isAiAnswer: false, body: '@AI tóm tắt giúp',
+      createdAt: new Date(Date.now() - 20_000).toISOString(),
+    } as ReplyResponse;
+
+    // Act
+    const { result } = renderHook(() => useAiReplyWatch('ws', 'post', vi.fn(), [asked, answer]));
+
+    // Assert
+    expect(result.current.pending).toBe(false);
+  });
+
   it('tells the reader when checking for the answer failed', async () => {
     // Arrange
     vi.mocked(communityApi.fetchReplies).mockRejectedValue(new Error('network'));

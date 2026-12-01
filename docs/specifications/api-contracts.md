@@ -55,6 +55,8 @@ Change-password yêu cầu mật khẩu hiện tại và mật khẩu mới (12�
 | PATCH | /workspaces/{workspaceId} | OWNER/EDITOR theo field |
 | DELETE | /workspaces/{workspaceId} | OWNER |
 | GET | /workspaces/{workspaceId}/members | OWNER |
+| GET | /workspaces/{workspaceId}/members/directory | Thành viên ACTIVE (mọi vai trò) |
+| DELETE | /workspaces/{workspaceId}/members/me | Thành viên ACTIVE, trừ chủ sở hữu (`owner_id`) |
 | POST | /workspaces/{workspaceId}/members | OWNER |
 | PATCH | /workspaces/{workspaceId}/members/{userId} | OWNER |
 | DELETE | /workspaces/{workspaceId}/members/{userId} | OWNER |
@@ -107,6 +109,15 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 `clay`, `slate`), `null` nghĩa là suy màu từ tên. `invitedById` có thể là `null`
 (kiểu TS trước đây khai là `string`, không đúng).
 
+`GET /members/directory` là danh bạ chỉ đọc cho mọi thành viên: mỗi phần tử
+`{userId, displayName, hasAvatar, avatarColor, role}`, **không** có `email` hay
+`invitedById`. Sắp chủ sở hữu trước, rồi biên tập viên, rồi người xem, theo tên
+trong mỗi nhóm. Người ngoài nhóm nhận **404** như workspace không tồn tại. Tab
+Thành viên của EDITOR/VIEWER đọc endpoint này; `GET /members` vẫn chỉ cho OWNER
+(trước đây tab gọi nó cho mọi người nên EDITOR/VIEWER chỉ thấy lỗi).
+
+`DELETE /members/me` để thành viên tự rời nhóm: membership chuyển `REVOKED`, tăng `permissionVersion`, trả **204**. Chủ sở hữu ghi trong `workspaces.owner_id` nhận **409** (nhóm không có chủ thì không ai quản trị được); người không phải thành viên nhận **404**. Đường dẫn chữ `/me` được Spring ưu tiên hơn mẫu `/{userId}` nên không rơi vào hàm gỡ thành viên của chủ nhóm.
+
 ### Link mời (ADR-025)
 
 | Method | Route | Quyền | Ghi chú |
@@ -117,7 +128,7 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 | GET | /invites/{token} | **không cần đăng nhập** | Preview: chỉ `workspaceId`, tên nhóm, tên người mời, vai trò. `Cache-Control: no-store` |
 | POST | /invites/{token}/accept | Đã đăng nhập | Tạo membership ACTIVE, tăng `used_count` và `permissionVersion` |
 
-Token sai, hết hạn, hết lượt hoặc đã thu hồi đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
+Token sai, hết hạn, hết lượt, đã thu hồi, hoặc trỏ tới workspace đang PRIVATE đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. `accept` kiểm tra lại mức hiển thị lúc dùng link, không chỉ lúc tạo. Hạ workspace xuống PRIVATE (qua `PATCH /workspaces/{id}` hoặc `PATCH /admin/workspaces/{id}/visibility`) thu hồi mọi link còn dùng được; link đã hết hạn, hết lượt hoặc đã thu hồi giữ nguyên trạng thái. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
 
 ## 4. Tài liệu
 
@@ -297,3 +308,11 @@ Private RAG response thêm nullable provider chứa model thực để tương t
 - Operation status includes task type, count-based progress and a canonical summary result when complete.
 - `GET /api/v1/workspaces/{workspaceId}/workspace-summaries/{summaryId}/documents?page=0&size=20` returns at most 100 per-document summaries with citations.
 - Private worker routes claim, report progress and complete a summary job. Each request is bound to the request ID and source fingerprint.
+
+## 14. Cảm xúc trên bài viết và bình luận
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| POST | /reactions | Thành viên ACTIVE của nhóm chứa bài | `{targetType: DISCUSSION \| DISCUSSION_REPLY, targetId, reactionType}`. Chọn lại đúng loại đang có thì gỡ; chọn loại khác thì đổi loại ngay trên dòng cũ |
+
+Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người gọi không thuộc nhóm chứa bài đều trả **404** với cùng thông báo "Bài viết không tồn tại hoặc đã bị xóa", để không lộ bài nào tồn tại. Trước đây ai đăng nhập cũng thả được cảm xúc và đọc được số đếm của bài trong nhóm riêng tư nếu biết ID.

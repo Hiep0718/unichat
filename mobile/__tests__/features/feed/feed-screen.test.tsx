@@ -146,6 +146,16 @@ describe('FeedTabScreen', () => {
     expect(router.push).toHaveBeenCalledWith(`/post/${POST.workspaceId}/${POST.id}?saved=0`);
   });
 
+  it('opens the composer, with no group chosen, from every view', async () => {
+    api.fetchFeed.mockResolvedValue(page([]));
+    const screen = await renderFeed();
+
+    await fireEvent.press(screen.getByTestId('feed-filter-MINE'));
+    await fireEvent.press(screen.getByLabelText('Tạo bài viết'));
+
+    expect(router.push).toHaveBeenCalledWith('/post/new');
+  });
+
   it('explains an empty unanswered list', async () => {
     api.fetchFeed.mockResolvedValue(page([]));
     const screen = await renderFeed();

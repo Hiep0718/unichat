@@ -64,7 +64,7 @@ export function InlineComments({
   const [expanded, setExpanded] = useState(false);
 
   const aiReply = useAiReplyWatch(workspaceId, discussionId, (answer) =>
-    setReplies((prev) => (prev.some((r) => r.id === answer.id) ? prev : [...prev, answer])));
+    setReplies((prev) => (prev.some((r) => r.id === answer.id) ? prev : [...prev, answer])), replies);
 
   useEffect(() => {
     let cancelled = false;

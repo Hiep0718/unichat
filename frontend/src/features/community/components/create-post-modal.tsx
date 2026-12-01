@@ -142,18 +142,18 @@ export function CreatePostModal({
             {/* Workspace selector */}
             <div className="create-post-modal__field">
               <label className="create-post-modal__label">
-                <Icon name="workspaces" size={16} /> Chọn nhóm
+                <Icon name="workspaces" size={16} /> Chọn Workspace
               </label>
               {wsLoading ? (
                 <div className="create-post-modal__ws-loading">Đang tải...</div>
               ) : workspaces.length === 0 ? (
                 <div className="create-post-modal__ws-empty">
-                  Bạn chưa tham gia nhóm nào. Hãy tham gia một nhóm trước.
+                  Bạn chưa tham gia Workspace nào. Hãy tham gia một Workspace trước.
                 </div>
               ) : (
                 <SelectMenu
                   variant="field"
-                  label="Nhóm đăng bài"
+                  label="Workspace đăng bài"
                   value={selectedWsId}
                   options={workspaces.map((ws) => ({ value: ws.id, label: ws.name }))}
                   onChange={setSelectedWsId}
@@ -216,7 +216,9 @@ export function CreatePostModal({
                 className="create-post-modal__textarea"
                 value={body}
                 onChange={setBody}
-                placeholder="Viết nội dung... (@AI để hỏi trợ lý, @tên để nhắc thành viên)"
+                // Only comments call the assistant; a post that mentions @AI gets
+                // no answer, so the post composer must not invite it.
+                placeholder="Viết nội dung... (@tên để nhắc thành viên; hỏi trợ lý bằng @AI trong bình luận)"
                 rows={6}
                 required
               />
@@ -284,7 +286,7 @@ export function CreatePostModal({
             )}
 
             <p className="create-post-modal__attach-hint">
-              Tài liệu PDF, DOCX, TXT sẽ vào thư viện của nhóm để trợ lý AI đọc được.
+              Tài liệu PDF, DOCX, TXT sẽ vào thư viện của Workspace để trợ lý AI đọc được.
               Ảnh chỉ hiển thị trong bài viết.
             </p>
           </div>

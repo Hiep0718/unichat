@@ -15,7 +15,7 @@ describe('ChatHeader', () => {
     expect(screen.getByText('Trợ lý AI')).toBeInTheDocument();
     expect(screen.queryByText(/Gemini/)).not.toBeInTheDocument();
     expect(screen.getByText('4 tin nhắn')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Quay lại trang nhóm' })).toHaveAttribute('href', '/workspaces/workspace');
+    expect(screen.getByRole('link', { name: 'Quay lại trang Workspace' })).toHaveAttribute('href', '/workspaces/workspace');
     fireEvent.click(screen.getByRole('button', { name: /Hội thoại mới/ }));
     fireEvent.click(screen.getByRole('button', { name: /Studio/ }));
     fireEvent.click(screen.getByTitle('Đóng/Mở bảng tài liệu xem chi tiết'));

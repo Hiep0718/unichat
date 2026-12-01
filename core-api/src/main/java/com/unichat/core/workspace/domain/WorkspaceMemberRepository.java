@@ -13,6 +13,10 @@ import org.springframework.data.repository.query.Param;
  */
 public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember, WorkspaceMemberId> {
 
+    /** Restricts a membership query to workspaces that have not been deleted. */
+    String LIVE_WORKSPACE = "AND EXISTS (SELECT 1 FROM Workspace w WHERE w.id = m.workspaceId "
+            + "AND w.status = com.unichat.core.workspace.domain.WorkspaceStatus.ACTIVE)";
+
     /**
      * Finds active members of a workspace.
      *
@@ -22,7 +26,20 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
      */
     List<WorkspaceMember> findByWorkspaceIdAndStatus(UUID workspaceId, WorkspaceMemberStatus status);
 
-    List<WorkspaceMember> findByUserIdAndStatus(UUID userId, WorkspaceMemberStatus status);
+    /**
+     * A user's memberships with the given status, in workspaces that are still
+     * ACTIVE.
+     *
+     * <p>Deleting a workspace only moves it to DELETING; its memberships stay.
+     * Without the workspace filter a deleted group kept feeding its posts into
+     * Bảng tin and search, kept its members in each other's Work Chat
+     * contacts, and kept counting as a shared group on profiles. Every caller
+     * wants live groups only, so the filter lives here rather than in each.
+     */
+    @Query("SELECT m FROM WorkspaceMember m WHERE m.userId = :userId AND m.status = :status "
+            + LIVE_WORKSPACE)
+    List<WorkspaceMember> findByUserIdAndStatus(@Param("userId") UUID userId,
+                                                @Param("status") WorkspaceMemberStatus status);
 
     /**
      * Finds membership by workspace and user ID.
@@ -30,9 +47,20 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     Optional<WorkspaceMember> findByWorkspaceIdAndUserId(UUID workspaceId, UUID userId);
 
     /**
-     * Finds active membership for authorization checks.
+     * Finds a membership for authorization checks, in a workspace that is
+     * still ACTIVE.
+     *
+     * <p>The name is kept from the derived query this replaced, because some
+     * fifteen services call it. What changed is the workspace filter: a member
+     * of a deleted (DELETING) group is no longer treated as a member, so the
+     * group can no longer be opened, posted to, commented on, reacted to or
+     * uploaded into. Report item W3.
      */
-    Optional<WorkspaceMember> findByWorkspaceIdAndUserIdAndStatus(UUID workspaceId, UUID userId, WorkspaceMemberStatus status);
+    @Query("SELECT m FROM WorkspaceMember m WHERE m.workspaceId = :workspaceId "
+            + "AND m.userId = :userId AND m.status = :status " + LIVE_WORKSPACE)
+    Optional<WorkspaceMember> findByWorkspaceIdAndUserIdAndStatus(@Param("workspaceId") UUID workspaceId,
+                                                                  @Param("userId") UUID userId,
+                                                                  @Param("status") WorkspaceMemberStatus status);
 
     /**
      * Counts members per workspace for a page of workspaces.

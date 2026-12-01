@@ -43,6 +43,18 @@ public interface CallRepository extends JpaRepository<Call, UUID> {
             """)
     List<Call> findRingingSince(@Param("cutoff") Instant cutoff);
 
+    /**
+     * Calls that were answered and have not ended.
+     *
+     * <p>Drives the sweep that closes a call whose participant disappeared
+     * without hanging up; there are only ever a handful at once.
+     */
+    @Query("""
+            SELECT c FROM Call c
+            WHERE c.status = com.unichat.core.workchat.call.domain.CallStatus.ACTIVE
+            """)
+    List<Call> findActive();
+
     /** One conversation's calls, newest first. */
     Page<Call> findByConversationIdOrderByStartedAtDesc(UUID conversationId, Pageable pageable);
 

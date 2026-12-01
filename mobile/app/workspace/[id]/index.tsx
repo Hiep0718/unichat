@@ -30,11 +30,12 @@ import { GroupMembersTab } from '../../../src/features/workspaces/components/gro
 import { GroupPostsTab } from '../../../src/features/workspaces/components/group-posts-tab';
 import { GroupDocumentsTab } from '../../../src/features/workspaces/components/group-documents-tab';
 import { GroupErrorState, GroupLoadingSkeleton } from '../../../src/features/workspaces/components/group-screen-states';
+import { useRefocus } from '../../../src/lib/use-refocus';
 import { isValidUuid } from '../../../src/lib/uuid';
 
 import type { GroupTabKey } from '../../../src/features/workspaces/components/group-tab-bar';
 import type {
-  GroupMember,
+  GroupMemberRow,
   WorkspaceDetail,
 } from '../../../src/features/workspaces/workspace-types';
 
@@ -44,7 +45,7 @@ export default function WorkspaceDetailScreen() {
   const { user } = useAuth();
 
   const [workspace, setWorkspace] = useState<WorkspaceDetail | null>(null);
-  const [members, setMembers] = useState<GroupMember[]>([]);
+  const [members, setMembers] = useState<GroupMemberRow[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<'failed' | 'missing' | null>(null);
@@ -73,7 +74,7 @@ export default function WorkspaceDetailScreen() {
       setLoadError(missing ? 'missing' : 'failed');
       // Đã có dữ liệu (đang kéo làm mới) thì giữ màn, chỉ báo lỗi.
       if (hasWorkspace.current) {
-        showToast({ message: err instanceof Error ? err.message : 'Không tải được thông tin nhóm', type: 'error' });
+        showToast({ message: err instanceof Error ? err.message : 'Không tải được thông tin Workspace', type: 'error' });
       }
     } finally {
       setLoading(false);
@@ -85,6 +86,9 @@ export default function WorkspaceDetailScreen() {
     loadWorkspace();
   }, [loadWorkspace]);
 
+  // Vừa đăng bài xong thì số đếm cạnh tab phải theo kịp danh sách.
+  useRefocus(loadWorkspace);
+
   // Dải bìa chạy lên dưới thanh trạng thái, nên chữ trên thanh phải sáng; các
   // màn khác vẫn nền sáng nên trả lại khi rời đi.
   useFocusEffect(
@@ -94,14 +98,17 @@ export default function WorkspaceDetailScreen() {
     }, []),
   );
 
-  // Chỉ nạp khi người xem thật sự mở mục Thành viên: Core API từ chối danh sách
-  // này với mọi vai trò khác chủ sở hữu, nên hỏi trước là chuốc lấy một lỗi.
+  // Chỉ nạp khi người xem thật sự mở mục Thành viên. Chủ sở hữu đọc danh sách
+  // quản lý (có email); người khác đọc danh bạ chỉ đọc, vì Core API từ chối
+  // danh sách quản lý với mọi vai trò khác chủ sở hữu.
   useEffect(() => {
-    if (tab !== 'members' || !isOwner || !isValidUuid(id)) return;
+    if (tab !== 'members' || !isValidUuid(id)) return;
     let cancelled = false;
     setMembersLoading(true);
-    workspaceApi
-      .getWorkspaceMembers(id)
+    const load = isOwner
+      ? workspaceApi.getWorkspaceMembers(id)
+      : workspaceApi.getWorkspaceDirectory(id);
+    load
       .then((list) => {
         if (!cancelled) setMembers(list);
       })
@@ -140,17 +147,17 @@ export default function WorkspaceDetailScreen() {
       },
     ];
     if (isOwner) {
-      options.push({ text: 'Xoá nhóm này', style: 'destructive', onPress: confirmDelete });
+      options.push({ text: 'Xoá Workspace này', style: 'destructive', onPress: confirmDelete });
     }
     options.push({ text: 'Đóng', style: 'cancel' });
-    Alert.alert(workspace?.name ?? 'Nhóm', undefined, options);
+    Alert.alert(workspace?.name ?? 'Workspace', undefined, options);
   };
 
   const confirmDelete = () => {
     if (!id || !workspace) return;
     Alert.alert(
-      'Xoá nhóm',
-      `Bạn có chắc muốn xoá nhóm "${workspace.name}"? Mọi tài liệu và cuộc trò chuyện sẽ bị xoá vĩnh viễn.`,
+      'Xoá Workspace',
+      `Bạn có chắc muốn xoá Workspace "${workspace.name}"? Mọi tài liệu và cuộc trò chuyện sẽ bị xoá vĩnh viễn.`,
       [
         { text: 'Huỷ', style: 'cancel' },
         {
@@ -159,11 +166,11 @@ export default function WorkspaceDetailScreen() {
           onPress: async () => {
             try {
               await workspaceApi.deleteWorkspace(id);
-              showToast({ message: 'Đã xoá nhóm', type: 'success' });
+              showToast({ message: 'Đã xoá Workspace', type: 'success' });
               router.replace('/(tabs)');
             } catch (err: unknown) {
               showToast({
-                message: err instanceof Error ? err.message : 'Không xoá được nhóm',
+                message: err instanceof Error ? err.message : 'Không xoá được Workspace',
                 type: 'error',
               });
             }
@@ -231,7 +238,7 @@ export default function WorkspaceDetailScreen() {
                 isOwner={isOwner}
                 onEditDescription={() =>
                   showToast({
-                    message: 'Sửa mô tả nhóm hiện chỉ có trên bản web.',
+                    message: 'Sửa mô tả Workspace hiện chỉ có trên bản web.',
                     type: 'info',
                   })
                 }
@@ -256,7 +263,7 @@ export default function WorkspaceDetailScreen() {
         </ScrollView>
       ) : (
         <View style={styles.flex}>
-          {tab === 'posts' && <GroupPostsTab workspaceId={id} header={header} />}
+          {tab === 'posts' && <GroupPostsTab workspaceId={id} canPost={Boolean(workspace.userRole)} header={header} />}
           {tab === 'documents' && (
             <GroupDocumentsTab workspaceId={id} canEdit={isOwner} header={header} />
           )}

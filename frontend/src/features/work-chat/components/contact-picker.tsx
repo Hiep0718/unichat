@@ -57,7 +57,7 @@ export function ContactPicker({ onPick, onClose }: ContactPickerProps) {
         ) : matches.length === 0 ? (
           <p className="contact-picker__state">
             {contacts.length === 0
-              ? 'Bạn chưa cùng nhóm với ai để nhắn tin.'
+              ? 'Bạn chưa cùng Workspace với ai để nhắn tin.'
               : 'Không tìm thấy thành viên phù hợp.'}
           </p>
         ) : (

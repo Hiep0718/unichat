@@ -218,9 +218,10 @@
 
 /* ── Pinned (group list only) ───────────────────────────── */
 
-.feed-card--pinned {
-  border-left: 3px solid var(--color-primary, var(--muc));
-}
+/* No border of its own. It used to carry a 3px left border in
+   --color-primary, which in this theme resolves to the ink colour: a near-black
+   bar bent round the card's rounded corner, read as a smudge rather than a
+   marker. The "Đã ghim" chip in the header already says the post is pinned. */
 
 .feed-card__pin {
   display: inline-flex;

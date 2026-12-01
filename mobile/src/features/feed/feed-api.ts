@@ -9,21 +9,30 @@
 import { z } from 'zod';
 
 import { fetchJson } from '../../lib/api-client';
+import { MAX_BACKGROUND_BODY, POST_BACKGROUND_KEYS } from './post-background';
 
 import type {
   DiscussionDetail,
   FeedFilter,
   FeedPage,
   FeedStats,
+  PostLabel,
   ReactionSummary,
   ReactionType,
   ReplyItem,
 } from './feed-types';
+import type { PostBackgroundKey } from './post-background';
 
 export const FEED_PAGE_SIZE = 20;
 
 /** Giới hạn phía client để khỏi gửi đi một bình luận vô lý; máy chủ vẫn kiểm. */
 export const MAX_REPLY_LENGTH = 5000;
+
+/** Giới hạn của `CreateDiscussionRequest` phía Core API. */
+export const MAX_POST_TITLE = 200;
+
+/** Máy chủ không giới hạn nội dung bài; con số này chỉ chặn một lần dán nhầm. */
+export const MAX_POST_BODY = 20_000;
 
 const idSchema = z.string().uuid('Mã không hợp lệ');
 const pageSchema = z.number().int().min(0);
@@ -32,6 +41,22 @@ const replySchema = z
   .trim()
   .min(1, 'Bình luận không được để trống')
   .max(MAX_REPLY_LENGTH, `Bình luận tối đa ${MAX_REPLY_LENGTH} ký tự`);
+const postSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, 'Tiêu đề là bắt buộc')
+    .max(MAX_POST_TITLE, `Tiêu đề tối đa ${MAX_POST_TITLE} ký tự`),
+  body: z
+    .string()
+    .trim()
+    .min(1, 'Nội dung là bắt buộc')
+    .max(MAX_POST_BODY, `Nội dung tối đa ${MAX_POST_BODY} ký tự`),
+  label: z.enum(['QUESTION', 'DISCUSSION', 'ANNOUNCEMENT']),
+  backgroundKey: z.enum(POST_BACKGROUND_KEYS).nullable().default(null),
+}).refine((post) => post.backgroundKey === null || post.body.length <= MAX_BACKGROUND_BODY, {
+  message: `Bài viết có nền chỉ được tối đa ${MAX_BACKGROUND_BODY} ký tự`,
+});
 const reactionSchema = z.enum(['LIKE', 'LOVE', 'CARE', 'HAHA', 'WOW', 'SAD', 'ANGRY']);
 
 /**
@@ -92,6 +117,17 @@ export const feedApi = {
       reactionType: reactionSchema.parse(reactionType),
     };
     return fetchJson<ReactionSummary>('/reactions', { method: 'POST', body: JSON.stringify(body) });
+  },
+
+  /** Đăng một bài mới vào nhóm. Tệp đính kèm gửi sau, khi bài đã có mã. */
+  createPost(
+    workspaceId: string,
+    draft: { title: string; body: string; label: PostLabel; backgroundKey?: PostBackgroundKey | null },
+  ): Promise<Pick<DiscussionDetail, 'id' | 'workspaceId'>> {
+    return fetchJson(`/workspaces/${idSchema.parse(workspaceId)}/discussions`, {
+      method: 'POST',
+      body: JSON.stringify(postSchema.parse(draft)),
+    });
   },
 
   /** Toàn bộ bài viết để đọc trong màn chi tiết. */

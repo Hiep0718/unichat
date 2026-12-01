@@ -28,6 +28,19 @@ describe('getWorkspaceMembers', () => {
   });
 });
 
+describe('getWorkspaceDirectory', () => {
+  it('should ask the read-only directory every member may read', async () => {
+    // Arrange
+    mockedFetch.mockResolvedValueOnce([]);
+
+    // Act
+    await workspaceApi.getWorkspaceDirectory(WORKSPACE_ID);
+
+    // Assert
+    expect(lastPath()).toBe(`/workspaces/${WORKSPACE_ID}/members/directory`);
+  });
+});
+
 describe('getWorkspacePosts', () => {
   it('should ask for the newest posts of the group by default', async () => {
     // Arrange

@@ -69,6 +69,6 @@ describe('WorkspaceQuickCard', () => {
       <WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />,
     );
 
-    expect(getByLabelText('Mở nhóm Lập trình hướng đối tượng')).toBeTruthy();
+    expect(getByLabelText('Mở Workspace Lập trình hướng đối tượng')).toBeTruthy();
   });
 });

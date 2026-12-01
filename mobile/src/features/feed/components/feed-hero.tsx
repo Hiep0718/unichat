@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { UCIcon } from '../../../components/uc-icon';
-import { UCTabHero, heroButtonStyle } from '../../../components/uc-tab-hero';
+import { HERO_SLOT_HEIGHT, UCTabHero, heroButtonStyle } from '../../../components/uc-tab-hero';
 import { palette, radii } from '../../../design/tokens';
 import { fonts } from '../../../design/typography';
 
@@ -64,7 +64,7 @@ export function FeedHero({ stats, active, onSelect }: FeedHeroProps) {
   return (
     <UCTabHero
       title="Bảng tin"
-      subtitle="Câu hỏi và thảo luận từ các nhóm bạn tham gia."
+      subtitle="Câu hỏi và thảo luận trong Workspace."
       testID="feed-hero"
       action={
         <Pressable
@@ -104,14 +104,14 @@ export function FeedHero({ stats, active, onSelect }: FeedHeroProps) {
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: 10, marginTop: 18 },
+  tiles: { flexDirection: 'row', gap: 10 },
   tile: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    gap: 8,
+    paddingHorizontal: 10,
+    minHeight: HERO_SLOT_HEIGHT,
     borderRadius: radii.xl,
     // Nền đặc như ô KPI ở dải chào của web (`--dai-o`): nền trong suốt để thứ
     // phía sau xuyên qua, nên độ tương phản của chữ đổi theo từng điểm.
@@ -122,8 +122,8 @@ const styles = StyleSheet.create({
   tileSelected: { borderColor: palette.rayNhan },
   tileIcon: { width: 32, height: 32, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.10)' },
   tileText: { flex: 1, minWidth: 0 },
-  tileValue: { color: palette.rayMuc, fontSize: 20, fontFamily: fonts.bold, letterSpacing: -0.3 },
-  tileLabel: { color: palette.rayMucNhat, fontFamily: fonts.regular, fontSize: 12.5 },
+  tileValue: { color: palette.rayMuc, fontSize: 19, lineHeight: 23, fontFamily: fonts.bold, letterSpacing: -0.3 },
+  tileLabel: { color: palette.rayMucNhat, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 16 },
   savedOn: { backgroundColor: 'rgba(255,255,255,0.28)', borderColor: 'rgba(255,255,255,0.5)' },
   pressed: { opacity: 0.75 },
 });
