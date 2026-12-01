@@ -23,6 +23,7 @@
 
 ### Changed
 
+- The filters on the web Khám phá tab take two rows instead of six. The heading and subtitle that repeated the tab are gone (the heading stays for screen readers), and topics keep to one line: as many as fit, then "N chủ đề khác", which opens the rest grouped by field over the cards. A topic chosen there joins the row, so an active filter is always visible. The row refits when the window changes size, and on phones the panel opens clear of the bottom bar.
 - The mobile forms for a new post and a new Workspace now match the web. Creating a Workspace is a full screen with three visibility levels (Được chia sẻ was missing), up to three topics, counters and an idempotency key that survives a retry. The post form gained background colours, @mention suggestions, similar posts and the library hint, opens on Câu hỏi, and keeps its draft while a similar post is read. Post backgrounds are drawn in the feed and on the post, and shared Workspaces are no longer labelled Riêng tư. A test reads the web and Core API sources, so the two cannot drift apart unnoticed.
 - Core API error messages and fallback names say "Workspace" instead of "nhóm" for a knowledge space, matching both clients. Messages about group chats keep "nhóm".
 - The rest of the web app now says "Workspace" instead of "nhóm" for a knowledge space, finishing the rename started with the sidebar. Group chats in Tin nhắn keep "nhóm", and so do ordinary uses of the word ("Học nhóm", "nhóm lớp", "nhóm nghiên cứu").

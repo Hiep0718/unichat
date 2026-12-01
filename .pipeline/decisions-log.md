@@ -5211,3 +5211,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: `form-sync.test.ts` đọc mã web và Core API để bắt lệch. `tsc`, ESLint sạch, Jest 586 test qua; 18/18 phép thử phá mã bị bắt (hai phép lọt ở lần đầu đã được bổ sung test). Bản web của mobile chạy trên Chromium với API giả: 10/10 bước qua, đã xem ảnh ở 390 và 320 px. Chưa thử trên máy thật.
 - Thấy ở web, chưa sửa vì ngoài yêu cầu: ở 390 px chân hộp thoại tạo Workspace bị thanh điều hướng dưới che một phần (z-index 100 so với 110); đóng hộp thoại không xóa chủ đề đã chọn.
 - Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`, không chạy migration.
+
+## 2026-12-01 — Web: thu gọn khu lọc ở tab Khám phá
+
+- Bối cảnh: Người dùng báo khu tiêu đề, tìm kiếm và chủ đề ở tab Khám phá chiếm nhiều diện tích; 18 chủ đề chiếm ba hàng và đẩy thẻ Workspace xuống dưới.
+- Quyết định:
+  1. Bỏ tiêu đề và câu mô tả vì trùng với tab ngay phía trên; giữ `h3` cho trình đọc màn hình. Ô tìm kiếm và nút đổi kiểu xem chung một hàng ở mọi bề rộng.
+  2. Chủ đề nằm đúng một hàng, phần không vừa gom vào nút "N chủ đề khác" mở bảng chia theo lĩnh vực. Không đổi thành danh sách chọn, vì trang này cần cho thấy có những chủ đề gì.
+  3. Chủ đề đang chọn luôn nằm trên hàng, đứng cuối nếu vốn không vừa. Bảng nổi trên thẻ nên mở ra không làm nội dung xê dịch. Màn từ 380 px trở xuống nút rút thành "+N".
+  4. Phép chọn chủ đề nào vừa hàng tách thành hàm thuần `topicsOnRow`; bề rộng đo từ một bản sao ẩn. `toTopicBands` chuyển sang `workspace-topics.ts` để dùng chung với `TopicPicker`. Không thêm gói, không đổi API.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 763 test qua, build được. E2E mới `explore-topics.spec.ts` 15/15 qua ở 320, 390, 768, 1280, 1440 px, có axe ở nền sáng và tối, API giả. Từ đáy thanh tab tới thẻ đầu tiên còn 138 px. Chưa chạy lại các E2E khác. Mobile app không có khu lọc này nên không đổi.
+- Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`.
