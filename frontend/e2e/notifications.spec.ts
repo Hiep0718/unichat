@@ -1,0 +1,150 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+import { POSTS, installNotificationScenario } from './fixtures/notifications';
+
+import type { Locator, Page } from '@playwright/test';
+
+const SCREENSHOTS = process.env.NOTIFICATION_SCREENSHOTS;
+
+async function shoot(page: Page, name: string): Promise<void> {
+  if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/${name}.png` });
+}
+
+async function openOnDesktop(page: Page, path = '/workspaces', width = 1280): Promise<Locator> {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(path);
+  await page.getByRole('button', { name: /^Thông báo/ }).click({ timeout: 15_000 });
+  return page.getByRole('region', { name: 'Danh sách thông báo' });
+}
+
+async function openOnPhone(page: Page, width: number): Promise<Locator> {
+  await page.setViewportSize({ width, height: 780 });
+  await page.goto('/workspaces');
+  await page.getByRole('button', { name: /^Mở menu/ }).click({ timeout: 15_000 });
+  await page.getByRole('button', { name: /^Thông báo/ }).click();
+  return page.getByRole('dialog', { name: 'Danh sách thông báo' });
+}
+
+async function expectAccessible(page: Page, selector: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).include(selector).analyze();
+  expect(violations.map((violation) => `${violation.id}: ${violation.nodes[0]?.html}`)).toEqual([]);
+}
+
+test('should lead from a notification to its post and count it read', async ({ page }) => {
+  await installNotificationScenario(page);
+  const panel = await openOnDesktop(page);
+  await expect(panel).toContainText('Minh Anh đã bình luận bài viết của bạn: “Khi nào nên dùng B-Tree thay vì Hash index?”');
+  await shoot(page, 'desktop-panel');
+
+  await panel.getByRole('link', { name: /Minh Anh/ }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/feed/posts/${POSTS.first}\\?workspaceId=`));
+  await expect(page.getByRole('heading', { name: 'Bài thứ nhất' })).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Thông báo (2 chưa đọc)' })).toBeVisible();
+});
+
+test('should lead from one post straight to another', async ({ page }) => {
+  await installNotificationScenario(page);
+  const panel = await openOnDesktop(page);
+  await panel.getByRole('link', { name: /Minh Anh/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bài thứ nhất' })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Thông báo/ }).click();
+  await panel.getByRole('link', { name: /Trần Quốc Bảo/ }).click();
+
+  await expect(page.getByRole('heading', { name: 'Bài thứ hai' })).toBeVisible();
+});
+
+test('should bring the new comment into the post already on screen', async ({ page }) => {
+  const scenario = await installNotificationScenario(page);
+  const panel = await openOnDesktop(page);
+  await panel.getByRole('link', { name: /Minh Anh/ }).click();
+  await expect(page.getByText('Bình luận đầu tiên')).toBeVisible();
+  scenario.replies.push('Bình luận vừa tới');
+
+  await page.getByRole('button', { name: /^Thông báo/ }).click();
+  await panel.getByRole('link', { name: /Minh Anh/ }).click();
+
+  await expect(page.getByText('Bình luận vừa tới')).toBeVisible();
+});
+
+test('should keep a notification whose post is gone from leading anywhere', async ({ page }) => {
+  await installNotificationScenario(page);
+  const panel = await openOnDesktop(page);
+
+  await panel.getByRole('button', { name: /bạn không còn quyền xem/ }).click();
+
+  await expect(page).toHaveURL(/\/workspaces$/);
+  await expect(page.getByRole('button', { name: 'Thông báo (2 chưa đọc)' })).toBeVisible();
+});
+
+test('should offer to retry when the list does not load', async ({ page }) => {
+  const scenario = await installNotificationScenario(page);
+  scenario.listFails = true;
+  const panel = await openOnDesktop(page);
+  await expect(panel.getByRole('alert')).toContainText('Không tải được thông báo.', { timeout: 10_000 });
+  await expect(panel).not.toContainText('Chưa có thông báo nào');
+  await shoot(page, 'desktop-failed');
+
+  scenario.listFails = false;
+  await panel.getByRole('button', { name: 'Thử lại' }).click();
+
+  await expect(panel.getByRole('link', { name: /Minh Anh/ })).toBeVisible();
+});
+
+test('should mark everything read', async ({ page }) => {
+  await installNotificationScenario(page);
+  const panel = await openOnDesktop(page);
+
+  await panel.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }).click();
+
+  await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).toBeVisible();
+});
+
+for (const width of [320, 390, 767]) {
+  test(`should open notifications from the phone menu at ${width}px`, async ({ page }) => {
+    await installNotificationScenario(page);
+    const sheet = await openOnPhone(page, width);
+
+    await expect(sheet.getByRole('link', { name: /Minh Anh/ })).toBeVisible();
+    const box = await sheet.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+    // Clear of the bottom bar, whose items must not sit under the list.
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(780 - 58);
+    const markAll = await sheet.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }).boundingBox();
+    const close = await sheet.getByRole('button', { name: 'Đóng thông báo' }).boundingBox();
+    expect((markAll?.x ?? 0) + (markAll?.width ?? 0)).toBeLessThanOrEqual(close?.x ?? 0);
+    await shoot(page, `phone-${width}`);
+
+    await sheet.getByRole('link', { name: /Minh Anh/ }).click();
+
+    await expect(page.getByRole('heading', { name: 'Bài thứ nhất' })).toBeVisible();
+    await expect(sheet).toBeHidden();
+  });
+}
+
+test('should show the unread number on the phone menu button', async ({ page }) => {
+  await installNotificationScenario(page);
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto('/workspaces');
+
+  const menu = page.getByRole('button', { name: 'Mở menu Workspace và cài đặt (3 thông báo chưa đọc)' });
+  await expect(menu).toBeVisible({ timeout: 15_000 });
+  await expect(menu.locator('.notification-bell__badge')).toHaveText('3');
+  await shoot(page, 'phone-menu-badge');
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`should be accessible on the ${theme} theme`, async ({ page }) => {
+    await installNotificationScenario(page);
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    const panel = await openOnDesktop(page);
+    await expect(panel.getByRole('link', { name: /Minh Anh/ })).toBeVisible();
+    await shoot(page, `desktop-${theme}`);
+
+    await expectAccessible(page, '.notification-dropdown');
+  });
+}

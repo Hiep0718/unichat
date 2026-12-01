@@ -150,6 +150,14 @@ export interface NotificationResponse {
   payload: string;
   isRead: boolean;
   createdAt: string;
+  /** Who caused it; null when unknown. Absent from older servers, as are those below. */
+  actorName?: string | null;
+  /** The post to open; null when it is gone or the reader may no longer open it. */
+  discussionId?: string | null;
+  /** The comment it is about, or null when it is about the post itself. */
+  replyId?: string | null;
+  discussionTitle?: string | null;
+  workspaceName?: string | null;
 }
 
 /* ---------- Discussions ---------- */
