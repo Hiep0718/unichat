@@ -8,6 +8,7 @@ import { UCSkeletonList } from '../../src/components/uc-skeleton';
 import { useAuth } from '../../src/features/auth/auth-context';
 import { useToast } from '../../src/lib/toast-context';
 import { useRefocus } from '../../src/lib/use-refocus';
+import { useUnreadCount } from '../../src/features/notifications/use-notifications';
 import { workspaceApi } from '../../src/features/workspaces/workspace-api';
 import { WorkspaceItem } from '../../src/features/workspaces/workspace-types';
 import { WorkspaceHero } from '../../src/features/workspaces/components/workspace-hero';
@@ -40,6 +41,7 @@ function describeLoadFailure(reason: unknown): string {
 export default function WorkspaceTabScreen() {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const unreadCount = useUnreadCount();
   const [tab, setTab] = useState<WorkspaceTab>('mine');
   const [myWorkspaces, setMyWorkspaces] = useState<WorkspaceItem[]>([]);
   const [publicWorkspaces, setPublicWorkspaces] = useState<WorkspaceItem[]>([]);
@@ -153,7 +155,8 @@ export default function WorkspaceTabScreen() {
           workspaceCount={myWorkspaces.length}
           documentCount={totalDocuments}
           memberCount={totalMembers}
-          onNotifications={() => router.push('/(tabs)/feed' as any)}
+          unreadCount={unreadCount}
+          onNotifications={() => router.push('/notifications' as never)}
           onAccount={() => router.push('/(tabs)/account' as any)}
         />
 

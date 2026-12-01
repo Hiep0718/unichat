@@ -5,6 +5,7 @@ import { workspaceApi } from '../../src/features/workspaces/workspace-api';
 import WorkspaceTabScreen from '../../app/(tabs)/index';
 
 jest.mock('../../src/features/workspaces/workspace-api');
+jest.mock('../../src/features/notifications/use-notifications', () => ({ useUnreadCount: () => 0 }));
 jest.mock('../../src/features/chat/chat-api');
 jest.mock('../../src/lib/sse-client');
 jest.mock('../../src/features/auth/auth-context', () => ({

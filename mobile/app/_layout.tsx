@@ -61,6 +61,7 @@ export default function RootLayout() {
                 <Stack.Screen name="account" options={{ headerShown: false }} />
                 <Stack.Screen name="messages" options={{ headerShown: false }} />
                 <Stack.Screen name="post" options={{ headerShown: false }} />
+                <Stack.Screen name="notifications" options={{ headerShown: false }} />
               </Stack>
             </ToastProvider>
           </RealtimeProvider>

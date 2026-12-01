@@ -6,6 +6,7 @@ import { ApiError } from '../../../src/lib/api-error';
 import WorkspaceTabScreen from '../../../app/(tabs)/index';
 
 jest.mock('../../../src/features/workspaces/workspace-api');
+jest.mock('../../../src/features/notifications/use-notifications', () => ({ useUnreadCount: () => 0 }));
 jest.mock('../../../src/features/auth/auth-context', () => ({
   useAuth: () => ({
     user: { id: 'u1', email: 'sinhvien@hcmut.edu.vn', role: 'USER' },

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Notifications open what they are about. Pressing one on the web or the mobile app opens the post and marks it read, and it names the person, the post and the Workspace instead of "Có người trả lời bài thảo luận của bạn". `GET /notifications` gained `actorName`, `discussionId`, `replyId`, `discussionTitle` and `workspaceName`, looked up when the list is read and null once the post is deleted or the reader has left the Workspace, so a private post's title does not outlive access to it. No migration. Opening a notification about the post already on screen fetches its new comments without dropping a reply being written.
+- Notifications on phones: the mobile app has a "Thông báo" screen behind the bell of the Workspace tab (which used to open Bảng tin) with the unread number on the bell, and the web below 768 px has "Thông báo" in its menu, with the unread number on the Menu button.
 - Posts can be written on the mobile app. A "Tạo bài viết" button on Bảng tin and in each group (members only) opens a composer with the group, post type (Thông báo for owners and editors only), title, body and up to 10 attachments. If a file fails to upload the post is kept and the retry sends only the missing files; leaving with an unfinished draft asks first. Attachments go through XMLHttpRequest because Expo SDK 58's `fetch` refuses local files, and carry `filename*` so Vietnamese file names survive.
 - Members can leave a group: "Rời nhóm" in the group page's "…" menu, after a confirmation, backed by `DELETE /workspaces/{id}/members/me`. The owner of record is refused with 409, and the menu does not offer it to owners or to visitors of a public group.
 - Added hand-run SQL scripts for the Khám phá demo data in `infra/scripts/demo-data/`: removing the placeholder "ainhantao" group, seeding 14 public groups with topics, members and posts (12 seed users that cannot sign in, no documents), and removing that seed again. They are not Flyway migrations, so they never run on other environments.
@@ -39,6 +41,7 @@
 
 ### Fixed
 
+- A notification list that failed to load, or was still loading, said "Chưa có thông báo nào". It now says which, with a "Thử lại" button, and a failed "đánh dấu đã đọc" restores the unread mark and says so. `GET /notifications` with a limit of zero or less is held to 1 instead of failing.
 - The open web sidebar covered 192px of every page, because the content reserved only the resting 68px rail. The page now slides aside in step with the rail on hover, keyboard focus and while notifications are open, and returns when a destination is chosen. With less room left beside an open rail, the AI chat header no longer overlaps its own buttons and the Workspace greeting band is no longer cut off at its right edge.
 - The "Bắt đầu trò chuyện mới" button of an empty mobile chat history was white text on a light background and could not be seen; it now has the accent background.
 - The mobile app never showed a cover that a group had uploaded: it ignored `hasCover` and always drew a bundled picture. It now loads the cover through the authorised client on cards, the group page and the AI chat start screen.
