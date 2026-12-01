@@ -316,3 +316,16 @@ Private RAG response thêm nullable provider chứa model thực để tương t
 | POST | /reactions | Thành viên ACTIVE của nhóm chứa bài | `{targetType: DISCUSSION \| DISCUSSION_REPLY, targetId, reactionType}`. Chọn lại đúng loại đang có thì gỡ; chọn loại khác thì đổi loại ngay trên dòng cũ |
 
 Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người gọi không thuộc nhóm chứa bài đều trả **404** với cùng thông báo "Bài viết không tồn tại hoặc đã bị xóa", để không lộ bài nào tồn tại. Trước đây ai đăng nhập cũng thả được cảm xúc và đọc được số đếm của bài trong nhóm riêng tư nếu biết ID.
+
+## 15. Thông báo
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /notifications | Người đăng nhập, chỉ thông báo của mình | `limit` mặc định 20, giữ trong khoảng 1–50; mới trước |
+| GET | /notifications/unread-count | Người đăng nhập | `{unreadCount}` |
+| POST | /notifications/{id}/read | Chủ thông báo | 404 khi không tồn tại; thông báo của người khác thì không đổi gì |
+| POST | /notifications/read-all | Người đăng nhập | Đánh dấu trong 100 thông báo mới nhất |
+
+Mỗi thông báo gồm `{id, type, workspaceId, payload, isRead, createdAt, actorName, discussionId, replyId, discussionTitle, workspaceName}`. Năm trường cuối được tra lúc đọc danh sách chứ không lưu cùng thông báo. Cả năm đều `null` khi bài đã xóa, Workspace không còn ACTIVE, hoặc người nhận không còn là thành viên ACTIVE: thông báo sống lâu hơn quyền truy cập, nên không được giữ lại tiêu đề của bài trong Workspace riêng tư. `replyId` là `null` khi thông báo nói về chính bài viết; `actorName` là `null` khi tài khoản không còn.
+
+Backend hiện chỉ tạo hai loại: `DISCUSSION_REPLY` (gửi tác giả bài) và `MENTION`.
