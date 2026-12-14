@@ -144,6 +144,39 @@ for (const width of [320, 390, 767]) {
   });
 }
 
+/** Sides of the badge, its 2px ring included, that an ancestor cuts off. */
+function clippedSides(badge: Element): string[] {
+  const ring = 2;
+  const box = badge.getBoundingClientRect();
+  const clipped: string[] = [];
+  for (let parent = badge.parentElement; parent; parent = parent.parentElement) {
+    if (getComputedStyle(parent).overflow === 'visible') continue;
+    const edge = parent.getBoundingClientRect();
+    if (box.top - ring < edge.top) clipped.push(`top by ${parent.className}`);
+    if (box.right + ring > edge.right) clipped.push(`right by ${parent.className}`);
+  }
+  return clipped;
+}
+
+test('should show the whole unread badge in the sidebar, closed and open', async ({ page }) => {
+  const scenario = await installNotificationScenario(page);
+  const first = scenario.stored[0]!;
+  scenario.stored = Array.from({ length: 12 }, (_, index) => ({ ...first, id: `many-${index}` }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/workspaces');
+  const badge = page.locator('.side-nav .notification-bell__badge');
+  await expect(badge).toHaveText('9+', { timeout: 15_000 });
+
+  expect(await badge.evaluate(clippedSides)).toEqual([]);
+  await shoot(page, 'badge-closed');
+
+  await page.locator('.side-nav').hover();
+  await expect(page.locator('.side-nav')).toHaveCSS('width', '260px');
+  expect(await badge.evaluate(clippedSides)).toEqual([]);
+  await shoot(page, 'badge-open');
+});
+
 test('should show the unread number on the phone menu button', async ({ page }) => {
   await installNotificationScenario(page);
   await page.setViewportSize({ width: 390, height: 780 });

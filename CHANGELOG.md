@@ -26,6 +26,7 @@
 
 ### Changed
 
+- The unread number on the web sidebar's bell is shown whole. The bell button cut off its top edge, and its ring was page-white on the dark sidebar.
 - Calls count as activity in the Tin nhắn list on the web and the mobile app. A conversation moves to the top when a call in it ends, and its row shows the call ("Cuộc gọi nhỡ") and its time until someone writes again. Only messages counted before, so a row could show a message from weeks ago after a call made today. Conversation rows gained `lastCall`; both sides of a call are told to reload the list through `/user/queue/conversations`. No migration.
 - Calls in a web conversation show the day as well as the time ("Hôm nay, 14:28", "Hôm qua, 23:55", "30/10/2026, 23:55"). They showed only the time, so calls from different days could not be told apart.
 - The web notification panel stands 12px clear of the open sidebar. It used to measure the gap from the bell button, which left 1px, so the two looked stuck together.

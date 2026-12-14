@@ -7,6 +7,11 @@
   width: 100%;
 }
 
+/* Sidebar items clip what leaves their pill; the badge sits above its edge. */
+.notification-bell .side-nav__btn {
+  overflow: visible;
+}
+
 .notification-bell__badge {
   position: absolute;
   top: -5px;
@@ -28,8 +33,13 @@
   z-index: 2;
 }
 
-.side-nav__item--active .notification-bell__badge {
-  box-shadow: 0 0 0 2px var(--muc);
+/* The ring separates the badge from the bell by taking the colour behind it. */
+.side-nav .notification-bell__badge {
+  box-shadow: 0 0 0 2px var(--ray-nen);
+}
+
+.side-nav .side-nav__item:hover:not(.side-nav__item--active) .notification-bell__badge {
+  box-shadow: 0 0 0 2px var(--ray-noi);
 }
 
 @keyframes badgePop {

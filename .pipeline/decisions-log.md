@@ -5280,3 +5280,9 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   3. Máy chủ báo cả hai bên tải lại danh sách khi cuộc gọi kết thúc, qua `/user/queue/conversations` sẵn có. Web và mobile đều đang nghe kênh này nên không cần thêm kênh.
   4. Cuộc gọi nhỡ không cộng vào số chưa đọc.
 - **Kiểm chứng:** `ConversationListPostgresIT` mới (7 test) chưa chạy bằng Testcontainers vì Docker tắt; bản sao tạm qua 7/7 trên PostgreSQL 17 dùng một lần với đủ migration, rồi đã xóa.
+
+## 2026-12-14 — Web: chấm đỏ trên chuông bị che
+
+- **Nguyên nhân:** mục của thanh bên đặt `overflow: hidden`, còn chấm đỏ nhô lên trên mép nút nên bị xén; viền của chấm lấy màu nền trang thay vì màu thanh bên.
+- **Quyết định:** chỉ nút chuông được để tràn, các mục khác giữ nguyên; viền lấy màu thanh bên, hoặc màu rê chuột khi đang rê. Nhãn chữ tự cắt riêng nên không bị tràn.
+- **Kiểm chứng:** E2E đo chấm "9+" không bị phần tử cha nào xén, lúc thanh bên đóng và mở; đỏ trên code cũ.
