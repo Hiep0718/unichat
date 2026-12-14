@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.unichat.core.workchat.call.domain.Call;
 import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallRepository;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.ws.PresenceTracker;
 
 /**
@@ -80,6 +81,7 @@ public class AbandonedCallSweeper {
             call.finish(CallEndReason.CONNECTION_FAILED, now);
             events.publishEvent(new CallChangedEvent(call.getCallerId(), call));
             events.publishEvent(new CallChangedEvent(call.getCalleeId(), call));
+            events.publishEvent(new ConversationListChangedEvent(call.participants(), call.getConversationId()));
         });
 
         log.info("Ended {} call(s) a participant had left", abandoned.size());

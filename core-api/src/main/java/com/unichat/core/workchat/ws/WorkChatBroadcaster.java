@@ -54,7 +54,7 @@ public class WorkChatBroadcaster {
 
     /**
      * Tells people their conversation list changed when no message was sent —
-     * added to a group, removed from one, or it was renamed.
+     * added to a group, removed from one, it was renamed, or a call ended.
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onConversationListChanged(ConversationListChangedEvent event) {

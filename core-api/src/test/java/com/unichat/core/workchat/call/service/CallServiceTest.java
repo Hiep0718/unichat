@@ -8,11 +8,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -27,6 +30,7 @@ import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.call.domain.CallStatus;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.service.ConversationAccess;
 import com.unichat.core.workchat.ws.PresenceTracker;
@@ -153,6 +157,41 @@ class CallServiceTest {
         // Not the person who pressed it: their client already knows, and the
         // echo would race with their own teardown.
         assertEquals(HIGH, sent.getValue().recipientId());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CallEndReason.class, names = {"HUNG_UP", "DECLINED", "CONNECTION_FAILED"})
+    void shouldTellBothTheirConversationListChangedOnceTheCallIsOver(CallEndReason reason) {
+        Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+
+        switch (reason) {
+            case DECLINED -> service.decline(HIGH, ringing.getId());
+            case CONNECTION_FAILED -> service.reportFailed(LOW, ringing.getId());
+            default -> service.hangUp(LOW, ringing.getId());
+        }
+
+        // Including whoever ended it: the list is drawn from the server, and
+        // their own client has no other word that the call was recorded.
+        verify(events).publishEvent(new ConversationListChangedEvent(Set.of(LOW, HIGH), CONVERSATION));
+    }
+
+    @Test
+    void shouldTellBothListsAboutACallThatCouldNotRing() {
+        when(callRepository.hasLiveCall(HIGH)).thenReturn(true);
+
+        service.start(LOW, CONVERSATION, CallMedia.AUDIO);
+
+        verify(events).publishEvent(new ConversationListChangedEvent(Set.of(LOW, HIGH), CONVERSATION));
+    }
+
+    @Test
+    void shouldLeaveTheListsAloneWhileACallIsStillGoing() {
+        Call ringing = service.start(LOW, CONVERSATION, CallMedia.AUDIO);
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+        service.answer(HIGH, ringing.getId());
+
+        verify(events, never()).publishEvent(any(ConversationListChangedEvent.class));
     }
 
     @Test

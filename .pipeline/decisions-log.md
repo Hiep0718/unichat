@@ -5270,3 +5270,13 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 
 - **Vấn đề:** dòng cuộc gọi trong Tin nhắn chỉ có giờ, nên không biết cuộc gọi thuộc hôm nào.
 - **Quyết định:** ghi ngày ngay trên từng dòng (`formatDayAndTime`): hôm nay, hôm qua, còn lại là ngày/tháng/năm, tính theo ngày lịch của người đọc. Mobile đã có mốc ngày giữa các dòng nên không đổi.
+
+## 2026-12-14 — Danh sách trò chuyện tính cả cuộc gọi
+
+- **Vấn đề:** danh sách Tin nhắn chỉ tính tin nhắn. Vừa gọi xong mà dòng vẫn hiện tin cũ nhiều tuần trước và không lên đầu. Người dùng duyệt việc tính cả cuộc gọi.
+- **Quyết định:**
+  1. Thêm `lastCall` vào dòng danh sách thay vì ghi cuộc gọi vào `lastMessageAt`: không migration, cuộc gọi cũ cũng được tính, và `lastMessageAt` vẫn đúng nghĩa.
+  2. So theo lúc cuộc gọi bắt đầu, giống thứ tự trong khung trò chuyện. Cuộc đang đổ chuông hoặc đang nói chưa tính vì chưa có kết quả để ghi.
+  3. Máy chủ báo cả hai bên tải lại danh sách khi cuộc gọi kết thúc, qua `/user/queue/conversations` sẵn có. Web và mobile đều đang nghe kênh này nên không cần thêm kênh.
+  4. Cuộc gọi nhỡ không cộng vào số chưa đọc.
+- **Kiểm chứng:** `ConversationListPostgresIT` mới (7 test) chưa chạy bằng Testcontainers vì Docker tắt; bản sao tạm qua 7/7 trên PostgreSQL 17 dùng một lần với đủ migration, rồi đã xóa.

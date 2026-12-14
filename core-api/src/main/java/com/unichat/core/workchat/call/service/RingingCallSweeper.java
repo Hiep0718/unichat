@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.unichat.core.workchat.call.domain.Call;
 import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallRepository;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 
 /**
  * Gives up on calls nobody answered.
@@ -65,6 +66,7 @@ public class RingingCallSweeper {
             // the callee so a notification for a call that is over goes away.
             events.publishEvent(new CallChangedEvent(call.getCallerId(), call));
             events.publishEvent(new CallChangedEvent(call.getCalleeId(), call));
+            events.publishEvent(new ConversationListChangedEvent(call.participants(), call.getConversationId()));
         });
 
         log.debug("Gave up on {} unanswered call(s)", rungOut.size());

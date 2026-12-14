@@ -58,6 +58,20 @@ public interface CallRepository extends JpaRepository<Call, UUID> {
     /** One conversation's calls, newest first. */
     Page<Call> findByConversationIdOrderByStartedAtDesc(UUID conversationId, Pageable pageable);
 
+    /**
+     * The newest finished call of each conversation, for the conversation list.
+     *
+     * <p>A conversation nobody has called in has no entry.
+     */
+    @Query("""
+            SELECT c FROM Call c
+            WHERE c.conversationId IN :conversationIds
+              AND c.endedAt IS NOT NULL
+              AND c.startedAt = (SELECT MAX(x.startedAt) FROM Call x
+                                 WHERE x.conversationId = c.conversationId AND x.endedAt IS NOT NULL)
+            """)
+    List<Call> findLatestFinishedPerConversation(@Param("conversationIds") List<UUID> conversationIds);
+
     /** The live call between these two, if there is one. */
     @Query("""
             SELECT c FROM Call c

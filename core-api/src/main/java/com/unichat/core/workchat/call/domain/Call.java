@@ -2,6 +2,7 @@ package com.unichat.core.workchat.call.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -130,6 +131,11 @@ public class Call {
     /** Whether this person is one of the two on the call. */
     public boolean involves(UUID userId) {
         return callerId.equals(userId) || calleeId.equals(userId);
+    }
+
+    /** Both people on the call. */
+    public Set<UUID> participants() {
+        return Set.of(callerId, calleeId);
     }
 
     /** The other party, seen from one side. */

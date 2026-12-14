@@ -36,6 +36,11 @@ export interface Conversation {
   readonly participants: readonly ChatParticipant[];
   readonly lastMessage: string | null;
   readonly lastMessageAt: string | null;
+  /**
+   * Cuộc gọi đã xong mới nhất, khi sau nó chưa ai nhắn gì; null nếu không có.
+   * Máy chủ cũ không gửi trường này.
+   */
+  readonly lastCall?: CallHistoryEntry | null;
   readonly unreadCount: number;
   readonly hasAvatar: boolean;
 }

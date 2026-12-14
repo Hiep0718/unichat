@@ -283,9 +283,9 @@ Nhóm: tên tối đa 120 ký tự, tối đa 50 người kể cả người t�
 
 Gửi và đọc tin nhắn, cùng tệp đính kèm, dùng **chung** các route `/conversations/{id}/...` cho cả hai loại hội thoại.
 
-`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt` và `unreadCount`. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
+`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt`, `lastCall` và `unreadCount`. `lastCall` là cuộc gọi đã kết thúc mới nhất, cùng dạng với một dòng của `GET /conversations/{id}/calls`, và chỉ có khi nó bắt đầu sau tin nhắn cuối; ngược lại là `null`. Danh sách xếp theo hoạt động mới nhất, tính cả cuộc gọi đã kết thúc; cuộc đang đổ chuông hoặc đang nói thì chưa tính. `unreadCount` chỉ đếm tin nhắn. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
 
-Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, hoặc nhóm đổi ảnh. Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
+Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, nhóm đổi ảnh, hoặc một cuộc gọi vừa kết thúc (báo cho cả hai bên). Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
 
 ## 13. Hive generation và admission — ADR-028
 

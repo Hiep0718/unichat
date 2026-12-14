@@ -7,6 +7,8 @@
 import { fetchBlob, fetchJson } from '../../lib/api-client';
 import { uploadWithProgress } from '../../lib/upload-with-progress';
 
+import type { CallHistoryEntryDto } from '../calls/call-api';
+
 /** Someone the caller may start a conversation with. */
 export interface Contact {
   userId: string;
@@ -40,6 +42,11 @@ export interface Conversation {
   /** Null in a conversation nobody has written in yet. */
   lastMessage: string | null;
   lastMessageAt: string | null;
+  /**
+   * The newest finished call, when nothing has been written since; null
+   * otherwise. Absent from older servers.
+   */
+  lastCall?: CallHistoryEntryDto | null;
   unreadCount: number;
   /**
    * Whether the group has an uploaded picture to fetch. Always false for a

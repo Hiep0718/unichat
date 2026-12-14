@@ -15,6 +15,7 @@ import com.unichat.core.workchat.call.domain.Call;
 import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.service.ConversationAccess;
 import com.unichat.core.workchat.ws.PresenceTracker;
@@ -89,8 +90,7 @@ public class CallService {
         Call call = callRepository.save(Call.ring(conversationId, callerId, calleeId, media, now));
 
         if (refusal != null) {
-            call.finish(refusal, now);
-            publishTo(callerId, call);
+            finish(call, refusal, now, callerId);
             return call;
         }
 
@@ -113,8 +113,7 @@ public class CallService {
         Call call = require(callId);
         stateMachine.requireCanDecline(call, calleeId);
 
-        call.finish(CallEndReason.DECLINED, Instant.now());
-        publishTo(call.getCallerId(), call);
+        finish(call, CallEndReason.DECLINED, Instant.now(), call.getCallerId());
         return call;
     }
 
@@ -128,8 +127,7 @@ public class CallService {
         Call call = require(callId);
         stateMachine.requireCanHangUp(call, actorId);
 
-        call.finish(CallEndReason.HUNG_UP, Instant.now());
-        publishTo(call.otherParty(actorId), call);
+        finish(call, CallEndReason.HUNG_UP, Instant.now(), call.otherParty(actorId));
         return call;
     }
 
@@ -144,8 +142,7 @@ public class CallService {
         Call call = require(callId);
         stateMachine.requireCanHangUp(call, actorId);
 
-        call.finish(CallEndReason.CONNECTION_FAILED, Instant.now());
-        publishTo(call.otherParty(actorId), call);
+        finish(call, CallEndReason.CONNECTION_FAILED, Instant.now(), call.otherParty(actorId));
         return call;
     }
 
@@ -185,6 +182,16 @@ public class CallService {
     private Call require(UUID callId) {
         return callRepository.findById(callId)
                 .orElseThrow(() -> new NotFoundError("Không tìm thấy cuộc gọi"));
+    }
+
+    /**
+     * Ends a call and says so: to one side about the call itself, and to both
+     * about their conversation list, where it is now the latest activity.
+     */
+    private void finish(Call call, CallEndReason reason, Instant now, UUID recipientId) {
+        call.finish(reason, now);
+        publishTo(recipientId, call);
+        events.publishEvent(new ConversationListChangedEvent(call.participants(), call.getConversationId()));
     }
 
     private void publishTo(UUID recipientId, Call call) {

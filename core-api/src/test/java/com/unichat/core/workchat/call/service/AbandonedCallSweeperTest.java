@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.call.domain.CallStatus;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.ws.PresenceTracker;
 
 class AbandonedCallSweeperTest {
@@ -80,6 +82,8 @@ class AbandonedCallSweeperTest {
         assertEquals(CallStatus.FAILED, call.getStatus());
         verify(events).publishEvent(new CallChangedEvent(callee, call));
         verify(events).publishEvent(new CallChangedEvent(caller, call));
+        verify(events).publishEvent(new ConversationListChangedEvent(
+                Set.of(caller, callee), call.getConversationId()));
     }
 
     @Test
