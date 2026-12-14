@@ -54,6 +54,70 @@ for (const [list, path] of [['Bảng tin', '/feed?sort=MINE'], ['a Workspace', `
   });
 }
 
+test('should show the post at once and fetch its comments without waiting for it', async ({ page }) => {
+  // Arrange: a server that does not answer for the post.
+  await open(page, '/feed');
+  const asked: string[] = [];
+  await page.route(/\/discussions\/[0-9a-f-]{36}$/, () => { asked.push('post'); });
+  await page.route(/\/discussions\/[0-9a-f-]{36}\/replies$/, (route) => { asked.push('replies'); return route.fallback(); });
+  const comments = card(page, 'Câu hỏi số 2').getByRole('button', { name: /bình luận/ });
+
+  // Act, Assert: resting on the button is enough to ask for the comments.
+  await comments.hover();
+  await expect.poll(() => asked).toEqual(['replies']);
+
+  // Act
+  await comments.click();
+
+  // Assert: everything is there, with the comments asked for once.
+  await expect(post(page).getByRole('heading', { name: 'Câu hỏi số 2' })).toBeVisible();
+  await expect(post(page).getByText('Bình luận số 1', { exact: true })).toBeVisible();
+  await expect(post(page).getByPlaceholder('Viết bình luận…')).toBeFocused();
+  expect(asked.filter((what) => what === 'replies')).toHaveLength(1);
+  expect(asked).toContain('post');
+});
+
+test('should not move the post when its comments arrive', async ({ page }) => {
+  await open(page, '/feed');
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => { answer = resolve; });
+  await page.route(/\/replies$/, async (route) => { await held; await route.fallback(); });
+  await card(page, 'Câu hỏi số 2').getByRole('button', { name: /bình luận/ }).click();
+  await expect(post(page).getByRole('status', { name: 'Đang tải bình luận' })).toBeVisible();
+  await shoot(page, 'waiting');
+  const before = (await post(page).boundingBox())!;
+
+  answer();
+  await expect(post(page).getByText('Bình luận số 1', { exact: true })).toBeVisible();
+
+  const after = (await post(page).boundingBox())!;
+  expect([after.x, after.y, after.width]).toEqual([before.x, before.y, before.width]);
+});
+
+for (const [list, path] of [['Bảng tin', '/feed'], ['a Workspace', `/workspaces/${WORKSPACE}/discussions`]] as const) {
+  for (const width of [1280, 1536, 1920]) {
+    test(`should rise over its card on ${list} at ${width}px`, async ({ page }) => {
+      await open(page, path, width);
+      const source = card(page, 'Câu hỏi số 2');
+      await source.getByRole('button', { name: /bình luận/ }).click();
+      await expect(post(page)).toBeVisible();
+      await shoot(page, `place-${list === 'Bảng tin' ? 'feed' : 'workspace'}-${width}`);
+
+      const [from, to] = [(await source.boundingBox())!, (await post(page).boundingBox())!];
+
+      expect(Math.abs(from.x - to.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(from.width - to.width)).toBeLessThanOrEqual(1);
+
+      // Follows the column when the window changes size.
+      await page.setViewportSize({ width: width - 120, height: 800 });
+      await expect.poll(async () => {
+        const [card2, post2] = [(await source.boundingBox())!, (await post(page).boundingBox())!];
+        return Math.abs(card2.x - post2.x) + Math.abs(card2.width - post2.width);
+      }).toBeLessThanOrEqual(1);
+    });
+  }
+}
+
 test('should show a new comment in the thread and on the card', async ({ page }) => {
   await open(page, '/feed');
   await card(page, 'Câu hỏi số 2').getByRole('button', { name: /bình luận/ }).click();

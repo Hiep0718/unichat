@@ -21,11 +21,11 @@ import { PostOwnerMenu } from './post-owner-menu';
 import { PostReaders } from './post-readers';
 import { ReactionBar } from './reaction-bar';
 
-import type { DiscussionResponse } from '../community-api';
 import type { PostPatch } from '../post-changes';
+import type { KnownPost } from '../post-preload';
 
 interface PostArticleProps {
-  readonly post: DiscussionResponse;
+  readonly post: KnownPost;
   readonly onChange: (patch: PostPatch) => void;
   readonly onDeleted: () => void;
 }
@@ -33,7 +33,7 @@ interface PostArticleProps {
 type PostActions = ReturnType<typeof usePostActions>;
 
 interface PostPartProps {
-  readonly post: DiscussionResponse;
+  readonly post: KnownPost;
   readonly actions: PostActions;
 }
 
@@ -48,7 +48,7 @@ const LABEL_TEXT: Readonly<Record<string, string>> = {
  * so a failed load never registers a false read, and only for announcements:
  * on a question the author wants answers, not a list of who looked.
  */
-function useReadReceipt(post: DiscussionResponse): number {
+function useReadReceipt(post: KnownPost): number {
   const [recorded, setRecorded] = useState(0);
   const { id, workspaceId, label } = post;
   useEffect(() => {
@@ -87,7 +87,7 @@ function PostByline({ post, actions }: PostPartProps) {
   );
 }
 
-function PostContent({ post }: { readonly post: DiscussionResponse }) {
+function PostContent({ post }: { readonly post: KnownPost }) {
   return (
     <>
       <h3 className="post-article__title">{post.title}</h3>
@@ -107,13 +107,13 @@ function PostActionRow({ post, actions, onChange }: PostPartProps & Pick<PostArt
   return (
     <div className="post-article__actions">
       <ReactionBar targetType="DISCUSSION" targetId={post.id} summary={post.reactions} onChange={(reactions) => onChange({ reactions })} />
-      <span className="post-article__stat"><Icon name="visibility" size={17} /> {post.viewCount} lượt xem</span>
+      <span className="post-article__stat"><Icon name="visibility" size={17} /> {post.viewCount ?? '…'} lượt xem</span>
       <button type="button" className="post-article__action" aria-pressed={post.isBookmarked} disabled={actions.busy} onClick={() => void actions.toggleSave()}>
         <Icon name={post.isBookmarked ? 'bookmark' : 'bookmark_border'} size={17} />
         {post.isBookmarked ? 'Đã lưu' : 'Lưu'}
       </button>
       {canPin && (
-        <button type="button" className="post-article__action" aria-pressed={post.pinned} disabled={actions.busy} onClick={() => void actions.togglePin()}>
+        <button type="button" className="post-article__action" aria-pressed={post.pinned ?? false} disabled={actions.busy || post.pinned === undefined} onClick={() => void actions.togglePin()}>
           <Icon name={post.pinned ? 'push_pin' : 'keep'} size={17} />
           {post.pinned ? 'Bỏ ghim' : 'Ghim'}
         </button>

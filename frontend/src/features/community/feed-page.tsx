@@ -20,6 +20,7 @@ import {
 } from './feed-api';
 import { applyPostChange, usePostChanges } from './post-changes';
 import { useOpenPost } from './post-link';
+import { POST_COLUMN } from './use-post-column';
 import { CreatePostModal } from './components/create-post-modal';
 import { FeedHeader } from './components/feed-header';
 import { FeedList } from './components/feed-list';
@@ -182,7 +183,7 @@ export function FeedPage() {
           ))}
         </nav>
 
-        <div className="feed-page__main">
+        <div className="feed-page__main" {...POST_COLUMN}>
           {isSearching ? (
             <SearchResults
               query={query}

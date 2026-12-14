@@ -27,6 +27,7 @@
 
 ### Changed
 
+- An open post on the web shows at once. Its text comes from the card it was opened from and is refreshed behind the scenes, its comments are asked for as soon as the pointer rests on the button, and grey shapes hold their place until they arrive; it used to load the post, then the comments, one after the other. It also sits exactly over the column of posts, as wide as the card, instead of a little off to the side in the middle of the screen.
 - A post on the web opens in a dialog over the page, as on Facebook, instead of on a page of its own. Pressing its comments, title or text, or a notification about it, raises the post with the page dimmed behind; closing it gives the reader back their place in the list, whose card already shows the new comment, reaction or edit. `/feed/posts/{id}` links still work and open over Bảng tin.
 - The web sidebar has softer corners. Its right edge, the frame around the open Workspace and the account card are rounded, and the rows in that frame sit inside it instead of covering its corners.
 - Opening the web sidebar no longer moves the Workspace page up and down while it narrows. Cards keep their height, the suggestions in the greeting band stay on one line, and the slide eases out more gently.
@@ -58,6 +59,7 @@
 
 ### Fixed
 
+- A comment sent before the others had finished loading no longer disappears from the open post.
 - Answering or declining a call stops it in the same person's other tabs and devices. `/user/queue/calls` told only the caller, so the others went on showing the incoming call.
 - The title band and side columns of the web Bảng tin stay put while the posts scroll. They used to move 16px before sticking, a twitch at the start and end of every scroll.
 - The web Bảng tin and a Workspace's posts scroll smoothly. The ring around a card faded in as the pointer passed over it, repainting the whole column on each frame, and a post's picture had no size until it was scrolled to, so the page grew under the reader. The ring now appears at once and the picture keeps its 220px from the start.

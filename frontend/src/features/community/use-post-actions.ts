@@ -4,8 +4,8 @@ import { deleteDiscussion, setPostPinned, updateDiscussion } from './community-a
 import { toggleBookmark } from './feed-api';
 import { publishPostChange } from './post-changes';
 
-import type { DiscussionResponse } from './community-api';
 import type { PostPatch } from './post-changes';
+import type { KnownPost } from './post-preload';
 
 /**
  * What a reader, the author or a moderator can do to an open post.
@@ -14,7 +14,7 @@ import type { PostPatch } from './post-changes';
  * @param onDeleted called once the post is gone
  */
 export function usePostActions(
-  post: DiscussionResponse, change: (patch: PostPatch) => void, onDeleted: () => void,
+  post: KnownPost, change: (patch: PostPatch) => void, onDeleted: () => void,
 ) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);

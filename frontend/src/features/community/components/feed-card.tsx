@@ -12,6 +12,7 @@ import { Icon } from '../../../components/icon';
 import { formatRelativeTime } from '../../../lib/format-time';
 import type { FeedPostResponse } from '../feed-api';
 import { publishPostChange } from '../post-changes';
+import { cancelPreload, preloadRepliesSoon, rememberPost } from '../post-preload';
 import { hasResolutionState, resolveAnswerStatus } from './answer-status';
 import { toPlainPreview } from './plain-preview';
 import { ReactionBar } from './reaction-bar';
@@ -78,6 +79,10 @@ export function FeedCard({
   const preview = toPlainPreview(post.body);
   const isQuestion = hasResolutionState(post.label);
   const status = resolveAnswerStatus(post.replyCount, post.acceptedReplyId !== null);
+  const open = (commenting: boolean) => {
+    rememberPost(post);
+    onOpen(commenting);
+  };
 
   return (
     <article className={`feed-card ${pinned ? 'feed-card--pinned' : ''}`}>
@@ -140,7 +145,7 @@ export function FeedCard({
         className="feed-card__title-btn"
         aria-labelledby={titleId}
         aria-haspopup="dialog"
-        onClick={() => onOpen(false)}
+        onClick={() => open(false)}
       >
         <h3 id={titleId} className="feed-card__title">{post.title}</h3>
         {!post.backgroundKey && preview && (
@@ -155,7 +160,7 @@ export function FeedCard({
       )}
 
       {post.hasAiAnswer && (
-        <AssistantAnsweredStrip onView={() => onOpen(false)} />
+        <AssistantAnsweredStrip onView={() => open(false)} />
       )}
 
       {post.attachments?.length > 0 && (
@@ -179,7 +184,9 @@ export function FeedCard({
           type="button"
           className="feed-card__replies"
           aria-haspopup="dialog"
-          onClick={() => onOpen(true)}
+          onPointerEnter={() => preloadRepliesSoon(post.workspaceId, post.id)}
+          onPointerLeave={cancelPreload}
+          onClick={() => open(true)}
         >
           <Icon name="chat_bubble_outline" size={16} />
           {post.replyCount} bình luận

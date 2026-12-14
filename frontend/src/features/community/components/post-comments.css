@@ -20,6 +20,44 @@
   color: var(--color-on-surface-variant);
 }
 
+.post-comments__placeholders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 0 14px;
+}
+
+/* The face and the bubble of a comment, without the words. */
+.post-comments__placeholder {
+  display: flex;
+  gap: 10px;
+  animation: post-comments-wait 1.2s ease-in-out infinite alternate;
+}
+
+.post-comments__placeholder span {
+  width: min(360px, 70%);
+  height: 52px;
+  border-radius: var(--radius-xl);
+  background: var(--ws-chip);
+}
+
+.post-comments__placeholder span:first-child {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+@keyframes post-comments-wait {
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-comments__placeholder {
+    animation: none;
+  }
+}
+
 .post-comments__error {
   display: flex;
   align-items: center;

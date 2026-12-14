@@ -10,9 +10,11 @@ import { Icon } from '../../components/icon';
 import { PostArticle } from './components/post-article';
 import { PostComments } from './components/post-comments';
 import { usePost } from './use-post';
+import { usePostColumn } from './use-post-column';
 
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import type { OpenPostAddress } from './post-link';
+import type { PostPlace } from './use-post-column';
 import './post-dialog.css';
 
 interface PostDialogProps extends OpenPostAddress {
@@ -49,6 +51,10 @@ function keepTabInside(event: ReactKeyboardEvent<HTMLElement>): void {
   (event.shiftKey ? last : first)?.focus();
 }
 
+/** Hands the place over the column of posts to the stylesheet. */
+const placed = (place: PostPlace): CSSProperties =>
+  ({ '--post-left': `${place.left}px`, '--post-width': `${place.width}px` }) as CSSProperties;
+
 function PostDialogContent({ postId, workspaceId, commenting, onClose, titleId }: PostDialogProps & { readonly titleId: string }) {
   const { post, error, change } = usePost(workspaceId, postId);
   const reportCount = useCallback((replyCount: number) => change({ replyCount }), [change]);
@@ -62,13 +68,13 @@ function PostDialogContent({ postId, workspaceId, commenting, onClose, titleId }
         </button>
       </header>
       <div className="post-dialog__scroll">
-        {error && <p className="post-dialog__state" role="alert">{error}</p>}
+        {error && <p className={post ? 'post-dialog__stale' : 'post-dialog__state'} role="alert">{error}</p>}
         {!error && !post && <p className="post-dialog__state" role="status">Đang tải bài viết…</p>}
         {post && (
           <>
             <PostArticle post={post} onChange={change} onDeleted={onClose} />
             <PostComments workspaceId={post.workspaceId} discussionId={post.id} postAuthorId={post.authorId}
-              acceptedReplyId={post.acceptedReplyId} autoFocus={commenting}
+              acceptedReplyId={post.acceptedReplyId} expectedCount={post.replyCount} autoFocus={commenting}
               onReplyCountChange={reportCount} onAcceptedReplyChange={reportAccepted} />
           </>
         )}
@@ -82,7 +88,11 @@ export function PostDialog(props: PostDialogProps) {
   const { onClose } = props;
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, []);
+  const place = usePostColumn();
+  useEffect(() => {
+    // The comment box may have the caret by now, and keeps it.
+    if (!dialog.current?.contains(document.activeElement)) dialog.current?.focus({ preventScroll: true });
+  }, []);
   useEscape(dialog, onClose);
 
   /** A press beside the post closes it, unless that would lose written text. */
@@ -93,7 +103,8 @@ export function PostDialog(props: PostDialogProps) {
   };
 
   return (
-    <div className="post-dialog-backdrop" role="presentation" onMouseDown={pressBackdrop}>
+    <div className={`post-dialog-backdrop ${place ? 'post-dialog-backdrop--placed' : ''}`}
+      style={place ? placed(place) : undefined} role="presentation" onMouseDown={pressBackdrop}>
       <div ref={dialog} className="post-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}
         tabIndex={-1} onKeyDown={keepTabInside}>
         <PostDialogContent {...props} titleId={titleId} />

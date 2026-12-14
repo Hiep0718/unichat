@@ -12,11 +12,12 @@ import { groupByParent, orderRoots } from '../comment-thread';
 import { MyAvatar } from './my-avatar';
 import { ReplyForm } from './reply-form';
 import { ReplyThread } from './reply-thread';
-import { addReply, fetchReplies } from '../community-api';
+import { addReply } from '../community-api';
 import { acceptReply, clearAcceptedReply } from '../feed-api';
 import { useAuth } from '../../auth/auth-context';
 import { useAiReplyWatch } from '../use-ai-reply-watch';
 import { mentionsAi } from '../await-ai-reply';
+import { takeReplies } from '../post-preload';
 
 import type { ReplyResponse } from '../community-api';
 import './post-comments.css';
@@ -28,6 +29,8 @@ interface PostCommentsProps {
   readonly postAuthorId: string;
   /** The reply already accepted, null while the question is open. */
   readonly acceptedReplyId: string | null;
+  /** How many comments the post is said to have, while they are loading. */
+  readonly expectedCount?: number;
   /** Puts the caret in the comment box as soon as it is drawn. */
   readonly autoFocus?: boolean;
   /** Reported once loaded and after every new comment, so the count is true. */
@@ -36,12 +39,27 @@ interface PostCommentsProps {
   readonly onAcceptedReplyChange?: (replyId: string | null) => void;
 }
 
+/** Comments stood in for while loading; more would mostly be out of sight. */
+const MAX_PLACEHOLDERS = 3;
+
+/** Holds the room of the comments on their way, so little moves when they come. */
+function CommentPlaceholders({ count }: { readonly count: number }) {
+  return (
+    <div className="post-comments__placeholders" role="status" aria-label="Đang tải bình luận">
+      {Array.from({ length: Math.min(count, MAX_PLACEHOLDERS) }, (_, index) => (
+        <div key={index} className="post-comments__placeholder" aria-hidden="true"><span /><span /></div>
+      ))}
+    </div>
+  );
+}
+
 /** Renders the thread, and under it the box for writing a comment. */
 export function PostComments({
   workspaceId,
   discussionId,
   postAuthorId,
   acceptedReplyId,
+  expectedCount = 1,
   autoFocus = false,
   onReplyCountChange,
   onAcceptedReplyChange,
@@ -59,10 +77,11 @@ export function PostComments({
 
   useEffect(() => {
     let cancelled = false;
-    fetchReplies(workspaceId, discussionId)
+    takeReplies(workspaceId, discussionId)
       .then((data) => {
         if (cancelled) return;
-        setReplies(data);
+        // A comment sent while these were loading may not be among them.
+        setReplies((sent) => [...data, ...sent.filter((reply) => !data.some((known) => known.id === reply.id))]);
         setLoaded(true);
       })
       .catch(() => {
@@ -137,10 +156,10 @@ export function PostComments({
 
   return (
     <section className="post-comments" aria-label="Bình luận">
-      {loading ? (
-        <p className="post-comments__state">Đang tải bình luận...</p>
-      ) : rootReplies.length === 0 ? (
-        <p className="post-comments__state">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+      {loading && expectedCount > 0 && <CommentPlaceholders count={expectedCount} />}
+      {rootReplies.length === 0 ? (
+        (loaded || (loading && expectedCount === 0))
+          && <p className="post-comments__state">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
       ) : (
         <div ref={listRef} className="post-comments__list">
           {rootReplies.map((reply) => (

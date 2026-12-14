@@ -58,7 +58,7 @@ describe('PostDialog', () => {
     openPost('reader');
 
     expect(await screen.findByRole('dialog', { name: 'Bài viết của Minh Anh' })).toBeInTheDocument();
-    expect(communityApi.markPostRead).toHaveBeenCalledExactlyOnceWith('w1', 'p1');
+    await waitFor(() => expect(communityApi.markPostRead).toHaveBeenCalledExactlyOnceWith('w1', 'p1'));
   });
 
   it('should let the author edit in place, keeping the colour of the post', async () => {

@@ -5415,3 +5415,16 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. Core API báo `/user/queue/calls` cho cả người được gọi khi nghe hoặc từ chối. Trước đây chỉ báo người gọi nên tab hoặc thiết bị khác của họ vẫn hiện cuộc gọi đến, có chuông thì sẽ reo suốt cuộc nói chuyện. Chuông cũng tự ngừng sau 60 giây, lâu hơn giờ chờ của server.
 - Kiểm chứng: Core API `mvnw verify` 698 test đạt (chưa chạy `*PostgresIT`); `tsc -b`, ESLint sạch; Vitest 864/864; Playwright 65/65 ở sáu tệp liên quan, gồm 3 ca mới trong `e2e/call-ringtone.spec.ts` đo âm thanh thật trong Chromium. Chưa thử cuộc gọi thật giữa hai tài khoản.
 - Ranh giới: Không migration, không gói mới. Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-14 — Web: hộp bài viết mở ngay và khít cột bài
+
+Người dùng báo: bấm bình luận ở Bảng tin thì hộp bài tải lâu, và hộp lệch so với bài viết phía sau.
+
+- **Nguyên nhân chậm:** hộp tải bài xong mới bắt đầu tải bình luận, trong lúc đó không hiện gì. Đo được khoảng 55 ms cho mỗi lượt tới cơ sở dữ liệu; đọc code đếm được chừng 10 lượt cho bài và 6 lượt cho bình luận. Chưa đo thời gian thật khi đã đăng nhập.
+- **Cách sửa:** hộp lấy nội dung sẵn có trên thẻ để hiện ngay rồi cập nhật bằng bản của máy chủ (`post-preload.ts`, `use-post.ts`). Bình luận được hỏi khi con trỏ dừng 80 ms trên nút, dùng một lần, quá 15 giây thì bỏ. Mở từ thông báo hoặc đường link (không có thẻ) thì bài và bình luận tải song song. Mã của hộp được tải sẵn 2 giây sau khi đăng nhập.
+- **Quyền xem:** nội dung từ thẻ chỉ giữ trong bộ nhớ, chỉ một bài, và bỏ khi đổi phiên đăng nhập. Máy chủ trả 403 hoặc 404 thì bài bị gỡ khỏi hộp. Không tải trước chính bài viết vì việc đó làm tăng lượt xem.
+- **Căn vị trí:** hai cột bên không bằng nhau nên giữa màn hình không phải giữa cột bài. Hộp nằm khít cột bài và rộng bằng thẻ, theo cả khi đổi cỡ cửa sổ. Thử giới hạn 880px trước nhưng trong Workspace hộp bị thụt hai bên nên bỏ; chữ của bài vẫn tối đa 860px một dòng.
+- **Sửa kèm:** gửi bình luận khi danh sách chưa tải xong thì bình luận đó bị danh sách ghi đè.
+- Không đổi máy chủ.
+
+Người dùng đã duyệt commit và push nhánh.

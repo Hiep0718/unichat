@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { invalidateSession } from '../../../lib/session-store';
 import { PostComments } from './post-comments';
 import * as communityApi from '../community-api';
 import * as authContext from '../../auth/auth-context';
@@ -28,6 +29,8 @@ function signedInAs(userId: string) {
 }
 
 beforeEach(() => signedInAs('someone-else'));
+// Comments asked for in one test are not handed to the next.
+beforeEach(() => invalidateSession());
 
 const reply: ReplyResponse = {
   id: 'r1',
@@ -73,7 +76,7 @@ describe('PostComments', () => {
     Element.prototype.scrollIntoView = scrollIntoView;
     renderThread({ onReplyCountChange });
     await screen.findByText('Thử EXPLAIN ANALYZE xem');
-    expect(onReplyCountChange).toHaveBeenLastCalledWith(1);
+    await waitFor(() => expect(onReplyCountChange).toHaveBeenLastCalledWith(1));
 
     // Act
     fireEvent.change(screen.getByPlaceholderText(/Viết bình luận/), { target: { value: 'Mình cũng gặp' } });
@@ -81,8 +84,46 @@ describe('PostComments', () => {
 
     // Assert
     expect(await screen.findByText('Mình cũng gặp')).toBeInTheDocument();
-    expect(onReplyCountChange).toHaveBeenLastCalledWith(2);
+    await waitFor(() => expect(onReplyCountChange).toHaveBeenLastCalledWith(2));
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+  });
+
+  it('should hold the room of the comments on their way, and not claim there are none', async () => {
+    vi.spyOn(communityApi, 'fetchReplies').mockReturnValue(new Promise(() => undefined));
+
+    const { container } = renderThread({ expectedCount: 12 });
+
+    expect(screen.getByRole('status', { name: 'Đang tải bình luận' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.post-comments__placeholder')).toHaveLength(3);
+    expect(screen.queryByText(/Chưa có bình luận nào/)).not.toBeInTheDocument();
+  });
+
+  it('should say at once that a post without comments has none', () => {
+    vi.spyOn(communityApi, 'fetchReplies').mockReturnValue(new Promise(() => undefined));
+
+    renderThread({ expectedCount: 0 });
+
+    expect(screen.getByText(/Chưa có bình luận nào/)).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Đang tải bình luận' })).not.toBeInTheDocument();
+  });
+
+  it('should keep a comment sent before the others had loaded', async () => {
+    // Arrange
+    let arrive: (replies: ReplyResponse[]) => void = () => undefined;
+    vi.spyOn(communityApi, 'fetchReplies').mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+    vi.spyOn(communityApi, 'addReply').mockResolvedValue({ ...reply, id: 'r2', body: 'Mình cũng gặp' });
+    Element.prototype.scrollIntoView = vi.fn();
+    renderThread();
+    fireEvent.change(screen.getByPlaceholderText(/Viết bình luận/), { target: { value: 'Mình cũng gặp' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi bình luận' }));
+    await screen.findByText('Mình cũng gặp');
+
+    // Act
+    arrive([reply]);
+
+    // Assert
+    expect(await screen.findByText(reply.body)).toBeInTheDocument();
+    expect(screen.getByText('Mình cũng gặp')).toBeInTheDocument();
   });
 
   it('should report no count when the comments cannot be loaded', async () => {
@@ -191,7 +232,8 @@ describe('PostComments layout', () => {
 
     // Assert: a status that says why, with no author line and nothing to
     // like or reply to.
-    expect(await screen.findByRole('status')).toHaveTextContent('dịch vụ AI đang quá tải');
+    await screen.findByText(reply.body);
+    expect(screen.getByRole('status')).toHaveTextContent('dịch vụ AI đang quá tải');
     expect(screen.queryByText('Trợ lý AI')).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Trả lời' })).toHaveLength(1);
   });

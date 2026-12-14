@@ -5,8 +5,9 @@
   inset: 0;
   z-index: 200;
   display: grid;
-  place-items: center;
-  padding: 24px 16px;
+  /* Held at the top, so the post does not jump when its comments arrive. */
+  place-items: start center;
+  padding: max(24px, 5vh) 16px 24px;
   background: rgb(10 13 20 / 62%);
   animation: post-dialog-fade 0.16s ease;
 }
@@ -23,6 +24,17 @@
   background: var(--ws-card);
   box-shadow: var(--shadow-xl);
   outline: none;
+}
+
+/* Over the column of posts behind, as wide as the card it opened from. */
+.post-dialog-backdrop--placed {
+  justify-items: start;
+  padding-right: 0;
+  padding-left: var(--post-left);
+}
+
+.post-dialog-backdrop--placed .post-dialog {
+  width: var(--post-width);
 }
 
 .post-dialog__header {
@@ -81,6 +93,12 @@
   color: var(--ws-ink-soft);
   font: var(--font-body-md);
   text-align: center;
+}
+
+.post-dialog__stale {
+  margin: 0;
+  color: var(--ws-ink-soft);
+  font: var(--font-label-md);
 }
 
 /* ── The post ───────────────────────────────────────────── */
@@ -174,6 +192,8 @@
 .post-article__body {
   font: var(--font-body-md);
   font-size: 15.5px;
+  /* Longer lines are hard to follow, as on the card. */
+  max-width: 860px;
   color: var(--color-on-surface);
   line-height: 1.65;
   overflow-wrap: anywhere;
