@@ -4,6 +4,7 @@
 
 ### Added
 
+- Calls on the web ring. The person being called hears a chime and the caller hears the ringback tone until the call is answered, declined or given up. A browser keeps a page silent until something on it has been pressed, so a call that arrives before that starts to sound at the first press.
 - Notifications quote the comment they are about, on the web and the mobile app, so several comments on one post can be told apart. `GET /notifications` gained `replyExcerpt`: the comment's first 140 characters as plain text, looked up when the list is read and null under the same conditions as the post's title. No migration, and existing notifications show it too.
 - Notifications open what they are about. Pressing one on the web or the mobile app opens the post and marks it read, and it names the person, the post and the Workspace instead of "Có người trả lời bài thảo luận của bạn". `GET /notifications` gained `actorName`, `discussionId`, `replyId`, `discussionTitle` and `workspaceName`, looked up when the list is read and null once the post is deleted or the reader has left the Workspace, so a private post's title does not outlive access to it. No migration. Opening a notification about the post already on screen fetches its new comments without dropping a reply being written.
 - Notifications on phones: the mobile app has a "Thông báo" screen behind the bell of the Workspace tab (which used to open Bảng tin) with the unread number on the bell, and the web below 768 px has "Thông báo" in its menu, with the unread number on the Menu button.
@@ -57,6 +58,7 @@
 
 ### Fixed
 
+- Answering or declining a call stops it in the same person's other tabs and devices. `/user/queue/calls` told only the caller, so the others went on showing the incoming call.
 - The title band and side columns of the web Bảng tin stay put while the posts scroll. They used to move 16px before sticking, a twitch at the start and end of every scroll.
 - The web Bảng tin and a Workspace's posts scroll smoothly. The ring around a card faded in as the pointer passed over it, repainting the whole column on each frame, and a post's picture had no size until it was scrolled to, so the page grew under the reader. The ring now appears at once and the picture keeps its 220px from the start.
 - A conversation in the web Tin nhắn opens on its newest message or call. It used to open at the top of the loaded messages. It stays at the end while calls and pictures finish loading; scrolling up holds the reader's place when messages arrive or older ones load, and sending a message returns to the end.

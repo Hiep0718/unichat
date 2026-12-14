@@ -5404,3 +5404,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   6. Bỏ cột "Thông tin Workspace" và nút "Xem thêm bình luận"; trong hộp hiện đủ bình luận. Lỗi ghim, xóa, lưu bài nay được báo ra, trước đây bị ẩn.
 - Kiểm chứng: `tsc -b`, ESLint sạch; Vitest 851/851; Playwright 101/101 ở tám tệp liên quan, gồm 13 ca mới trong `e2e/post-dialog.spec.ts` (cả kiểm tra tiếp cận ở hai giao diện và bốn bề rộng 320–1440px).
 - Ranh giới: Chỉ web; mobile vẫn dùng màn chi tiết bài viết. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: cuộc gọi đổ chuông
+
+- Bối cảnh: Người dùng yêu cầu thêm chuông cho cuộc gọi. App mobile chưa có gọi thoại nên chỉ làm trên web.
+- Quyết định:
+  1. Người được gọi nghe chuông; người gọi nghe tiếng chờ 425 Hz, kêu 1 giây nghỉ 4 giây như đường dây Việt Nam. Ngừng khi nghe, từ chối, cúp hoặc hết giờ.
+  2. Âm thanh tạo bằng Web Audio API, không thêm tệp hay gói, không vướng bản quyền. Nhịp chuông nằm trong một đoạn âm lặp lại, vì bộ hẹn giờ bị làm chậm khi tab chạy nền.
+  3. Trình duyệt chặn âm thanh khi người dùng chưa bấm gì vào trang; khi đó chuông kêu từ lần bấm hoặc gõ phím đầu tiên.
+  4. Core API báo `/user/queue/calls` cho cả người được gọi khi nghe hoặc từ chối. Trước đây chỉ báo người gọi nên tab hoặc thiết bị khác của họ vẫn hiện cuộc gọi đến, có chuông thì sẽ reo suốt cuộc nói chuyện. Chuông cũng tự ngừng sau 60 giây, lâu hơn giờ chờ của server.
+- Kiểm chứng: Core API `mvnw verify` 698 test đạt (chưa chạy `*PostgresIT`); `tsc -b`, ESLint sạch; Vitest 864/864; Playwright 65/65 ở sáu tệp liên quan, gồm 3 ca mới trong `e2e/call-ringtone.spec.ts` đo âm thanh thật trong Chromium. Chưa thử cuộc gọi thật giữa hai tài khoản.
+- Ranh giới: Không migration, không gói mới. Người dùng đã duyệt commit và push nhánh.

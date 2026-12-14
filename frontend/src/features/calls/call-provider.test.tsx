@@ -42,6 +42,13 @@ const peers = vi.hoisted(() => ({
 
 vi.mock('../realtime/realtime-provider', () => ({ useRealtime: () => realtime.connection }));
 vi.mock('./call-api');
+const ring = vi.hoisted(() => ({ sounding: [] as string[] }));
+vi.mock('./ringtone', () => ({
+  startRinging: (kind: string) => {
+    ring.sounding.push(kind);
+    return () => { ring.sounding.splice(ring.sounding.indexOf(kind), 1); };
+  },
+}));
 vi.mock('./peer-connection', () => ({
   CallPeer: function FakePeer(_configuration: unknown, _send: unknown, callbacks: PeerCallbacks) {
     const peer = {
@@ -282,6 +289,64 @@ describe('ending a call', () => {
     await serverSays({ callId: 'call-2' });
 
     expect(screen.getByRole('button', { name: 'Nghe' })).toBeInTheDocument();
+  });
+});
+
+describe('ringing', () => {
+  it('should ring when called and stop once answered', async () => {
+    await serverSays({});
+    expect(ring.sounding).toEqual(['incoming']);
+
+    await press('Nghe');
+
+    expect(ring.sounding).toEqual([]);
+  });
+
+  it('should stop when the caller gives up', async () => {
+    await serverSays({});
+
+    await serverSays({ status: 'MISSED', endReason: 'HUNG_UP' });
+
+    expect(ring.sounding).toEqual([]);
+  });
+
+  it('should play the ringback tone until the other person picks up', async () => {
+    await press('Gọi');
+    expect(ring.sounding).toEqual(['outgoing']);
+
+    await serverSays({ incoming: false, status: 'ACTIVE' });
+
+    expect(ring.sounding).toEqual([]);
+  });
+
+  it('should go quiet and step aside when answered in another tab', async () => {
+    await serverSays({});
+
+    await serverSays({ status: 'ACTIVE' });
+
+    expect(ring.sounding).toEqual([]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(callApi.acceptCall).not.toHaveBeenCalled();
+  });
+
+  it('should keep the call in the tab that answered it when the news comes back', async () => {
+    // The frame can overtake the reply to the request that caused it.
+    vi.mocked(callApi.acceptCall).mockReturnValue(pending<CallDto>().promise);
+    await serverSays({});
+    await press('Nghe');
+
+    await serverSays({ status: 'ACTIVE' });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('should record a declined call once, though the server repeats it to this tab', async () => {
+    await serverSays({});
+    await press('Từ chối');
+
+    await serverSays({ status: 'DECLINED', endReason: 'DECLINED' });
+
+    expect(screen.getByLabelText('recorded')).toHaveTextContent('1');
   });
 });
 

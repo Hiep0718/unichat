@@ -254,7 +254,7 @@ Mã chuẩn: VALIDATION_ERROR, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, 
 | Hướng | Destination | Nội dung |
 |---|---|---|
 | Client gửi | `/app/calls/{callId}/signal` | `{kind: OFFER\|ANSWER\|ICE, payload}` — server **không đọc** payload, chỉ chuyển tiếp. Kiểm tra quyền **mỗi frame** vì callId do client ghi vào destination |
-| Server đẩy | `/user/queue/calls` | Thay đổi vòng đời: `{callId, conversationId, peerId, incoming, media, status, endReason}` |
+| Server đẩy | `/user/queue/calls` | Thay đổi vòng đời: `{callId, conversationId, peerId, incoming, media, status, endReason}`. Nghe máy và từ chối được báo cho cả hai bên: người được gọi có thể đang mở UniChat ở tab hoặc thiết bị khác, nơi đó cũng phải ngừng đổ chuông |
 | Server đẩy | `/user/queue/calls/signal` | Frame được chuyển tiếp: `{callId, kind, payload}` |
 | GET | /work-chat/conversations | Participant | page/size, mặc định 20, tối đa 100 |
 | POST | /work-chat/conversations/with/{userId} | Cùng nhóm | Tạo ở lần liên hệ đầu |

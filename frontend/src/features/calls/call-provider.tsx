@@ -16,6 +16,7 @@ import { callReducer, IDLE, isBusy } from './call-machine';
 import { onCallEvents, onCallSignals, sendSignal } from './call-signalling';
 import { CallPeer } from './peer-connection';
 import { useCallTimers } from './use-call-timers';
+import { useRingtone } from './use-ringtone';
 
 import type { ReactNode } from 'react';
 import type { CallEndReason } from './call-api';
@@ -159,8 +160,16 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
     if (!connection) return;
     return onCallEvents(connection, (event) => {
       dispatch({ type: 'server', event });
+      if (event.callId !== current.current.callId) return;
+      // Told to every tab of the person who answered; the one that did has the
+      // call in hand, and the others stop ringing.
+      if (event.status === 'ACTIVE' && event.incoming && activeCall.current !== event.callId) {
+        buffered.current = [];
+        dispatch({ type: 'answered-elsewhere', callId: event.callId });
+      }
       const terminal = event.status !== 'RINGING' && event.status !== 'ACTIVE';
-      if (!terminal || event.callId !== current.current.callId) return;
+      // A call this browser ended itself is already closed and recorded here.
+      if (!terminal || !isBusy(current.current)) return;
       teardown();
       setRecordedCalls((count) => count + 1);
     });
@@ -182,6 +191,7 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
     setError(null);
   }, []);
   useCallTimers(state, clear, failCall);
+  useRingtone(state);
 
   const placeCall = useCallback(async (conversationId: string, peerName: string) => {
     if (isBusy(current.current)) return;
