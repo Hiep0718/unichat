@@ -26,6 +26,8 @@
 
 ### Changed
 
+- "Tạo bài viết" and the search box stay in view while the web Bảng tin scrolls. The search box moved into the title band, over the posts it searches, and the band sticks to the top; on a phone the title scrolls away and the button shrinks to its icon. A search started halfway down shows its first result.
+- The web Tin nhắn page has no title band. The title and both "new" buttons sit above the conversation list, so the thread is taller, and a new search box there finds conversations by name or by someone in them, with or without accents. The list now loads every conversation; it used to stop at the 20 most recent.
 - Hanging up always ends the call for the other person at once. When the call had already been closed on the server, `POST /calls/{id}/end` answered 409 and told nobody, so the other side kept talking to a dead line for about 20 seconds; `/end` and `/failed` now answer 200 and tell them. Such calls were closed by a second Core API on the same database, whose sweep took people connected elsewhere for gone; it now judges only people who were connected to it during the call.
 - The unread number on the web sidebar's bell is shown whole. The bell button cut off its top edge, and its ring was page-white on the dark sidebar.
 - Calls count as activity in the Tin nhắn list on the web and the mobile app. A conversation moves to the top when a call in it ends, and its row shows the call ("Cuộc gọi nhỡ") and its time until someone writes again. Only messages counted before, so a row could show a message from weeks ago after a call made today. Conversation rows gained `lastCall`; both sides of a call are told to reload the list through `/user/queue/conversations`. No migration.

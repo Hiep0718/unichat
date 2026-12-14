@@ -6,13 +6,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
-import { PageHeader } from '../../components/page-header';
 import { fetchCallHistory } from '../calls/call-api';
 import type { CallHistoryEntryDto } from '../calls/call-api';
 import { useCall } from '../calls/call-provider';
 import { forgetGroupAvatar } from '../../components/avatar-image-cache';
 import { ContactPicker } from './components/contact-picker';
-import { ConversationList } from './components/conversation-list';
+import { ConversationSidebar } from './components/conversation-sidebar';
 import { GroupCreateModal } from './components/group-create-modal';
 import { GroupSettingsPanel } from './components/group-settings-panel';
 import { MessageThread } from './components/message-thread';
@@ -229,36 +228,15 @@ export function WorkChatPage() {
 
   return (
     <div className="work-chat-page">
-      <PageHeader
-        title="Tin nhắn"
-        subtitle="Trò chuyện riêng hoặc theo nhóm chat với những người cùng Workspace."
-        actions={<>
-          <button type="button" className="page-header__button page-header__button--secondary"
-            onClick={() => setShowGroupForm(true)}>
-            <Icon name="group_add" size={18} />
-            Tạo nhóm chat
-          </button>
-          <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
-            <Icon name="add_comment" size={18} />
-            Cuộc trò chuyện mới
-          </button>
-        </>}
-      />
       <div className={`work-chat ${settingsVisible ? 'work-chat--with-settings' : ''}`}>
-        <aside className="work-chat__sidebar">
-          {!connected && (
-            <p className="work-chat__offline" role="status">
-              <Icon name="cloud_off" size={14} />
-              Đang kết nối lại — tin nhắn vẫn gửi được.
-            </p>
-          )}
-
-          <ConversationList
-            conversations={conversations}
-            activeId={activeId}
-            onSelect={selectConversation}
-          />
-        </aside>
+        <ConversationSidebar
+          conversations={conversations}
+          activeId={activeId}
+          connected={connected}
+          onSelect={selectConversation}
+          onNewGroup={() => setShowGroupForm(true)}
+          onNewConversation={() => setShowPicker(true)}
+        />
 
         <section className="work-chat__main" aria-label="Khung hội thoại">
           {error && (
@@ -283,6 +261,10 @@ export function WorkChatPage() {
             <div className="work-chat__empty">
               <Icon name="forum" size={40} />
               <p>Chọn một cuộc trò chuyện, hoặc bắt đầu cuộc mới.</p>
+              <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
+                <Icon name="add_comment" size={18} />
+                Cuộc trò chuyện mới
+              </button>
             </div>
           )}
         </section>

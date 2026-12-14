@@ -125,8 +125,24 @@ export async function fetchContacts(): Promise<Contact[]> {
   return fetchJson<Contact[]>('/work-chat/contacts');
 }
 
+/** The server's ceiling, so that nearly everyone is one request. */
+export const CONVERSATION_PAGE_SIZE = 100;
+
+/**
+ * Every conversation the caller takes part in, most recently active first.
+ *
+ * All of them rather than the first page, because the list is also where
+ * someone looks for an old conversation by name. One that moves up while the
+ * pages are being read could arrive twice, so rows are kept by id.
+ */
 export async function fetchConversations(): Promise<Conversation[]> {
-  return fetchJson<Conversation[]>('/work-chat/conversations');
+  const byId = new Map<string, Conversation>();
+  for (let page = 0; ; page += 1) {
+    const batch = await fetchJson<Conversation[]>(
+      `/work-chat/conversations?page=${page}&size=${CONVERSATION_PAGE_SIZE}`);
+    batch.forEach((conversation) => byId.set(conversation.id, conversation));
+    if (batch.length < CONVERSATION_PAGE_SIZE) return [...byId.values()];
+  }
 }
 
 /** Opens the conversation with someone, creating it on first contact. */

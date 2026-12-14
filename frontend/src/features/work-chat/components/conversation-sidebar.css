@@ -1,0 +1,76 @@
+.conversation-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--vien);
+  border-radius: var(--radius-2xl);
+  background: var(--ws-card);
+  overflow: hidden;
+}
+
+/* Two classes, to win over .page-header in any load order. */
+.conversation-sidebar .conversation-sidebar__header {
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0;
+  padding: 14px 14px 12px 20px;
+}
+
+.conversation-sidebar__search {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  margin: 0 14px 6px;
+  padding: 0 14px;
+  border: 1px solid var(--vien);
+  border-radius: var(--radius-lg);
+  background: var(--ws-canvas);
+  color: var(--ws-ink-muted);
+  transition: box-shadow var(--transition-fast);
+}
+
+.conversation-sidebar__search:focus-within {
+  box-shadow: 0 0 0 2px var(--ws-accent);
+}
+
+.conversation-sidebar__search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: var(--font-body-md);
+  color: var(--ws-ink);
+}
+
+/* A dropped socket is not an error: sending still works over REST. */
+.conversation-sidebar__offline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 14px;
+  padding: 9px 13px;
+  border-radius: var(--radius-lg);
+  background: var(--ws-warn-bg);
+  color: var(--ws-warn-ink);
+  font: var(--font-label-sm);
+  font-weight: 600;
+}
+
+.conversation-sidebar__no-match {
+  margin: 0;
+  padding: 32px 20px;
+  color: var(--ws-ink-muted);
+  font: var(--font-body-md);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* One column on a phone: the list is capped so the thread stays usable. */
+@media (max-width: 900px) {
+  .conversation-sidebar {
+    max-height: 46vh;
+  }
+}

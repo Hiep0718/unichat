@@ -1,0 +1,101 @@
+/* Feed title band. It sticks to the top of the scroll area, so it is opaque
+   and runs the full width: posts must not show above or beside it. */
+
+.feed-header {
+  position: sticky;
+  /* The resting top padding scrolls away; 12px of it stays. */
+  top: calc(12px - var(--feed-header-pad));
+  /* Above the menus a post card opens (50), below every dialog. */
+  z-index: 55;
+  margin: 0 calc(-1 * var(--feed-gutter));
+  padding: var(--feed-header-pad) var(--feed-gutter) 16px;
+  background: var(--ws-canvas);
+}
+
+/* The same columns as the feed below, so the search box sits exactly over the
+   posts it searches. Two classes, to win over .page-header in any load order. */
+.feed-header .feed-header__row {
+  display: grid;
+  grid-template-columns: var(--feed-columns);
+  align-items: center;
+  gap: 0 20px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.feed-header__row .page-header__actions {
+  justify-content: flex-end;
+}
+
+.feed-header__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--vien);
+  border-radius: var(--radius-xl);
+  background: var(--ws-card);
+  color: var(--ws-ink-muted);
+  transition: box-shadow var(--transition-fast);
+}
+
+.feed-header__search:focus-within {
+  box-shadow: 0 0 0 2px var(--ws-accent);
+}
+
+.feed-header__search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: var(--font-body-md);
+  color: var(--ws-ink);
+}
+
+/* The feed drops its right column here, but the button still needs one. */
+@media (max-width: 1180px) {
+  .feed-header .feed-header__row {
+    grid-template-columns: 196px minmax(0, 1fr) auto;
+  }
+}
+
+/* On a phone the title takes its own line and scrolls away; the search box
+   and the button stay. */
+@media (max-width: 860px) {
+  .feed-header {
+    /* The resting padding, the 32px title and its 10px gap, less 12px kept. */
+    top: calc(12px - var(--feed-header-pad) - 42px);
+    padding-bottom: 12px;
+  }
+
+  .feed-header .feed-header__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .feed-header__row .page-header__text {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Too narrow for the words beside a usable search box: the icon stays, and the
+   words remain the button's name. */
+@media (max-width: 560px) {
+  .feed-header__row .page-header__button {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .feed-header__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

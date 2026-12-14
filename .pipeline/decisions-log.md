@@ -5295,3 +5295,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   2. `PresenceTracker.hasLeftSince` thay `isGoneFor`: chỉ người đã kết nối tới tiến trình này trong lúc gọi rồi rời đi mới tính là bỏ đi. Không dùng kho presence chung vì chưa cần ở quy mô này.
 - **Kiểm chứng:** Core API 697 test qua. Dựng hai Core API trên một PostgreSQL 17 tạm, gọi bằng Chrome thật: cuộc gọi 45 giây không bị đóng nhầm, A tắt sau 0,1 giây khi B cúp, danh sách trò chuyện hai bên tự cập nhật; đóng cuộc gọi thẳng trong cơ sở dữ liệu rồi B cúp thì A cũng tắt sau 0,1 giây; B đóng hẳn trình duyệt thì A tự tắt sau khoảng 18 giây. Đã xóa môi trường tạm.
 - **Còn lại:** bản deploy vẫn chạy code cũ, nên tới khi deploy nó vẫn ghi cuộc gọi local thành lỗi kết nối. Thử nghiệm để lại một cuộc gọi trong dữ liệu dùng chung (14/12 15:31).
+
+## 2026-12-14 — Web: đầu trang Bảng tin và Tin nhắn
+
+- **Vấn đề:** hai dải tiêu đề trống, và nút "Tạo bài viết" trôi mất khi cuộn Bảng tin. Người dùng chọn đưa ô tìm kiếm lên đầu trang Bảng tin, bỏ dải tiêu đề của Tin nhắn, và yêu cầu nút tạo bài luôn trong tầm tay.
+- **Quyết định:**
+  1. Cả dải đầu Bảng tin dính trên đầu khi cuộn, thay vì thêm một nút nổi: chỉ có một nút tạo bài và ô tìm kiếm cũng luôn dùng được. Bỏ câu mô tả vì thẻ "Cách hoạt động" đã nói cùng ý. Trên điện thoại chỉ ô tìm kiếm và nút được giữ lại.
+  2. Tìm kiếm khi đang ở giữa trang thì đưa về đầu kết quả.
+  3. Tin nhắn lọc danh sách ngay trên máy theo tên cuộc trò chuyện và tên người tham gia, trừ chính người dùng. Vì vậy web tải hết các cuộc trò chuyện, 100 cuộc mỗi lượt, không đổi API. Mobile vẫn tải 20 cuộc gần nhất.
+  4. Hàm bỏ dấu tiếng Việt của lịch sử trợ lý AI chuyển sang `lib/search-text.ts` để dùng chung.
+- **Kiểm chứng:** `e2e/page-headers.spec.ts` cuộn thật và bấm nút ở 360, 820, 1100 và 1440px; xem ảnh chụp ở chế độ sáng và tối.
+- **Còn lại:** 14 test E2E cũ không qua (`evidence-rail`, `font-loading`, `hive-flow`, `homepage`, `loading-flow`). Chúng chờ chữ và thành phần đã đổi từ trước, không do thay đổi này: `hive-flow` và `loading-flow` cũng hỏng trên commit `da348e2`, các file còn lại tìm nội dung không còn trong `src` của commit đó.
