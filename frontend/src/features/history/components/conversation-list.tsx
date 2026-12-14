@@ -63,18 +63,18 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     }
   };
 
-  if (loading) return <div className="conversation-sidebar">Đang tải lịch sử hội thoại...</div>;
+  if (loading) return <div className="history-sidebar">Đang tải lịch sử hội thoại...</div>;
 
   return (
-    <div className="conversation-sidebar">
-      <div className="conversation-sidebar__header">
-        <span className="conversation-sidebar__title">Lịch sử hội thoại</span>
+    <div className="history-sidebar">
+      <div className="history-sidebar__header">
+        <span className="history-sidebar__title">Lịch sử hội thoại</span>
         <button className="conversation-new-btn" onClick={handleCreate}>
           + Mới
         </button>
       </div>
 
-      <div className="conversation-list">
+      <div className="history-list">
         {conversations.map((item) => (
           <div
             key={item.id}

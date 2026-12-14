@@ -5352,3 +5352,15 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   5. Sửa thêm lỗi có sẵn thấy khi kiểm ở 1280px với thanh bên mở: tên tác giả dài đè lên biểu tượng Workspace và đẩy nhãn trạng thái ra khỏi thẻ bài viết. Dòng đầu thẻ giờ được rút gọn cho vừa.
 - Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 87/87 ở tám tệp liên quan, gồm 8 ca mới (mở thanh bên ở 1280, 1440, 1700, 1920px: không che, không tràn, không đổi chiều cao; đầu thẻ bài viết không đè nhau ở 768 và 1280px). Đo lại ở 1280 và 1700px: chiều cao ba trang Workspace, Bảng tin, Bài viết không đổi khi mở, không khung hình nào dài hơn 25ms trong 60 lượt. `chat-composer` trượt cả trước thay đổi này vì dữ liệu giả của nó bị đưa về trang đăng nhập; chưa sửa.
 - Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: khung nhập và vị trí mở của Tin nhắn
+
+- Bối cảnh: Người dùng gửi ảnh: khung nhập tin không dài hết ô, và mở cuộc trò chuyện lần đầu thì thấy tin cũ nhất thay vì tin hoặc cuộc gọi mới nhất.
+- Nguyên nhân:
+  - Khung nhập của Tin nhắn và của Trợ lý AI cùng dùng class `.chat-composer`. CSS của một trang vẫn còn sau khi rời trang, nên ai mở Trợ lý AI trước thì Tin nhắn dính `max-width: 820px` cùng viền và bóng.
+  - Khung tin nhắn chưa từng được cuộn xuống cuối.
+- Quyết định:
+  1. Đổi class của Tin nhắn thành `.message-composer`. Hai class trùng khác (`conversation-sidebar`, `conversation-list`) thì đổi ở phía `features/history` thành `history-sidebar`, `history-list`.
+  2. Hook mới `use-thread-scroll.ts`: mở là ở cuối và giữ ở cuối khi cuộc gọi, ảnh về sau; người đọc đã cuộn lên thì tin của người khác không kéo họ xuống; tin do chính họ gửi thì có; tải tin cũ hơn giữ nguyên chỗ đang đọc. Dùng lại `isNearBottom` của Trợ lý AI.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843 (6 ca mới); Playwright 89/89 ở chín tệp liên quan, gồm 2 ca mới trong `e2e/work-chat-thread.spec.ts`; cả hai trượt trên mã cũ (khung nhập 818px trong ô 1164px).
+- Ranh giới: Chỉ web. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.

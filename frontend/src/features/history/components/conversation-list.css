@@ -1,6 +1,6 @@
 /* Conversation History Styling */
 
-.conversation-sidebar {
+.history-sidebar {
   display: flex;
   flex-direction: column;
   width: 280px;
@@ -11,13 +11,13 @@
   gap: 16px;
 }
 
-.conversation-sidebar__header {
+.history-sidebar__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.conversation-sidebar__title {
+.history-sidebar__title {
   font: var(--font-title-md);
   font-weight: 700;
   color: var(--color-on-surface);
@@ -34,7 +34,7 @@
   cursor: pointer;
 }
 
-.conversation-list {
+.history-list {
   display: flex;
   flex-direction: column;
   gap: 8px;

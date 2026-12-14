@@ -55,6 +55,8 @@
 
 ### Fixed
 
+- A conversation in the web Tin nhắn opens on its newest message or call. It used to open at the top of the loaded messages. It stays at the end while calls and pictures finish loading; scrolling up holds the reader's place when messages arrive or older ones load, and sending a message returns to the end.
+- The message box in the web Tin nhắn fills the thread after a visit to Trợ lý AI. Both question boxes used the same CSS class, so the assistant's 820px limit and card border carried over. The history page's list classes were renamed for the same reason.
 - On a web post card narrowed by the open sidebar, a long author name no longer covers the Workspace's mark or pushes the status out of the card.
 - "N bài tuần này" on a web Workspace card can be read in the light theme. It was dark green over a dark picture.
 - Voice calls on the web stayed on "Đang kết nối…" for good when the callee answered quickly. The caller's offer is sent only after its microphone opens, and an offer that arrived after the pickup was dropped; it is now answered when it comes. A call that has not connected after 30 seconds, or whose microphone was refused, ends with the reason instead of waiting.
