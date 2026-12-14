@@ -5222,3 +5222,160 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. Phép chọn chủ đề nào vừa hàng tách thành hàm thuần `topicsOnRow`; bề rộng đo từ một bản sao ẩn. `toTopicBands` chuyển sang `workspace-topics.ts` để dùng chung với `TopicPicker`. Không thêm gói, không đổi API.
 - Kiểm chứng: `tsc`, ESLint sạch, Vitest 763 test qua, build được. E2E mới `explore-topics.spec.ts` 15/15 qua ở 320, 390, 768, 1280, 1440 px, có axe ở nền sáng và tối, API giả. Từ đáy thanh tab tới thẻ đầu tiên còn 138 px. Chưa chạy lại các E2E khác. Mobile app không có khu lọc này nên không đổi.
 - Ranh giới: Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; không đụng `main`.
+
+## 2026-12-02 — Thông báo: mở bài viết, nêu rõ nội dung, có trên điện thoại, báo lỗi tải
+
+- Bối cảnh: Rà soát nút thông báo đang chạy ở unichat.id.vn (bundle web trùng với repo). Người dùng chọn làm bốn mục: bấm không mở bài, nội dung chung chung, màn hẹp và app mobile không có danh sách, lỗi tải bị hiện thành "Chưa có thông báo nào".
+- Quyết định:
+  1. Tên người, tiêu đề bài và tên Workspace được tra lúc đọc (`NotificationDetailsLoader`, bốn truy vấn cho cả trang), không lưu vào payload. Nhờ vậy luôn mới, không cần migration, và được kiểm quyền tại thời điểm đọc: đã rời Workspace hoặc bài đã xóa thì không trả gì. Đây cũng là điều kiện mở bài, nên thông báo nào nêu tên bài thì bấm vào đều mở được.
+  2. Một payload hỏng chỉ làm mất chi tiết của đúng thông báo đó và được ghi log (id, loại lỗi; không ghi nội dung). `limit` được giữ trong 1–50.
+  3. Web: dữ liệu qua React Query vì chuông ở sidebar và menu điện thoại cùng được dựng ở mọi bề rộng; một lượt gọi dùng chung. Bài viết tách phần tải sang `usePost`, dựng lại theo `postId`, và tải lại tại chỗ khi mở thông báo về đúng bài đang xem.
+  4. Web dưới 768 px: mục "Thông báo" trong menu mở tấm trượt phía trên thanh dưới; số chưa đọc nằm trên nút Menu. Không thêm ô thứ sáu vào thanh dưới vì ở 320 px không đủ chỗ.
+  5. Mobile: màn `/notifications`; câu chữ đối chiếu với web bằng `notification-sync.test.ts`. Không thêm gói nào.
+- Kiểm chứng: Core API 670 test qua; `NotificationPostgresIT` mới (6 test) chưa chạy bằng Testcontainers vì Docker chưa bật, nhưng bản sao tạm của nó đã qua 6/6 trên PostgreSQL 17 cục bộ dùng một lần với đủ chuỗi migration, sau đó đã xóa cả bản sao lẫn cơ sở dữ liệu. Web: `tsc -b`, ESLint sạch, Vitest 798 test qua, build được; E2E mới `notifications.spec.ts` 12/12 (320, 390, 767, 1280 px, axe hai nền) cùng `side-nav-hover` và `explore-topics` 20/20, API giả. Chạy cả bộ E2E: 41 qua, 17 đỏ ở chat, Hive, font, trang chủ và loading; chạy cùng bộ trên HEAD `67bbc37` trong worktree tạm thì 17 test này cũng đỏ (HEAD đỏ 18), nên có từ trước và chưa xử lý ở đây. Mobile: `tsc`, ESLint sạch, Jest 613 test qua; bản web của mobile chạy trên Chromium ở 320 và 390 px, API giả. 17/17 phép thử phá mã bị bắt. Chưa thử trên bản deploy bằng tài khoản thật và chưa thử trên máy điện thoại thật.
+- Thấy nhưng chưa sửa vì ngoài bốn mục: thông báo lưu trước khi transaction commit; `@tên.` ở cuối câu không khớp thành viên; bình luận có nhắc tác giả sinh hai thông báo; `read-all` chỉ tới 100 thông báo; tài liệu được duyệt, duyệt tham gia và AI trả lời chưa tạo thông báo; chưa đẩy realtime.
+- Ranh giới: Commit tách ba (Core API, web, mobile) lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push, không đụng `main` và cơ sở dữ liệu dùng chung. Push lên `main` sẽ tự deploy nên chờ người dùng duyệt.
+
+## 2026-12-14 — Web: gọi thoại kẹt "Đang kết nối…" và nút Kết thúc không tắt
+
+- Bối cảnh: Người dùng báo hai lỗi trên unichat.id.vn và yêu cầu sửa hai lỗi này kèm test. Tái hiện được bằng hai trình duyệt thật với hai tài khoản thử của người dùng.
+- Nguyên nhân: (1) OFFER tới sau khi người nhận đã nghe máy thì bị bỏ qua. (2) Core API chỉ báo kết thúc cho bên kia, còn web chờ server báo mới đóng bảng gọi.
+- Quyết định:
+  1. Sửa ở web, giữ nguyên hợp đồng của Core API: bên bấm tự đóng rồi mới báo server; 409 coi là đã kết thúc; lỗi khác thì nói rõ là chưa báo được cho người kia.
+  2. `activeCall` là ref được xóa ngay khi cuộc gọi kết thúc, mọi bước chờ đều kiểm lại, để không mở micro cho cuộc gọi đã cúp.
+  3. Bỏ cuộc sau 30 giây ở "Đang kết nối…": đủ để đọc và bấm hộp thoại xin quyền micro.
+  4. ANSWER cũng được coi là bằng chứng bên kia đã nghe, vì khung `ACTIVE` có thể vượt trước phản hồi của `POST /calls`.
+  5. Lịch sử cuộc gọi đọc lại theo `recordedCalls` (server đã ghi xong) thay vì theo lúc bảng đóng. Không thêm gói, không đổi API.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 817 test qua; bộ test provider ban đầu đỏ 10/14 trên code cũ. Chrome thật với WebRTC thật và server giả: 4 kịch bản qua, code cũ hỏng. Bản build đã sửa chạy với server thật: nối được, hai bên đều đóng, lịch sử ghi đúng. Chưa viết E2E Playwright trong repo, chưa thử qua hai mạng khác nhau.
+- Thấy nhưng chưa sửa: Core API chạy ở máy cá nhân dùng chung database làm `AbandonedCallSweeper` kết thúc nhầm cuộc gọi trên bản deploy; `docker-compose.yml` không truyền biến TURN vào Core API.
+- Ranh giới: Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push, chưa deploy. Chạy thử để lại vài bản ghi cuộc gọi giữa hai tài khoản thử.
+
+## 2026-12-14 — Web: khung thông báo dính vào thanh bên
+
+- **Nguyên nhân:** khoảng cách 12px được đo từ mép nút chuông, mà nút nằm trong đệm 10px của thanh bên, nên khung chỉ cách thanh bên 1px. Thanh bên luôn mở 260px khi khung mở, nên lần nào cũng dính.
+- **Quyết định:** đo từ mép thanh bên đang mở (`SIDEBAR_WIDTH + GAP`). Vị trí cố định, không chạy theo thanh bên lúc nó đang mở dần.
+- **Kiểm chứng:** E2E đo khoảng hở thật ở 768 và 1280px; test đỏ (1px) trên code cũ.
+
+## 2026-12-14 — Thông báo trích nội dung bình luận
+
+- **Bối cảnh:** tài khoản trong ảnh của người dùng có 10/11 thông báo về cùng một bài, nên nêu tên người và tên bài vẫn chưa đủ để phân biệt. Người dùng duyệt việc thêm dòng trích.
+- **Quyết định:**
+  1. Core API trả `replyExcerpt`, tra lúc đọc như các trường khác: không migration, thông báo cũ cũng có, và đi qua đúng phép kiểm quyền của tiêu đề bài. Bình luận chỉ được trích khi thuộc đúng bài đã kiểm quyền.
+  2. Bỏ cú pháp Markdown và cắt 140 ký tự ở máy chủ (`CommentExcerpt`), để web và mobile hiện giống nhau và không phải tải cả câu trả lời dài. Nội dung bình luận không ghi vào log.
+  3. Web và mobile hiện tối đa hai dòng, là văn bản thuần, không dựng Markdown hay HTML. Máy chủ cũ không gửi trường này thì bỏ qua dòng trích.
+- **Kiểm chứng:** Core API 683 test qua; `NotificationPostgresIT` chưa chạy bằng Testcontainers vì Docker tắt, bản sao tạm của nó qua 6/6 trên PostgreSQL 17 dùng một lần với đủ migration rồi đã xóa. Web: `tsc`, ESLint sạch, Vitest và 14 E2E thông báo qua (gồm axe hai nền). Mobile: `tsc`, ESLint sạch, Jest qua. Chưa thử trên máy điện thoại thật và chưa thử trên bản deploy.
+- **Thứ tự deploy:** web và Core API lên bên nào trước cũng được; dòng trích hiện khi cả hai đã lên.
+
+## 2026-12-14 — Web: lịch sử cuộc gọi ghi cả ngày
+
+- **Vấn đề:** dòng cuộc gọi trong Tin nhắn chỉ có giờ, nên không biết cuộc gọi thuộc hôm nào.
+- **Quyết định:** ghi ngày ngay trên từng dòng (`formatDayAndTime`): hôm nay, hôm qua, còn lại là ngày/tháng/năm, tính theo ngày lịch của người đọc. Mobile đã có mốc ngày giữa các dòng nên không đổi.
+
+## 2026-12-14 — Danh sách trò chuyện tính cả cuộc gọi
+
+- **Vấn đề:** danh sách Tin nhắn chỉ tính tin nhắn. Vừa gọi xong mà dòng vẫn hiện tin cũ nhiều tuần trước và không lên đầu. Người dùng duyệt việc tính cả cuộc gọi.
+- **Quyết định:**
+  1. Thêm `lastCall` vào dòng danh sách thay vì ghi cuộc gọi vào `lastMessageAt`: không migration, cuộc gọi cũ cũng được tính, và `lastMessageAt` vẫn đúng nghĩa.
+  2. So theo lúc cuộc gọi bắt đầu, giống thứ tự trong khung trò chuyện. Cuộc đang đổ chuông hoặc đang nói chưa tính vì chưa có kết quả để ghi.
+  3. Máy chủ báo cả hai bên tải lại danh sách khi cuộc gọi kết thúc, qua `/user/queue/conversations` sẵn có. Web và mobile đều đang nghe kênh này nên không cần thêm kênh.
+  4. Cuộc gọi nhỡ không cộng vào số chưa đọc.
+- **Kiểm chứng:** `ConversationListPostgresIT` mới (7 test) chưa chạy bằng Testcontainers vì Docker tắt; bản sao tạm qua 7/7 trên PostgreSQL 17 dùng một lần với đủ migration, rồi đã xóa.
+
+## 2026-12-14 — Web: chấm đỏ trên chuông bị che
+
+- **Nguyên nhân:** mục của thanh bên đặt `overflow: hidden`, còn chấm đỏ nhô lên trên mép nút nên bị xén; viền của chấm lấy màu nền trang thay vì màu thanh bên.
+- **Quyết định:** chỉ nút chuông được để tràn, các mục khác giữ nguyên; viền lấy màu thanh bên, hoặc màu rê chuột khi đang rê. Nhãn chữ tự cắt riêng nên không bị tràn.
+- **Kiểm chứng:** E2E đo chấm "9+" không bị phần tử cha nào xén, lúc thanh bên đóng và mở; đỏ trên code cũ.
+
+## 2026-12-14 — B kết thúc mà A vẫn gọi
+
+- **Nguyên nhân:** người dùng chạy Core API local trên cùng cơ sở dữ liệu với bản deploy. `AbandonedCallSweeper` của bản deploy không thấy hai người online nên đóng cuộc gọi sau 3–4 giây. B bấm kết thúc thì nhận 409 và A không được báo. Tái hiện được trên local: cơ sở dữ liệu ghi `CONNECTION_FAILED` ở giây thứ 3, A chạy thêm khoảng 20 giây sau khi B cúp.
+- **Quyết định:**
+  1. `/end` và `/failed` trên cuộc gọi đã đóng trả 200, giữ nguyên kết quả đã ghi và báo lại cho bên kia. Vẫn chỉ hai người trong cuộc gọi mới được làm.
+  2. `PresenceTracker.hasLeftSince` thay `isGoneFor`: chỉ người đã kết nối tới tiến trình này trong lúc gọi rồi rời đi mới tính là bỏ đi. Không dùng kho presence chung vì chưa cần ở quy mô này.
+- **Kiểm chứng:** Core API 697 test qua. Dựng hai Core API trên một PostgreSQL 17 tạm, gọi bằng Chrome thật: cuộc gọi 45 giây không bị đóng nhầm, A tắt sau 0,1 giây khi B cúp, danh sách trò chuyện hai bên tự cập nhật; đóng cuộc gọi thẳng trong cơ sở dữ liệu rồi B cúp thì A cũng tắt sau 0,1 giây; B đóng hẳn trình duyệt thì A tự tắt sau khoảng 18 giây. Đã xóa môi trường tạm.
+- **Còn lại:** bản deploy vẫn chạy code cũ, nên tới khi deploy nó vẫn ghi cuộc gọi local thành lỗi kết nối. Thử nghiệm để lại một cuộc gọi trong dữ liệu dùng chung (14/12 15:31).
+
+## 2026-12-14 — Web: đầu trang Bảng tin và Tin nhắn
+
+- **Vấn đề:** hai dải tiêu đề trống, và nút "Tạo bài viết" trôi mất khi cuộn Bảng tin. Người dùng chọn đưa ô tìm kiếm lên đầu trang Bảng tin, bỏ dải tiêu đề của Tin nhắn, và yêu cầu nút tạo bài luôn trong tầm tay.
+- **Quyết định:**
+  1. Cả dải đầu Bảng tin dính trên đầu khi cuộn, thay vì thêm một nút nổi: chỉ có một nút tạo bài và ô tìm kiếm cũng luôn dùng được. Bỏ câu mô tả vì thẻ "Cách hoạt động" đã nói cùng ý. Trên điện thoại chỉ ô tìm kiếm và nút được giữ lại.
+  2. Tìm kiếm khi đang ở giữa trang thì đưa về đầu kết quả.
+  3. Tin nhắn lọc danh sách ngay trên máy theo tên cuộc trò chuyện và tên người tham gia, trừ chính người dùng. Vì vậy web tải hết các cuộc trò chuyện, 100 cuộc mỗi lượt, không đổi API. Mobile vẫn tải 20 cuộc gần nhất.
+  4. Hàm bỏ dấu tiếng Việt của lịch sử trợ lý AI chuyển sang `lib/search-text.ts` để dùng chung.
+- **Kiểm chứng:** `e2e/page-headers.spec.ts` cuộn thật và bấm nút ở 360, 820, 1100 và 1440px; xem ảnh chụp ở chế độ sáng và tối.
+- **Còn lại:** 14 test E2E cũ không qua (`evidence-rail`, `font-loading`, `hive-flow`, `homepage`, `loading-flow`). Chúng chờ chữ và thành phần đã đổi từ trước, không do thay đổi này: `hive-flow` và `loading-flow` cũng hỏng trên commit `da348e2`, các file còn lại tìm nội dung không còn trong `src` của commit đó.
+
+## 2026-12-14 — Web: ghim nút tạo bài trong Workspace, thẻ bài viết trên điện thoại
+
+- **Vấn đề:** tab Bài viết của Workspace cũng làm trôi nút "Tạo bài viết" khi cuộn. Ở cỡ điện thoại, dòng đầu thẻ bài viết chật nên tên tác giả đè lên ảnh Workspace và nhãn trạng thái lòi ra ngoài thẻ. Người dùng duyệt sửa cả hai.
+- **Quyết định:**
+  1. Chỉ ghim hàng tìm kiếm và nút tạo bài; bộ lọc và sắp xếp vẫn cuộn đi để chừa chỗ đọc.
+  2. Menu "…" của Workspace được nâng lên trên hàng ghim khi đang mở, vì hai thứ chồng nhau khi trang còn một cột.
+  3. Từ 560px trở xuống, tác giả và thời gian xuống dòng riêng. Bảng tin và Workspace dùng chung thẻ này nên chỉ sửa một chỗ.
+- **Kiểm chứng:** `e2e/page-headers.spec.ts` đo thẻ ở 320, 360, 430, 600 và 1280px, cuộn và bấm nút thật; bỏ phần sửa thì các test tương ứng đỏ.
+
+## 2026-12-14 — Mobile: chủ đề Workspace và ô email đăng nhập
+
+- **Vấn đề:** mobile nhận `topics` từ API nhưng chỉ dùng để chọn ảnh bìa. Thẻ Workspace không có nhãn chủ đề, tab Giới thiệu in mã nội bộ, Khám phá không lọc theo chủ đề như web. Người dùng yêu cầu bổ sung, và đổi gợi ý ô email đăng nhập cho giống web.
+- **Quyết định:**
+  1. Nhãn lấy từ `GET /workspaces/topics` sẵn có, theo thứ tự máy chủ gửi; tên lạ bị bỏ qua như web. Không đổi API.
+  2. Trên thẻ tối đa hai nhãn và một hàng, nhãn dài tự rút gọn, vì thẻ cao đúng bằng ảnh. Tab Giới thiệu hiện đủ.
+  3. Khám phá lọc ở máy chủ bằng `?topic=`, một hàng cuộn ngang thay cho nút "Thêm" của web. Danh sách Khám phá chuyển sang React Query.
+  4. Sửa chủ đề của Workspace có sẵn vẫn chỉ làm trên web, vì mobile chưa có màn cài đặt Workspace.
+- **Kiểm chứng:** mobile Jest 627 test qua, `tsc` và ESLint sạch; xem bản dựng web của app ở 320 và 390px với dữ liệu giả. Chưa chạy trên điện thoại thật.
+
+## 2026-12-14 — Web: mở rộng bốn trang trên màn hình rộng
+
+- Bối cảnh: Người dùng thấy Bảng tin, Tin nhắn và Workspace trống nhiều ở hai bên, duyệt bảng: ba trang chính lên 1520px, bên trong Workspace lên 1280px. Xem bản 1280px xong, người dùng thấy bên trong Workspace vẫn chưa giãn và thẻ "Truy cập nhanh" hơi to, nên sửa tiếp.
+- Quyết định:
+  1. Đổi `--page-max` từ 1360px thành 1520px và cho danh sách Workspace cùng các tab bên trong Workspace dùng khung này. Giữ nguyên `--container-max` (1280px) vì trang giới thiệu, chân trang và thanh trên cùng cũng dùng nó.
+  2. Lề hai bên của danh sách Workspace là 24px từ 861px trở lên, để mép nội dung trùng với Bảng tin và Tin nhắn.
+  3. Hai cột bên của Bảng tin, cột phải của tab Bài viết và tab Giới thiệu giãn theo bề rộng màn hình (tối đa 360px). Dòng chữ trong thẻ bài viết và phần Mô tả không dài quá 860px. Ảnh bìa cao tối đa 256px để không bị cắt thành dải mỏng.
+  4. "Truy cập nhanh" cố định ba cột từ 1100px vì luôn có tối đa ba thẻ, và cao 240px (trước đó tới 340px trên màn rộng); "Tất cả Workspace" giữ bốn cột theo mockup; Khám phá lên bốn cột từ 1600px.
+  5. Dòng "N bài tuần này" trên ảnh dùng màu mới `--tren-anh-tot`, vì `--ws-ok-ink` là xanh đậm ở giao diện sáng, không đọc được trên ảnh tối. Dạng danh sách (nền sáng) vẫn dùng màu cũ.
+  6. Trang Tài khoản giữ bề rộng 1080px, mép trái dịch theo khung chung. Trang chi tiết bài viết và lịch sử hỏi đáp không nằm trong bảng nên không đổi.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 76/76 ở bảy tệp liên quan, gồm 15 ca mới trong `e2e/page-widths.spec.ts` (mép bốn trang trùng nhau, hàng thẻ kín, dòng chữ không quá 860px, thẻ truy cập nhanh không cao hơn thẻ thường, màu dòng hoạt động, không tràn ngang ở 1280, 1440, 1700, 1920px). Đã xem ảnh chụp giao diện sáng và tối bằng dữ liệu giả.
+- Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: thanh bên mở mượt hơn, thẻ Truy cập nhanh cao hơn
+
+- Bối cảnh: Người dùng thấy thẻ "Truy cập nhanh" hơi ngang và phần nội dung co lại chưa mượt khi thanh bên mở.
+- Đã thử và bỏ: trượt cả trang bằng `translate` mà không co lại. Vẽ nhẹ hơn, nhưng mép phải ra ngoài màn hình (khoảng 100px ở 1700px) và người dùng không chấp nhận mất nội dung. Trang vẫn co lại theo thanh bên như quyết định ngày 2026-12-01.
+- Nguyên nhân: ở tốc độ CPU bình thường, trình duyệt không rớt khung hình nào. Cái giật là chiều dọc của trang Workspace: thẻ có `aspect-ratio` nên thấp đi khi hẹp lại (tới 33px mỗi hàng), và ở 1280px chip gợi ý trong dải chào rớt xuống hàng dưới (thêm 38px).
+- Quyết định:
+  1. Từ 1100px (Khám phá: từ 1024px), chiều cao thẻ tính theo bề rộng cửa sổ thay vì bề rộng thẻ. Lúc nghỉ thẻ vẫn gần 16:11 như cũ; khi thanh bên mở thì ảnh chỉ bị cắt bớt hai bên.
+  2. Chip gợi ý trong dải chào nằm một hàng, chip dài kết thúc bằng dấu ba chấm.
+  3. `--rail-motion` thành 0,28s với đường cong giảm tốc.
+  4. Thẻ "Truy cập nhanh" cao 254 tới 280px (gần tỉ lệ 16:9), trước đó cố định 240px.
+  5. Sửa thêm lỗi có sẵn thấy khi kiểm ở 1280px với thanh bên mở: tên tác giả dài đè lên biểu tượng Workspace và đẩy nhãn trạng thái ra khỏi thẻ bài viết. Dòng đầu thẻ giờ được rút gọn cho vừa.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 87/87 ở tám tệp liên quan, gồm 8 ca mới (mở thanh bên ở 1280, 1440, 1700, 1920px: không che, không tràn, không đổi chiều cao; đầu thẻ bài viết không đè nhau ở 768 và 1280px). Đo lại ở 1280 và 1700px: chiều cao ba trang Workspace, Bảng tin, Bài viết không đổi khi mở, không khung hình nào dài hơn 25ms trong 60 lượt. `chat-composer` trượt cả trước thay đổi này vì dữ liệu giả của nó bị đưa về trang đăng nhập; chưa sửa.
+- Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: khung nhập và vị trí mở của Tin nhắn
+
+- Bối cảnh: Người dùng gửi ảnh: khung nhập tin không dài hết ô, và mở cuộc trò chuyện lần đầu thì thấy tin cũ nhất thay vì tin hoặc cuộc gọi mới nhất.
+- Nguyên nhân:
+  - Khung nhập của Tin nhắn và của Trợ lý AI cùng dùng class `.chat-composer`. CSS của một trang vẫn còn sau khi rời trang, nên ai mở Trợ lý AI trước thì Tin nhắn dính `max-width: 820px` cùng viền và bóng.
+  - Khung tin nhắn chưa từng được cuộn xuống cuối.
+- Quyết định:
+  1. Đổi class của Tin nhắn thành `.message-composer`. Hai class trùng khác (`conversation-sidebar`, `conversation-list`) thì đổi ở phía `features/history` thành `history-sidebar`, `history-list`.
+  2. Hook mới `use-thread-scroll.ts`: mở là ở cuối và giữ ở cuối khi cuộc gọi, ảnh về sau; người đọc đã cuộn lên thì tin của người khác không kéo họ xuống; tin do chính họ gửi thì có; tải tin cũ hơn giữ nguyên chỗ đang đọc. Dùng lại `isNearBottom` của Trợ lý AI.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843 (6 ca mới); Playwright 89/89 ở chín tệp liên quan, gồm 2 ca mới trong `e2e/work-chat-thread.spec.ts`; cả hai trượt trên mã cũ (khung nhập 818px trong ô 1164px).
+- Ranh giới: Chỉ web. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: Bảng tin cuộn bị khựng
+
+- Bối cảnh: Người dùng báo kéo cuộn Bảng tin hơi khựng, rồi nói rõ là dải tiêu đề cùng hai cột bên nhích lên nhích xuống.
+- Nguyên nhân người dùng thấy: dải tiêu đề chỉ dính lại sau khi bỏ bớt 16px lề trên, và hai cột bên dính theo cùng mốc, nên cả ba dịch 16px ở đầu và cuối mỗi lượt cuộn.
+- Hai nguyên nhân khác tìm được khi đo bằng trace (cuộn 4000px ở 1700px):
+  - Viền thẻ bài viết mờ dần khi rê chuột (`transition: box-shadow`). Cuộn thì thẻ nào cũng lướt qua con trỏ, nên trình duyệt vẽ lại cả cột ở gần như mọi khung hình (khoảng 320 lần vẽ; tắt phản ứng với chuột thì còn 0).
+  - Ảnh xem trước dùng `loading="lazy"` mà không có chiều cao: ô chờ 200px, ảnh về thì co lại, cuộn tới gần mới bung ra. Trang dài thêm 218px mỗi ảnh ngay lúc đang cuộn.
+- Quyết định:
+  1. Viền thẻ hiện ngay, không chuyển động.
+  2. Ảnh xem trước cao cố định 220px từ ô chờ tới ảnh thật; bỏ `lazy` (dữ liệu đã tải sẵn dưới dạng blob nên không tiết kiệm gì) và thêm `decoding="async"`.
+  3. Dải tiêu đề dính ngay tại chỗ nó nằm (`top: 0`), lề trên 20px thay vì 28px, cao 80px; hai cột bên dính đúng ở 80px. Từ 860px trở xuống giữ như cũ: tiêu đề vẫn cuộn đi để nhường chỗ.
+- Đã thử và không đổi vì không có tác dụng: nền đặc cho vùng cuộn, `will-change`, bỏ các khối dính (`sticky`).
+- Kiểm chứng: cùng phép đo, số lần vẽ còn 46 và chiều cao trang không đổi. `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 87/87 ở bảy tệp liên quan, gồm 5 ca mới trong `e2e/feed-scroll.spec.ts`, cả năm trượt trên mã cũ. Đo với dữ liệu giả, chưa đo trên Bảng tin thật của người dùng.
+- Ranh giới: Chỉ web. Commit, push lên `feat/knowledge-gap-escalation` và mở pull request vào `main` theo yêu cầu người dùng; chưa merge.

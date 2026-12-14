@@ -53,17 +53,15 @@ public class CallStateMachine {
     /**
      * Confirms this person may hang up.
      *
-     * <p>Either side may, and from either live state: giving up while it is
-     * still ringing is as ordinary as hanging up mid-conversation.
+     * <p>Either side may, whatever state the call is in. Giving up while it is
+     * still ringing is as ordinary as hanging up mid-conversation, and a call
+     * already closed here may still be going between the two browsers, whose
+     * audio does not pass through this server.
      *
      * @throws AuthorizationError if the person is not on the call
-     * @throws ConflictError      if the call is already over
      */
     public void requireCanHangUp(Call call, UUID actorId) {
         requireParticipant(call, actorId, "kết thúc");
-        if (!call.getStatus().isLive()) {
-            throw new ConflictError("Cuộc gọi đã kết thúc");
-        }
     }
 
     /**

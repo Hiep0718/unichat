@@ -12,13 +12,11 @@ import { mentionsAi } from './await-ai-reply';
 import {
   addReply,
   deleteDiscussion,
-  fetchReplies,
-  getDiscussion,
   markPostRead,
   setPostPinned,
   updateDiscussion,
 } from './community-api';
-import type { DiscussionResponse, ReplyResponse } from './community-api';
+import type { ReplyResponse } from './community-api';
 import { AnswerStatusBadge } from './components/answer-status';
 import { MentionText } from './components/mention-text';
 import { EntityAvatar } from '../../components/entity-avatar';
@@ -34,14 +32,23 @@ import { ReplyForm } from './components/reply-form';
 import { ReplyThread } from './components/reply-thread';
 import { useAuth } from '../auth/auth-context';
 import { useAiReplyWatch } from './use-ai-reply-watch';
+import { usePost } from './use-post';
 import { useWorkspace as useWorkspaceQuery } from '../workspaces/workspace-hooks';
 import { toggleBookmark, acceptReply, clearAcceptedReply } from './feed-api';
 import './post-detail-page.css';
 
 /**
  * Renders the full post detail view with threaded comments.
+ *
+ * Keyed by post: a notification leads from one post straight to another, and
+ * an edit or a reply begun on the first must not carry over to the second.
  */
 export function PostDetailPage() {
+  const { postId } = useParams<{ postId: string }>();
+  return <PostDetail key={postId} />;
+}
+
+function PostDetail() {
   const { postId } = useParams<{ postId: string }>();
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('workspaceId');
@@ -52,37 +59,19 @@ export function PostDetailPage() {
     return typeof candidate === 'string' && candidate.startsWith('/feed') ? candidate : '/feed';
   })();
 
-  const [discussion, setDiscussion] = useState<DiscussionResponse | null>(null);
+  const {
+    discussion, setDiscussion, replies, setReplies, loading, error, setError, refreshFailed,
+  } = usePost(workspaceId, postId, location.key);
   const [readToken, setReadToken] = useState(0);
   const { data: workspaceDetails } = useWorkspaceQuery(workspaceId ?? '');
-  const [replies, setReplies] = useState<ReplyResponse[]>([]);
-  const [loading, setLoading] = useState(true);
   const [replyLoading, setReplyLoading] = useState(false);
   const aiReply = useAiReplyWatch(workspaceId, discussion?.id, (answer) =>
     setReplies((prev) =>
       prev.some((reply) => reply.id === answer.id) ? prev : [...prev, answer]), replies);
-  const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const { user } = useAuth();
-
-  useEffect(() => {
-    if (!postId || !workspaceId) return;
-    setLoading(true);
-    setError(null);
-
-    Promise.all([
-      getDiscussion(workspaceId, postId),
-      fetchReplies(workspaceId, postId),
-    ])
-      .then(([disc, reps]) => {
-        setDiscussion(disc);
-        setReplies(reps);
-      })
-      .catch(() => setError('Không thể tải bài viết. Vui lòng thử lại.'))
-      .finally(() => setLoading(false));
-  }, [postId, workspaceId]);
 
   // Opening an announcement counts as reading it. Recorded after the post loads
   // so a failed load never registers a false read, and only for announcements —
@@ -431,6 +420,12 @@ export function PostDetailPage() {
               <p className="post-detail__ai-pending" role="status">
                 <Icon name={aiReply.pending ? 'smart_toy' : 'error_outline'} size={16} />
                 {aiReply.pending ? 'Trợ lý AI đang đọc tài liệu của Workspace...' : aiReply.error}
+              </p>
+            )}
+            {refreshFailed && (
+              <p className="post-detail__ai-pending" role="status">
+                <Icon name="error_outline" size={16} />
+                Chưa tải được bình luận mới. Vui lòng tải lại trang.
               </p>
             )}
             <div className="post-detail__comments-list">

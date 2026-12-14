@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { UCIcon } from '../../../components/uc-icon';
 import { dock, messenger, palette } from '../../../design/tokens';
-import { formatListTime, previewOf } from '../conversation-presenter';
+import { formatListTime, latestAt, previewOf } from '../conversation-presenter';
 import { ConversationAvatar } from './conversation-avatar';
 import { fonts } from '../../../design/typography';
 
@@ -19,6 +20,7 @@ export const ConversationRow = React.memo(function ConversationRow({
   onOpen,
 }: ConversationRowProps) {
   const unread = conversation.unreadCount > 0;
+  const time = latestAt(conversation);
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -31,13 +33,16 @@ export const ConversationRow = React.memo(function ConversationRow({
       <View style={styles.body}>
         <View style={styles.topLine}>
           <Text style={styles.title} numberOfLines={1}>{conversation.title}</Text>
-          {conversation.lastMessageAt && (
+          {time && (
             <Text style={[styles.time, unread && styles.timeUnread]}>
-              {formatListTime(conversation.lastMessageAt)}
+              {formatListTime(time)}
             </Text>
           )}
         </View>
         <View style={styles.bottomLine}>
+          {conversation.lastCall ? (
+            <UCIcon name="call" size={14} color={unread ? messenger.theirsInk : messenger.chipInk} />
+          ) : null}
           <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
             {previewOf(conversation)}
           </Text>

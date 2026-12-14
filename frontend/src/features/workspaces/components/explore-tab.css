@@ -28,13 +28,33 @@
 
 @media (min-width: 1024px) {
   .explore-grid {
+    --explore-card-height: 31vw;
+
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 16:11 at rest, but measured on the window, so the rows hold still while the
+     sidebar narrows the cards. */
+  .explore-grid:not(.explore-grid--list) .explore-card {
+    height: var(--explore-card-height);
+    aspect-ratio: auto;
   }
 }
 
 @media (min-width: 1440px) {
   .explore-grid {
+    --explore-card-height: 20.3vw;
+
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* As many as the "Của tôi" grid, so a card keeps its size between the tabs. */
+@media (min-width: 1600px) {
+  .explore-grid {
+    --explore-card-height: min(14.9vw, 249px);
+
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

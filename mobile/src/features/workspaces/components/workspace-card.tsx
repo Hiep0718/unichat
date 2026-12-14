@@ -9,6 +9,7 @@ import { UCIcon } from '../../../components/uc-icon';
 import { WorkspaceItem } from '../workspace-types';
 import { visibilityOption } from '../workspace-visibility';
 import { CoverScrim } from './cover-scrim';
+import { TopicChips } from './topic-chips';
 import { COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 import { fonts } from '../../../design/typography';
 
@@ -62,6 +63,7 @@ export function WorkspaceCard({ workspace, mode, index = 0, onPress, onJoin }: W
         </View>
 
         <View style={styles.content}>
+          <TopicChips topics={workspace.topics} onCover />
           <Text style={styles.name} numberOfLines={2}>{workspace.name}</Text>
           <View style={styles.footer}>
             <View style={styles.stats}>
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
   },
   visibility: { ...pill, alignSelf: 'flex-end', paddingHorizontal: 9, paddingVertical: 4, backgroundColor: palette.trenAnhNen },
   visibilityText: { color: palette.trenAnh, fontSize: 11, fontFamily: fonts.semibold },
-  content: { gap: 10 },
+  content: { gap: 8 },
   name: { color: palette.trenAnh, fontSize: 19, lineHeight: 24, letterSpacing: -0.2, fontFamily: fonts.bold },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   stats: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },

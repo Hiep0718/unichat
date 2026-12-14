@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.call.domain.CallStatus;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.ws.PresenceTracker;
 
 class AbandonedCallSweeperTest {
@@ -56,8 +58,8 @@ class AbandonedCallSweeperTest {
     @Test
     void shouldEndACallBothPeopleWalkedAwayFrom() {
         // Arrange: both closed their tabs during the call.
-        when(presence.isGoneFor(caller, GRACE)).thenReturn(true);
-        when(presence.isGoneFor(callee, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), caller, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), callee, GRACE)).thenReturn(true);
 
         // Act
         sweeper.sweep();
@@ -70,8 +72,8 @@ class AbandonedCallSweeperTest {
     @Test
     void shouldEndACallOneSideLeftAndTellTheOther() {
         // Arrange
-        when(presence.isGoneFor(caller, GRACE)).thenReturn(true);
-        when(presence.isGoneFor(callee, GRACE)).thenReturn(false);
+        when(presence.hasLeftSince(call.getStartedAt(), caller, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), callee, GRACE)).thenReturn(false);
 
         // Act
         sweeper.sweep();
@@ -80,12 +82,14 @@ class AbandonedCallSweeperTest {
         assertEquals(CallStatus.FAILED, call.getStatus());
         verify(events).publishEvent(new CallChangedEvent(callee, call));
         verify(events).publishEvent(new CallChangedEvent(caller, call));
+        verify(events).publishEvent(new ConversationListChangedEvent(
+                Set.of(caller, callee), call.getConversationId()));
     }
 
     @Test
     void shouldLeaveACallAloneWhileBothAreStillConnected() {
         // Arrange
-        when(presence.isGoneFor(any(), eq(GRACE))).thenReturn(false);
+        when(presence.hasLeftSince(any(), any(), eq(GRACE))).thenReturn(false);
 
         // Act
         sweeper.sweep();

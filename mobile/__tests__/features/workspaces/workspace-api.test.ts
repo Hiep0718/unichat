@@ -32,6 +32,14 @@ describe('workspaceApi', () => {
     expect(result).toEqual(mockResponse);
   });
 
+  it('narrows getExploreWorkspaces to a topic when given one', async () => {
+    mockFetchJson.mockResolvedValueOnce({ content: [], totalElements: 0 });
+
+    await workspaceApi.getExploreWorkspaces({ topic: 'DATABASE' });
+
+    expect(mockFetchJson).toHaveBeenCalledWith('/workspaces/explore?page=0&size=20&topic=DATABASE');
+  });
+
   it('calls getWorkspace by ID', async () => {
     const mockDetail = { id: 'ws-1', name: 'AI Class', documentCount: 5, memberCount: 10, visibility: 'PUBLIC' };
     mockFetchJson.mockResolvedValueOnce(mockDetail);

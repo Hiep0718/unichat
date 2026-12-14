@@ -13,9 +13,10 @@
      panel đang bay. box-sizing: border-box đặt toàn cục nên kích thước
      hộp không đổi. */
   border: 1px solid var(--vien);
-  transition: box-shadow var(--transition-fast);
 }
 
+/* No transition. Scrolling drags every card under the pointer, and a ring that
+   fades in repaints the whole column on each frame of the fade. */
 .feed-card:hover {
   box-shadow: var(--ws-card-shadow-hover);
 }
@@ -144,6 +145,8 @@
 .feed-card__preview {
   display: -webkit-box;
   overflow: hidden;
+  /* The card may be wider than a line of text should be. */
+  max-width: 860px;
   margin: 0;
   color: var(--ws-ink-soft);
   font: var(--font-body-md);
@@ -213,6 +216,57 @@
 
   .feed-card__title {
     font-size: 16.5px;
+  }
+}
+
+/* Wider windows keep one line even while the open sidebar narrows the card: the
+   group's name gives way first, then the byline ends in an ellipsis. Wrapping
+   here would move every post below each time the sidebar opens. */
+@media (min-width: 561px) {
+  .feed-card__ws {
+    flex-shrink: 4;
+    min-width: 104px;
+  }
+
+  .feed-card__byline {
+    flex-shrink: 1;
+    min-width: 0;
+    /* Clipped with a margin, so the author's focus ring is not cut off. */
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* A phone has no room for the group, the byline and the status on one line:
+   the byline used to slide over the group's mark and push the status out of
+   the card. The group, or the pinned chip, keeps the first line with the
+   status and the byline takes the second. With neither, one line is enough
+   once the byline may wrap. */
+@media (max-width: 560px) {
+  .feed-card__head {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .feed-card__ws {
+    flex: 1;
+  }
+
+  .feed-card__byline {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .feed-card__kind {
+    white-space: nowrap;
+  }
+
+  .feed-card__ws ~ .feed-card__byline,
+  .feed-card__pin ~ .feed-card__byline {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 

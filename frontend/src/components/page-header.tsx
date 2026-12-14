@@ -6,6 +6,8 @@ interface PageHeaderProps {
   readonly title: string;
   /** One sentence on what the page is for. */
   readonly subtitle?: string;
+  /** A search box, drawn between the title and the actions. */
+  readonly search?: ReactNode;
   /** Primary and secondary actions, drawn on the right. */
   readonly actions?: ReactNode;
   /** Lets a page align the header with its own content column. */
@@ -20,13 +22,20 @@ interface PageHeaderProps {
  * a 24px heading with a lede. One component keeps the size, spacing and
  * action placement identical, so moving between tabs reads as one product.
  */
-export function PageHeader({ title, subtitle, actions, className = '' }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  subtitle,
+  search,
+  actions,
+  className = '',
+}: PageHeaderProps) {
   return (
     <header className={`page-header ${className}`.trim()}>
       <div className="page-header__text">
         <h1 className="page-header__title">{title}</h1>
         {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
       </div>
+      {search && <div className="page-header__search">{search}</div>}
       {actions && <div className="page-header__actions">{actions}</div>}
     </header>
   );

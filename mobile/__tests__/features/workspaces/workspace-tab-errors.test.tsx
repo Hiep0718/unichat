@@ -3,9 +3,11 @@ import { render, waitFor } from '@testing-library/react-native';
 import { ToastProvider } from '../../../src/lib/toast-context';
 import { workspaceApi } from '../../../src/features/workspaces/workspace-api';
 import { ApiError } from '../../../src/lib/api-error';
+import { WithTopics } from '../../support/topics';
 import WorkspaceTabScreen from '../../../app/(tabs)/index';
 
 jest.mock('../../../src/features/workspaces/workspace-api');
+jest.mock('../../../src/features/notifications/use-notifications', () => ({ useUnreadCount: () => 0 }));
 jest.mock('../../../src/features/auth/auth-context', () => ({
   useAuth: () => ({
     user: { id: 'u1', email: 'sinhvien@hcmut.edu.vn', role: 'USER' },
@@ -17,7 +19,8 @@ async function renderScreen() {
   return await render(
     <ToastProvider>
       <WorkspaceTabScreen />
-    </ToastProvider>
+    </ToastProvider>,
+    { wrapper: WithTopics },
   );
 }
 

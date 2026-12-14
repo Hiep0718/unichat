@@ -3,12 +3,25 @@
    Moved out of discussion-page.css with the component that owns them.
    ========================================================================== */
 
-/* Finding a post and writing one: the two reasons to be here, on one row. */
+/* Finding a post and writing one: the two reasons to be here, on one row.
+   It stays at the top while the posts scroll beneath, so it is opaque and a
+   little wider than they are; the negative margins keep it where it was at
+   rest. Above the menus a post card opens (50), below every dialog. */
 .disc-list__top {
+  position: sticky;
+  top: 0;
+  z-index: 55;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin: -12px -6px 2px;
+  padding: 12px 6px;
+  background: var(--color-surface);
+}
+
+/* Tabbing to a control the row would cover scrolls it clear of the row. */
+.disc-list__cards :is(a, button, input, textarea) {
+  scroll-margin-top: 76px;
 }
 
 /* The filters and the ordering share a row, pushed to opposite ends. */

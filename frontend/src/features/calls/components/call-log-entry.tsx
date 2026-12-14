@@ -10,34 +10,16 @@
  * conversation, not something one of the two said.
  */
 import { Icon } from '../../../components/icon';
+import { formatDayAndTime } from '../../../lib/format-time';
+import { describeCall } from '../call-log';
 
 import './call-log-entry.css';
 
 import type { CallHistoryEntryDto } from '../call-api';
 
-/** What the line says, from the reader's side of the call. */
-function describe(entry: CallHistoryEntryDto): string {
-  if (entry.status === 'ENDED') {
-    return entry.outgoing ? 'Cuộc gọi đi' : 'Cuộc gọi đến';
-  }
-  if (entry.status === 'DECLINED') {
-    return entry.outgoing ? 'Cuộc gọi bị từ chối' : 'Bạn đã từ chối';
-  }
-  if (entry.status === 'FAILED') {
-    return 'Cuộc gọi lỗi kết nối';
-  }
-  // MISSED covers nobody answering, the callee being offline and the callee
-  // being busy. From the reader's side only the direction changes the wording.
-  return entry.outgoing ? 'Cuộc gọi không trả lời' : 'Cuộc gọi nhỡ';
-}
-
 function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 }
 
 /** A missed incoming call is the one a reader may still need to act on. */
@@ -64,14 +46,14 @@ export function CallLogEntry({ entry }: CallLogEntryProps) {
         />
       </span>
 
-      <span className="call-log__text">{describe(entry)}</span>
+      <span className="call-log__text">{describeCall(entry)}</span>
 
       {answered && entry.talkSeconds > 0 && (
         <span className="call-log__duration">{formatDuration(entry.talkSeconds)}</span>
       )}
 
       <time className="call-log__time" dateTime={entry.startedAt}>
-        {formatTime(entry.startedAt)}
+        {formatDayAndTime(entry.startedAt)}
       </time>
     </div>
   );

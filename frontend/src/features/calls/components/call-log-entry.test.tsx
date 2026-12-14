@@ -27,6 +27,12 @@ describe('CallLogEntry', () => {
     expect(screen.getByText('2:14')).toBeInTheDocument();
   });
 
+  it('should say on which day the call was made, not only at what time', () => {
+    render(<CallLogEntry entry={entry({ startedAt: new Date(2026, 9, 5, 23, 55).toISOString() })} />);
+
+    expect(screen.getByText('05/10/2026, 23:55')).toBeInTheDocument();
+  });
+
   it('should pad the seconds so durations line up in a column', () => {
     render(<CallLogEntry entry={entry({ talkSeconds: 65 })} />);
 

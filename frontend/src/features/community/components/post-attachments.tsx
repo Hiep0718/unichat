@@ -160,7 +160,9 @@ function AttachmentImage({ workspaceId, discussionId, attachment }: AttachmentIm
       className="post-attachments__image"
       src={objectUrl}
       alt={attachment.originalName}
-      loading="lazy"
+      // Not lazy: the bytes are already here, and a lazy picture has no size
+      // until it is scrolled to.
+      decoding="async"
     />
   );
 }

@@ -1,6 +1,7 @@
 import {
   filterConversations,
   formatListTime,
+  latestAt,
   othersOf,
   previewOf,
   totalUnread,
@@ -45,6 +46,24 @@ describe('conversation helpers', () => {
   it('falls back to a prompt when nobody has written yet', () => {
     expect(previewOf(conversation({ lastMessage: null }))).toBe('Chưa có tin nhắn');
     expect(previewOf(conversation({ lastMessage: '  hello ' }))).toBe('hello');
+  });
+
+  it('tells the call instead of the message when the call is the latest', () => {
+    const startedAt = new Date(2026, 10, 8, 9, 5).toISOString();
+    const called = conversation({
+      lastCall: { id: 'call-1', outgoing: false, media: 'AUDIO', status: 'MISSED', startedAt, talkSeconds: 0 },
+    });
+
+    expect(previewOf(called)).toBe('Cuộc gọi nhỡ');
+    expect(latestAt(called)).toBe(startedAt);
+  });
+
+  it('keeps the message when no call came after it, or the server is older', () => {
+    const { lastMessageAt } = conversation();
+
+    expect(latestAt(conversation({ lastCall: null }))).toBe(lastMessageAt);
+    expect(latestAt(conversation())).toBe(lastMessageAt);
+    expect(previewOf(conversation({ lastCall: null }))).toBe('hi');
   });
 
   it('lists everyone except the caller', () => {

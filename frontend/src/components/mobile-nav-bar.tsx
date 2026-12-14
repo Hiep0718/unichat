@@ -2,11 +2,14 @@
  * Compact bottom navigation bar and slide-over menu drawer for viewports below 768px.
  * Hidden on desktop where SideNavBar provides the persistent 68px overlay rail.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { authApi } from '../features/auth/api/auth-api';
 import { useAuth } from '../features/auth/auth-context';
+import { NotificationBadge } from '../features/community/components/notification-badge';
+import { NotificationSheet } from '../features/community/components/notification-sheet';
+import { useUnreadCount } from '../features/community/use-notifications';
 import { useOptionalWorkspace } from '../features/workspaces/workspace-context';
 import { useWorkspaces } from '../features/workspaces/workspace-hooks';
 import { Icon } from './icon';
@@ -24,10 +27,17 @@ import './mobile-nav-bar.css';
 interface MobileDrawerProps {
   readonly onClose: () => void;
   readonly isAdmin: boolean;
+  readonly unreadCount: number;
+  readonly onNotifications: () => void;
   readonly onLogout: () => void;
 }
 
-function MobileDrawer({ onClose, isAdmin, onLogout }: MobileDrawerProps) {
+/** "Thông báo" with its unread number, as a label reads it out. */
+function unreadLabel(label: string, unreadCount: number): string {
+  return unreadCount > 0 ? `${label} (${unreadCount} thông báo chưa đọc)` : label;
+}
+
+function MobileDrawer({ onClose, isAdmin, unreadCount, onNotifications, onLogout }: MobileDrawerProps) {
   const { pathname } = useLocation();
   const { workspaceId } = useParams<{ workspaceId?: string }>();
   const { data: groupPage } = useWorkspaces(0);
@@ -87,6 +97,18 @@ function MobileDrawer({ onClose, isAdmin, onLogout }: MobileDrawerProps) {
         </div>
 
         <div className="mobile-drawer__footer">
+          <button
+            type="button"
+            className="side-nav__item side-nav__btn"
+            onClick={onNotifications}
+            aria-label={unreadLabel('Thông báo', unreadCount)}
+          >
+            <span className="side-nav__icon-wrap">
+              <Icon name="notifications" size={20} rounded />
+              <NotificationBadge count={unreadCount} />
+            </span>
+            <span className="side-nav__label">Thông báo</span>
+          </button>
           <Link
             to="/account"
             className={`side-nav__item${isNavPathActive(pathname, '/account') ? ' side-nav__item--active' : ''}`}
@@ -124,6 +146,9 @@ export function MobileNavBar() {
   const { user, clearToken } = useAuth();
   const workspaceCtx = useOptionalWorkspace();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const closeNotifications = useCallback(() => setNotificationsOpen(false), []);
+  const unreadCount = useUnreadCount();
 
   const aiHref = workspaceId && workspaceCtx?.isMember ? `/workspaces/${workspaceId}/chat` : '/chat';
   const aiActive = isNavPathActive(pathname, '/chat', true) || pathname.endsWith('/chat');
@@ -164,9 +189,12 @@ export function MobileNavBar() {
           className={`mobile-nav__item${drawerOpen ? ' mobile-nav__item--active' : ''}`}
           onClick={() => setDrawerOpen(true)}
           aria-expanded={drawerOpen}
-          aria-label="Mở menu Workspace và cài đặt"
+          aria-label={unreadLabel('Mở menu Workspace và cài đặt', unreadCount)}
         >
-          <Icon name="menu" size={21} rounded />
+          <span className="mobile-nav__icon">
+            <Icon name="menu" size={21} rounded />
+            <NotificationBadge count={unreadCount} />
+          </span>
           <span>Menu</span>
         </button>
       </nav>
@@ -174,9 +202,12 @@ export function MobileNavBar() {
         <MobileDrawer
           onClose={() => setDrawerOpen(false)}
           isAdmin={isAuthoritativeAdmin(user)}
+          unreadCount={unreadCount}
+          onNotifications={() => { setDrawerOpen(false); setNotificationsOpen(true); }}
           onLogout={handleLogout}
         />
       )}
+      {notificationsOpen && <NotificationSheet onClose={closeNotifications} />}
     </>
   );
 }

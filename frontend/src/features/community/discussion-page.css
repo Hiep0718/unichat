@@ -13,7 +13,7 @@
 .disc-list {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 21vw, 360px);
   align-items: start;
   gap: 24px;
 }

@@ -29,6 +29,11 @@
   color: var(--muc-nhat);
 }
 
+.page-header__search {
+  flex: 1;
+  min-width: 0;
+}
+
 .page-header__actions {
   display: flex;
   align-items: center;

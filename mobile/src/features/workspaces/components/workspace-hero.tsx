@@ -12,6 +12,8 @@ interface WorkspaceHeroProps {
   readonly workspaceCount: number;
   readonly documentCount: number;
   readonly memberCount: number;
+  /** Số thông báo chưa đọc, hiện trên chuông. */
+  readonly unreadCount?: number | undefined;
   readonly onNotifications?: (() => void) | undefined;
   readonly onAccount?: (() => void) | undefined;
 }
@@ -50,7 +52,7 @@ export function WorkspaceHero(props: WorkspaceHeroProps) {
       title="Workspace"
       subtitle={who ? `${greeting(new Date())}, ${who}` : greeting(new Date())}
       testID="workspace-hero"
-      action={<HeroActions initial={(who || '?').charAt(0).toUpperCase()} onNotifications={props.onNotifications} onAccount={props.onAccount} />}
+      action={<HeroActions initial={(who || '?').charAt(0).toUpperCase()} unreadCount={props.unreadCount} onNotifications={props.onNotifications} onAccount={props.onAccount} />}
     >
       <View style={styles.stats}>
         {stats.map((stat) => (
@@ -64,15 +66,21 @@ export function WorkspaceHero(props: WorkspaceHeroProps) {
   );
 }
 
-interface HeroActionsProps extends Pick<WorkspaceHeroProps, 'onNotifications' | 'onAccount'> {
+interface HeroActionsProps extends Pick<WorkspaceHeroProps, 'unreadCount' | 'onNotifications' | 'onAccount'> {
   readonly initial: string;
 }
 
-function HeroActions({ initial, onNotifications, onAccount }: HeroActionsProps) {
+function HeroActions({ initial, unreadCount = 0, onNotifications, onAccount }: HeroActionsProps) {
+  const label = unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo';
   return (
     <View style={styles.actions}>
-      <Pressable style={heroButtonStyle} onPress={onNotifications} accessibilityRole="button" accessibilityLabel="Thông báo">
+      <Pressable style={heroButtonStyle} onPress={onNotifications} accessibilityRole="button" accessibilityLabel={label}>
         <UCIcon name="notifications" size={21} color={palette.trenAnh} />
+        {unreadCount > 0 ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+          </View>
+        ) : null}
       </Pressable>
       <Pressable style={[heroButtonStyle, styles.avatar]} onPress={onAccount} accessibilityRole="button" accessibilityLabel="Tài khoản">
         <Text style={styles.avatarText}>{initial}</Text>
@@ -83,6 +91,21 @@ function HeroActions({ initial, onNotifications, onAccount }: HeroActionsProps) 
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10 },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 19,
+    height: 19,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    borderWidth: 2,
+    borderColor: palette.rayNen,
+    backgroundColor: palette.hong,
+  },
+  badgeText: { color: palette.trenAnh, fontSize: 10, lineHeight: 13, fontFamily: fonts.bold },
   avatar: { backgroundColor: '#F2C79A', borderColor: '#F2C79A' },
   avatarText: { color: '#3A2A14', fontSize: 16, fontFamily: fonts.bold },
   stats: { flexDirection: 'row', gap: 8 },

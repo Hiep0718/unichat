@@ -2,7 +2,7 @@
  * Discussion Page — workspace-scoped discussion list with Reddit-style mechanics.
  * Route: /workspaces/:workspaceId/discussions
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 
@@ -78,6 +78,14 @@ const DiscussionPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // The search row stays in view while scrolled, so a search can start halfway
+  // down; its results are read from the first one.
+  const mainRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    if (query && main && main.getBoundingClientRect().top < 0) main.scrollIntoView();
+  }, [query]);
+
   // Cached per filter combination, so returning to this tab — or stepping
   // back to a filter already seen — paints immediately instead of refetching
   // and flashing an empty list, which is what made tab switching stutter.
@@ -107,7 +115,7 @@ const DiscussionPage: React.FC = () => {
     <div className="disc-list">
       {/* Rendered as the "Bài viết" tab of the group page, which already carries
           the group name, so only the controls remain here. */}
-      <div className="disc-list__main">
+      <div className="disc-list__main" ref={mainRef}>
         <DiscussionControls
           searchInput={searchInput}
           onSearch={setSearchInput}

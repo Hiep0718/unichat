@@ -6,13 +6,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
-import { PageHeader } from '../../components/page-header';
 import { fetchCallHistory } from '../calls/call-api';
 import type { CallHistoryEntryDto } from '../calls/call-api';
 import { useCall } from '../calls/call-provider';
 import { forgetGroupAvatar } from '../../components/avatar-image-cache';
 import { ContactPicker } from './components/contact-picker';
-import { ConversationList } from './components/conversation-list';
+import { ConversationSidebar } from './components/conversation-sidebar';
 import { GroupCreateModal } from './components/group-create-modal';
 import { GroupSettingsPanel } from './components/group-settings-panel';
 import { MessageThread } from './components/message-thread';
@@ -137,12 +136,6 @@ export function WorkChatPage() {
       return;
     }
     // The messages themselves are loaded by useMessageHistory.
-
-    // Failures are swallowed: a thread without its call history is still a
-    // usable thread, and an error banner over the messages would overstate
-    // what was lost.
-    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
-
     markConversationRead(activeId)
       .then(loadConversations)
       .catch(() => {
@@ -151,16 +144,19 @@ export function WorkChatPage() {
   }, [activeId, loadConversations]);
 
   // A call that just ended is history the thread should already be showing,
-  // so the list is re-read the moment the panel says it is over rather than
-  // on the next time the conversation is opened.
-  const callPhase = useCall()?.state.phase ?? 'idle';
+  // so the list is re-read once the server has recorded the end. Reading when
+  // the panel closes would be too early: the call would still look unanswered.
+  const recordedCalls = useCall()?.recordedCalls ?? 0;
 
   useEffect(() => {
-    if (callPhase !== 'ended' || !activeId) {
+    if (!activeId) {
       return;
     }
-    fetchCallHistory(activeId).then(setCalls).catch(() => undefined);
-  }, [callPhase, activeId]);
+    // Failures are swallowed: a thread without its call history is still a
+    // usable thread, and an error banner over the messages would overstate
+    // what was lost.
+    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
+  }, [recordedCalls, activeId]);
 
   const handleSend = async (
     body: string,
@@ -232,36 +228,15 @@ export function WorkChatPage() {
 
   return (
     <div className="work-chat-page">
-      <PageHeader
-        title="Tin nhắn"
-        subtitle="Trò chuyện riêng hoặc theo nhóm chat với những người cùng Workspace."
-        actions={<>
-          <button type="button" className="page-header__button page-header__button--secondary"
-            onClick={() => setShowGroupForm(true)}>
-            <Icon name="group_add" size={18} />
-            Tạo nhóm chat
-          </button>
-          <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
-            <Icon name="add_comment" size={18} />
-            Cuộc trò chuyện mới
-          </button>
-        </>}
-      />
       <div className={`work-chat ${settingsVisible ? 'work-chat--with-settings' : ''}`}>
-        <aside className="work-chat__sidebar">
-          {!connected && (
-            <p className="work-chat__offline" role="status">
-              <Icon name="cloud_off" size={14} />
-              Đang kết nối lại — tin nhắn vẫn gửi được.
-            </p>
-          )}
-
-          <ConversationList
-            conversations={conversations}
-            activeId={activeId}
-            onSelect={selectConversation}
-          />
-        </aside>
+        <ConversationSidebar
+          conversations={conversations}
+          activeId={activeId}
+          connected={connected}
+          onSelect={selectConversation}
+          onNewGroup={() => setShowGroupForm(true)}
+          onNewConversation={() => setShowPicker(true)}
+        />
 
         <section className="work-chat__main" aria-label="Khung hội thoại">
           {error && (
@@ -286,6 +261,10 @@ export function WorkChatPage() {
             <div className="work-chat__empty">
               <Icon name="forum" size={40} />
               <p>Chọn một cuộc trò chuyện, hoặc bắt đầu cuộc mới.</p>
+              <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
+                <Icon name="add_comment" size={18} />
+                Cuộc trò chuyện mới
+              </button>
             </div>
           )}
         </section>

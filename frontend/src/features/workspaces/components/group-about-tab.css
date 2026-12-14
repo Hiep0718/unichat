@@ -3,7 +3,7 @@
    as the group's purpose. */
 .group-about {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 21vw, 360px);
   gap: 16px;
   align-items: start;
 }
@@ -160,6 +160,8 @@
 }
 
 .group-about__description {
+  /* The card may be wider than a line of text should be. */
+  max-width: 860px;
   margin: 0;
   color: var(--ws-ink-soft, var(--muc-nhat));
   font-size: 0.875rem;

@@ -26,13 +26,20 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    /**
+     * The caller's newest notifications.
+     *
+     * @param limit how many, held between 1 and 50
+     * @param jwt   the caller
+     * @return newest first
+     */
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getRecentNotifications(
             @RequestParam(defaultValue = "20") int limit,
             @AuthenticationPrincipal Jwt jwt) {
         
         UUID userId = UUID.fromString(jwt.getSubject());
-        int safeLimit = Math.min(limit, 50);
+        int safeLimit = Math.min(Math.max(limit, 1), 50);
         List<NotificationResponse> notifications = notificationService.getRecentNotifications(userId, safeLimit);
         return ResponseEntity.ok(notifications);
     }

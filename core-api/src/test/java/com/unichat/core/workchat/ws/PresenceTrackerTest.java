@@ -31,10 +31,14 @@ class PresenceTrackerTest {
         @Override public Clock withZone(java.time.ZoneId zone) { return this; }
     }
 
+    /** When the call being asked about began; each test starts with it under way. */
+    private Instant callStart;
+
     @BeforeEach
     void setUp() {
         clock = new MutableClock();
         presence = new PresenceTracker(clock);
+        callStart = clock.instant();
     }
 
     @Test
@@ -44,7 +48,7 @@ class PresenceTrackerTest {
         clock.advance(Duration.ofMinutes(5));
 
         // Act and Assert
-        assertFalse(presence.isGoneFor(user, GRACE));
+        assertFalse(presence.hasLeftSince(callStart, user, GRACE));
     }
 
     @Test
@@ -55,7 +59,7 @@ class PresenceTrackerTest {
         clock.advance(Duration.ofSeconds(10));
 
         // Act and Assert
-        assertFalse(presence.isGoneFor(user, GRACE));
+        assertFalse(presence.hasLeftSince(callStart, user, GRACE));
     }
 
     @Test
@@ -66,7 +70,7 @@ class PresenceTrackerTest {
         clock.advance(Duration.ofSeconds(31));
 
         // Act and Assert
-        assertTrue(presence.isGoneFor(user, GRACE));
+        assertTrue(presence.hasLeftSince(callStart, user, GRACE));
     }
 
     @Test
@@ -78,7 +82,7 @@ class PresenceTrackerTest {
         clock.advance(Duration.ofMinutes(5));
 
         // Act and Assert
-        assertFalse(presence.isGoneFor(user, GRACE));
+        assertFalse(presence.hasLeftSince(callStart, user, GRACE));
     }
 
     @Test
@@ -90,7 +94,7 @@ class PresenceTrackerTest {
         presence.connected(user);
 
         // Act and Assert
-        assertFalse(presence.isGoneFor(user, GRACE));
+        assertFalse(presence.hasLeftSince(callStart, user, GRACE));
     }
 
     @Test
@@ -99,6 +103,30 @@ class PresenceTrackerTest {
         clock.advance(Duration.ofSeconds(31));
 
         // Act and Assert
-        assertTrue(presence.isGoneFor(user, GRACE));
+        assertTrue(presence.hasLeftSince(callStart, user, GRACE));
+    }
+
+    @Test
+    void shouldNotJudgeSomeoneWhoWasAlreadyGoneWhenTheCallBegan() {
+        // Arrange: they left here, then took a call through another instance.
+        presence.connected(user);
+        presence.disconnected(user);
+        clock.advance(Duration.ofMinutes(5));
+        Instant elsewhere = clock.instant();
+        clock.advance(Duration.ofMinutes(5));
+
+        // Act and Assert
+        assertFalse(presence.hasLeftSince(elsewhere, user, GRACE));
+    }
+
+    @Test
+    void shouldNotJudgeSomeoneNeverSeenHereDuringACallBegunAfterStartup() {
+        // Arrange
+        clock.advance(Duration.ofMinutes(5));
+        Instant elsewhere = clock.instant();
+        clock.advance(Duration.ofMinutes(5));
+
+        // Act and Assert
+        assertFalse(presence.hasLeftSince(elsewhere, user, GRACE));
     }
 }

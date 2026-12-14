@@ -36,6 +36,21 @@ describe('WorkspaceHero', () => {
     expect(onAccount).toHaveBeenCalledTimes(1);
   });
 
+  it('puts the unread number on the bell and in its label', async () => {
+    const { getByLabelText, getByText, rerender, queryByText } = await render(
+      <WorkspaceHero {...heroProps({ unreadCount: 3 })} />,
+    );
+    expect(getByLabelText('Thông báo, 3 chưa đọc')).toBeTruthy();
+    expect(getByText('3')).toBeTruthy();
+
+    await rerender(<WorkspaceHero {...heroProps({ unreadCount: 12 })} />);
+    expect(getByText('9+')).toBeTruthy();
+
+    await rerender(<WorkspaceHero {...heroProps({ unreadCount: 0 })} />);
+    expect(getByLabelText('Thông báo')).toBeTruthy();
+    expect(queryByText('0')).toBeNull();
+  });
+
   it('shows the three counts it was given', async () => {
     const { getByText } = await render(<WorkspaceHero {...heroProps()} />);
 

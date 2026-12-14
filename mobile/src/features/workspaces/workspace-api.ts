@@ -68,12 +68,16 @@ export const workspaceApi = {
 
   /**
    * Fetch public workspaces available for discovery and joining.
+   *
+   * @param params pagination, and the topic to narrow to; omitted means every topic
    */
-  async getExploreWorkspaces(params: PaginationParams = {}): Promise<PageResponse<WorkspaceItem>> {
+  async getExploreWorkspaces(
+    params: PaginationParams & { topic?: string } = {},
+  ): Promise<PageResponse<WorkspaceItem>> {
     const page = params.page ?? 0;
     const size = params.size ?? 20;
     return fetchJson<PageResponse<WorkspaceItem>>(
-      `/workspaces/explore?page=${page}&size=${size}`
+      `/workspaces/explore?page=${page}&size=${size}${params.topic ? `&topic=${encodeURIComponent(params.topic)}` : ''}`
     );
   },
 

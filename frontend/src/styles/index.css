@@ -283,7 +283,7 @@
      Bài học cũ vẫn giữ: không có lúc nào thanh bên rộng mà chữ lại ẩn. */
   --rail-width: 68px;
   --sidebar-width: 260px;
-  --rail-motion: 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  --rail-motion: 0.28s cubic-bezier(0.2, 0, 0, 1);
   --rail-open-delay: 120ms;
   --gutter: 16px;
   --margin-mobile: 16px;
@@ -367,10 +367,14 @@
   --font-page-title: 700 24px/32px var(--font-family);
   --letter-spacing-page-title: -0.01em;
 
-  /* Khung chung của các trang cấp một (Bảng tin, Tin nhắn, Tài khoản): rộng
-     tối đa bấy nhiêu, căn giữa, nội dung bám mép trái của khung. Nhờ vậy
-     tiêu đề đứng yên một chỗ khi chuyển tab. */
-  --page-max: 1360px;
+  /* Khung chung của các trang cấp một (Bảng tin, Workspace, Tin nhắn, Tài
+     khoản): rộng tối đa bấy nhiêu, căn giữa, nội dung bám mép trái của khung.
+     Nhờ vậy mép nội dung đứng yên một chỗ khi chuyển tab.
+
+     1520px để màn 1700px chỉ còn trống khoảng 50px mỗi bên. Không tràn hết
+     màn hình: chữ dài quá thì mắt lạc khi xuống dòng, nên phần rộng thêm dành
+     cho cột bên, khung chat và thẻ, không dành cho dòng chữ. */
+  --page-max: 1520px;
 
   /* ---------- Nút: một quy ước cho cả ứng dụng ----------
      Trước đây mỗi màn tự đặt nút chính: nửa số nút tô màu nhấn, nửa còn
@@ -391,6 +395,9 @@
      nền phía sau chúng không đổi theo chế độ, nên màu chữ cũng không. */
   --tren-anh: #ffffff;
   --tren-anh-nhat: rgb(255 255 255 / 78%);
+  /* Xanh "đang hoạt động" trên ảnh: ảnh tối ở cả hai giao diện, nên không
+     dùng --ws-ok-ink, vốn là xanh đậm ở giao diện sáng. */
+  --tren-anh-tot: #86efac;
   --tren-anh-nen: rgb(10 13 20 / 45%);
   --tren-anh-vien: rgb(255 255 255 / 38%);
 

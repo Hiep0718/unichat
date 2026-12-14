@@ -108,6 +108,12 @@
   text-overflow: ellipsis;
 }
 
+/* Sits on the text's line: a ligature's own baseline would drop the icon. */
+.conversation-list__preview--call .material-symbols-outlined {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
 /* Emphasis goes to what is waiting, not to what is open: the open thread is
    already on screen beside the list. */
 .conversation-list__row--unread .conversation-list__name {

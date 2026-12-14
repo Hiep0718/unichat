@@ -76,6 +76,42 @@ describe('ConversationList', () => {
     expect(screen.getByText('Chưa có tin nhắn')).toBeInTheDocument();
   });
 
+  it('should show a call made since the last message, and when', () => {
+    // Arrange and Act
+    render(
+      <ConversationList
+        conversations={[conversation({
+          lastMessageAt: '2026-11-08T00:00:00Z',
+          lastCall: {
+            id: 'call-1', outgoing: false, media: 'AUDIO', status: 'MISSED', talkSeconds: 0,
+            startedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+          },
+        })]}
+        activeId={null}
+        onSelect={() => {}}
+      />,
+    );
+
+    // Assert: the call takes the place of the older message, text and time both.
+    expect(screen.getByText('Cuộc gọi nhỡ')).toBeInTheDocument();
+    expect(screen.getByText('5 phút trước')).toBeInTheDocument();
+    expect(screen.queryByText('Chào bạn nhé')).not.toBeInTheDocument();
+  });
+
+  it('should show the message when no call came after it', () => {
+    // Arrange and Act
+    render(
+      <ConversationList
+        conversations={[conversation({ lastCall: null })]}
+        activeId={null}
+        onSelect={() => {}}
+      />,
+    );
+
+    // Assert
+    expect(screen.getByText('Chào bạn nhé')).toBeInTheDocument();
+  });
+
   it('should show an unread count so a waiting message is not missed', () => {
     // Arrange and Act
     render(

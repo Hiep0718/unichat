@@ -84,6 +84,19 @@ describe('MessagesScreen', () => {
     expect(screen.getByTestId('group-avatar')).toBeTruthy();
   });
 
+  it('shows a call made since the last message, with its time', async () => {
+    const startedAt = new Date(Date.now() - 20_000).toISOString();
+    api.fetchConversations.mockResolvedValue([{
+      ...direct,
+      lastCall: { id: 'call-1', outgoing: true, media: 'AUDIO', status: 'ENDED', startedAt, talkSeconds: 19 },
+    }]);
+    const screen = await renderScreen();
+
+    expect(await screen.findByText('Cuộc gọi đi')).toBeTruthy();
+    expect(screen.getByText('Vừa xong')).toBeTruthy();
+    expect(screen.queryByText('hi')).toBeNull();
+  });
+
   it('opens the thread when a conversation is pressed', async () => {
     api.fetchConversations.mockResolvedValue([direct]);
     const screen = await renderScreen();

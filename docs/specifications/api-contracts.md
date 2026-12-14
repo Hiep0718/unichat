@@ -244,8 +244,8 @@ Mã chuẩn: VALIDATION_ERROR, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, 
 | POST | /conversations/{id}/calls | Thành viên hội thoại 1:1 | Bắt đầu gọi. **201 kể cả khi máy bận hoặc offline** — khi đó `status` là `MISSED`, vì "không ai nghe" là kết quả của việc gọi chứ không phải lỗi khi gọi |
 | POST | /calls/{id}/accept | Chỉ người được gọi | 409 nếu không còn đổ chuông |
 | POST | /calls/{id}/decline | Chỉ người được gọi | 409 nếu không còn đổ chuông |
-| POST | /calls/{id}/end | Hai bên | Cúp được cả lúc đang đổ chuông lẫn đang nói |
-| POST | /calls/{id}/failed | Hai bên | Client báo peer connection không lên được; server không biết vì media không đi qua nó |
+| POST | /calls/{id}/end | Hai bên | Cúp được cả lúc đang đổ chuông lẫn đang nói. Gọi lại khi cuộc gọi đã đóng vẫn trả 200, không đổi gì đã ghi, và báo cho bên kia lần nữa để họ dừng |
+| POST | /calls/{id}/failed | Hai bên | Client báo peer connection không lên được; server không biết vì media không đi qua nó. Cuộc gọi đã đóng: như `/end` |
 | GET | /calls/ice-servers | Đăng nhập | STUN công cộng + credential TURN ngắn hạn (TTL 10 phút). **Không cache** vì credential hết hạn |
 | GET | /conversations/{id}/calls | Thành viên hội thoại | Lịch sử, mặc định 20 tối đa 100 |
 
@@ -283,9 +283,9 @@ Nhóm: tên tối đa 120 ký tự, tối đa 50 người kể cả người t�
 
 Gửi và đọc tin nhắn, cùng tệp đính kèm, dùng **chung** các route `/conversations/{id}/...` cho cả hai loại hội thoại.
 
-`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt` và `unreadCount`. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
+`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt`, `lastCall` và `unreadCount`. `lastCall` là cuộc gọi đã kết thúc mới nhất, cùng dạng với một dòng của `GET /conversations/{id}/calls`, và chỉ có khi nó bắt đầu sau tin nhắn cuối; ngược lại là `null`. Danh sách xếp theo hoạt động mới nhất, tính cả cuộc gọi đã kết thúc; cuộc đang đổ chuông hoặc đang nói thì chưa tính. `unreadCount` chỉ đếm tin nhắn. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
 
-Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, hoặc nhóm đổi ảnh. Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
+Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, nhóm đổi ảnh, hoặc một cuộc gọi vừa kết thúc (báo cho cả hai bên). Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
 
 ## 13. Hive generation và admission — ADR-028
 
@@ -316,3 +316,16 @@ Private RAG response thêm nullable provider chứa model thực để tương t
 | POST | /reactions | Thành viên ACTIVE của nhóm chứa bài | `{targetType: DISCUSSION \| DISCUSSION_REPLY, targetId, reactionType}`. Chọn lại đúng loại đang có thì gỡ; chọn loại khác thì đổi loại ngay trên dòng cũ |
 
 Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người gọi không thuộc nhóm chứa bài đều trả **404** với cùng thông báo "Bài viết không tồn tại hoặc đã bị xóa", để không lộ bài nào tồn tại. Trước đây ai đăng nhập cũng thả được cảm xúc và đọc được số đếm của bài trong nhóm riêng tư nếu biết ID.
+
+## 15. Thông báo
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /notifications | Người đăng nhập, chỉ thông báo của mình | `limit` mặc định 20, giữ trong khoảng 1–50; mới trước |
+| GET | /notifications/unread-count | Người đăng nhập | `{unreadCount}` |
+| POST | /notifications/{id}/read | Chủ thông báo | 404 khi không tồn tại; thông báo của người khác thì không đổi gì |
+| POST | /notifications/read-all | Người đăng nhập | Đánh dấu trong 100 thông báo mới nhất |
+
+Mỗi thông báo gồm `{id, type, workspaceId, payload, isRead, createdAt, actorName, discussionId, replyId, replyExcerpt, discussionTitle, workspaceName}`. Sáu trường cuối được tra lúc đọc danh sách chứ không lưu cùng thông báo. Cả sáu đều `null` khi bài đã xóa, Workspace không còn ACTIVE, hoặc người nhận không còn là thành viên ACTIVE: thông báo sống lâu hơn quyền truy cập, nên không được giữ lại tiêu đề hay bình luận của bài trong Workspace riêng tư. `replyId` là `null` khi thông báo nói về chính bài viết; `replyExcerpt` là mấy chữ đầu của bình luận, văn bản thuần một dòng, tối đa 140 ký tự (kết thúc bằng `…` khi bị cắt), `null` khi bình luận không còn hoặc không có chữ; `actorName` là `null` khi tài khoản không còn.
+
+Backend hiện chỉ tạo hai loại: `DISCUSSION_REPLY` (gửi tác giả bài) và `MENTION`.

@@ -21,6 +21,11 @@ export interface WorkspaceTopicOption {
   readonly groupLabel: string;
 }
 
+/** Chủ đề đang có Workspace công khai để khám phá. */
+export interface DiscoverableTopic extends WorkspaceTopicOption {
+  readonly count: number;
+}
+
 /** Các chủ đề cùng một mảng, đúng thứ tự máy chủ gửi. */
 export interface TopicBand {
   readonly group: string;
@@ -57,11 +62,33 @@ export function toggleTopic(picked: readonly string[], name: string): readonly s
   return picked.length >= MAX_TOPICS_PER_WORKSPACE ? picked : [...picked, name];
 }
 
+/**
+ * Chọn chủ đề để hiện, theo thứ tự của bộ chủ đề chứ không theo mảng nhận được.
+ *
+ * API không hứa thứ tự, nên lấy nguyên mảng thì nhãn trên thẻ đổi chỗ giữa hai
+ * lần tải. Tên lạ bị bỏ qua: thiếu một nhãn còn hơn hiện "NETWORK_SYSTEMS".
+ */
+export function visibleTopics(
+  vocabulary: readonly WorkspaceTopicOption[] | undefined,
+  topics: readonly string[],
+  max: number = Number.POSITIVE_INFINITY,
+): readonly WorkspaceTopicOption[] {
+  return (vocabulary ?? []).filter((option) => topics.includes(option.name)).slice(0, max);
+}
+
 /** Bộ chủ đề; một giờ mới tải lại vì nó chỉ đổi khi máy chủ được cập nhật. */
 export function useWorkspaceTopics() {
   return useQuery({
     queryKey: ['workspace-topics'],
     queryFn: () => fetchJson<WorkspaceTopicOption[]>('/workspaces/topics'),
     staleTime: 60 * 60 * 1000,
+  });
+}
+
+/** Các chủ đề đáng để lọc ở Khám phá; không giữ lâu vì số đếm thay đổi. */
+export function useDiscoverableTopics() {
+  return useQuery({
+    queryKey: ['workspace-topics', 'discoverable'],
+    queryFn: () => fetchJson<DiscoverableTopic[]>('/workspaces/explore/topics'),
   });
 }

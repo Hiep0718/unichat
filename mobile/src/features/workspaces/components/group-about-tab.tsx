@@ -11,6 +11,7 @@ import { colors, noiBat, palette, radii, spacing } from '../../../design/tokens'
 import { typography } from '../../../design/typography';
 import { UCIcon } from '../../../components/uc-icon';
 import { visibilityOption } from '../workspace-visibility';
+import { TopicChips } from './topic-chips';
 
 import type { WorkspaceDetail, WorkspaceRole } from '../workspace-types';
 
@@ -44,7 +45,6 @@ export function GroupAboutTab({
   onAskAssistant,
 }: GroupAboutTabProps) {
   const hasDescription = Boolean(workspace.description?.trim());
-  const topics = workspace.topics ?? [];
 
   return (
     <View style={styles.root}>
@@ -72,15 +72,7 @@ export function GroupAboutTab({
             : 'Workspace này chưa có mô tả. Viết vài dòng để người mới biết Workspace học về chủ đề gì.'}
         </Text>
 
-        {topics.length > 0 && (
-          <View style={styles.topicRow}>
-            {topics.map((topic) => (
-              <View key={topic} style={styles.topicChip}>
-                <Text style={styles.topicText}>{topic}</Text>
-              </View>
-            ))}
-          </View>
-        )}
+        <TopicChips topics={workspace.topics} />
       </View>
 
       <TouchableOpacity
@@ -181,23 +173,7 @@ const styles = StyleSheet.create({
     ...typography.bodyMd,
     color: colors.onSurfaceVariant,
     lineHeight: 21,
-  },
-  topicRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  topicChip: {
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: radii.full,
-    backgroundColor: colors.surfaceContainerHigh,
-  },
-  topicText: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    fontWeight: '600',
+    marginBottom: spacing.sm,
   },
   // Nghịch với nền trang, giống thẻ trợ lý ở bản web: cùng một lời mời ở hai
   // nơi thì không nên trông như hai thứ khác nhau.

@@ -5,11 +5,10 @@
  * popularity: the views are "unanswered / newest / mine", not hot/top.
  * Route: /feed
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
-import { PageHeader } from '../../components/page-header';
 import {
   FeedPostResponse,
   FeedScope,
@@ -20,7 +19,8 @@ import {
   toggleBookmark,
 } from './feed-api';
 import { CreatePostModal } from './components/create-post-modal';
-import { FeedCard } from './components/feed-card';
+import { FeedHeader } from './components/feed-header';
+import { FeedList } from './components/feed-list';
 import { FeedSidebar } from './components/feed-sidebar';
 import { SearchResults } from './components/search-results';
 import './feed-page.css';
@@ -65,6 +65,8 @@ export function FeedPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [stats, setStats] = useState<FeedStats | null>(null);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+
   // Debounce the search box into `query`; the fetch effect depends only on the
   // debounced value, so typing no longer fires a request per keystroke.
   useEffect(() => {
@@ -74,6 +76,13 @@ export function FeedPage() {
     }, 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  // The search box stays in view while scrolled, so a search can start halfway
+  // down the feed; its results are read from the first one.
+  useEffect(() => {
+    const scroller = pageRef.current?.closest('main');
+    if (scroller && query.length >= 2) scroller.scrollTop = 0;
+  }, [query]);
 
   useEffect(() => {
     // While a search is running, unified results replace the feed list, so
@@ -151,17 +160,11 @@ export function FeedPage() {
   };
 
   return (
-    <div className="feed-page">
-      <PageHeader
-        className="feed-page__title-band"
-        title="Bảng tin"
-        subtitle="Câu hỏi và thảo luận mới từ các Workspace bạn tham gia."
-        actions={
-          <button type="button" className="page-header__button" onClick={() => setShowCreate(true)}>
-            <Icon name="edit_square" size={18} />
-            Tạo bài viết
-          </button>
-        }
+    <div className="feed-page" ref={pageRef}>
+      <FeedHeader
+        search={searchInput}
+        onSearch={setSearchInput}
+        onCompose={() => setShowCreate(true)}
       />
       <div className="feed-page__layout">
         <nav className="feed-page__scopes" aria-label="Phạm vi bảng tin">
@@ -179,21 +182,6 @@ export function FeedPage() {
         </nav>
 
         <div className="feed-page__main">
-          <header className="feed-page__header">
-            <div className="feed-page__search">
-              <Icon name="search" size={19} />
-              <input
-                id="feed-search-input"
-                name="q"
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Tìm câu hỏi, chủ đề..."
-                aria-label="Tìm kiếm bài viết"
-              />
-            </div>
-          </header>
-
           {isSearching ? (
             <SearchResults
               query={query}
@@ -273,91 +261,6 @@ export function FeedPage() {
           }}
         />
       )}
-    </div>
-  );
-}
-
-interface FeedListProps {
-  readonly posts: readonly FeedPostResponse[];
-  readonly isLoading: boolean;
-  readonly error: string | null;
-  readonly view: FeedSort;
-  readonly onOpen: (workspaceId: string, postId: string) => void;
-  readonly onNavigate: (path: string) => void;
-  readonly onBookmark: (id: string) => void;
-  readonly onAsk: () => void;
-}
-
-const EMPTY_TEXT: Record<FeedSort, { title: string; hint: string }> = {
-  UNANSWERED: {
-    title: 'Mọi câu hỏi đều đã được giải đáp',
-    hint: 'Không còn câu nào đang chờ. Quay lại sau nhé.',
-  },
-  NEW: {
-    title: 'Chưa có câu hỏi nào',
-    hint: 'Khi tài liệu chưa đủ căn cứ, hãy đặt câu hỏi cho cả Workspace.',
-  },
-  MINE: {
-    title: 'Bạn chưa đặt câu hỏi nào',
-    hint: 'Câu hỏi bạn đăng sẽ xuất hiện ở đây.',
-  },
-};
-
-function FeedList({
-  posts,
-  isLoading,
-  error,
-  view,
-  onOpen,
-  onNavigate,
-  onBookmark,
-  onAsk,
-}: FeedListProps) {
-  if (isLoading && posts.length === 0) {
-    return (
-      <div className="feed-page__list">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="feed-skeleton" />
-        ))}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="feed-page__state feed-page__state--error">
-        <Icon name="error_outline" size={36} />
-        <p>{error}</p>
-      </div>
-    );
-  }
-
-  if (posts.length === 0) {
-    const text = EMPTY_TEXT[view];
-    return (
-      <div className="feed-page__state">
-        <Icon name="forum" size={40} />
-        <h3>{text.title}</h3>
-        <p>{text.hint}</p>
-        <button type="button" className="feed-page__ask" onClick={onAsk}>
-          <Icon name="edit_square" size={18} />
-          Tạo bài viết
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="feed-page__list">
-      {posts.map((post) => (
-        <FeedCard
-          key={post.id}
-          post={post}
-          onOpen={() => onOpen(post.workspaceId, post.id)}
-          onNavigate={onNavigate}
-          onBookmark={onBookmark}
-        />
-      ))}
     </div>
   );
 }

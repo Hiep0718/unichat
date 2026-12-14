@@ -31,6 +31,7 @@ import com.unichat.core.user.domain.UserRepository;
 import com.unichat.core.workchat.api.ConversationSummary;
 import com.unichat.core.workchat.api.MessageResponse;
 import com.unichat.core.workchat.domain.ConversationParticipant;
+import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.domain.ConversationParticipantRepository;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.domain.DirectConversationRepository;
@@ -88,7 +89,8 @@ class DirectMessageServiceTest {
                 contactDirectory,
                 new ConversationAccess(conversationRepository, participantRepository),
                 new ConversationSummaryAssembler(
-                        participantRepository, messageRepository, userRepository),
+                        participantRepository, messageRepository,
+                        mock(CallRepository.class), userRepository),
                 mock(ChatAttachmentService.class),
                 userRepository,
                 eventPublisher,

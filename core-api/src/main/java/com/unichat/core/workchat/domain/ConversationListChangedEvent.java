@@ -5,7 +5,8 @@ import java.util.UUID;
 
 /**
  * Raised when someone's list of conversations has changed without a message
- * being sent — they were added to a group, removed from one, or it was renamed.
+ * being sent — they were added to a group, removed from one, it was renamed, or a
+ * call ended, which the list shows as the conversation's latest activity.
  *
  * <p>Without this, being added to a group shows nothing until the page is
  * reloaded, because the list is only refreshed when a message arrives.
