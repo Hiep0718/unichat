@@ -1,0 +1,299 @@
+1
+00:00:00,300 --> 00:00:06,084
+Chào mừng đến với đề tài UNICHAT - Nền Tảng Quản Trị
+Và Tương Tác Tài Liệu Học Tập Ứng Dụng Công Nghệ RAG.
+
+2
+00:00:06,224 --> 00:00:11,700
+Hệ thống kết hợp quản lý học liệu, cộng đồng học thuật
+và trợ lý Adaptive RAG có kiểm chứng nguồn.
+
+3
+00:00:12,300 --> 00:00:18,152
+Thực tiễn học tập gặp 3 hạn chế: giáo trình PDF phân mảnh,
+kênh thảo luận tách rời tài liệu và AI tổng quát dễ ảo giác.
+
+4
+00:00:18,292 --> 00:00:23,338
+UniChat đặt độ trung thực học thuật lên hàng đầu:
+mọi câu trả lời phải gắn trích dẫn mở đúng trang gốc.
+
+5
+00:00:23,478 --> 00:00:28,676
+Nếu thiếu bằng chứng trong tài liệu được cấp quyền,
+hệ thống chủ động từ chối sạch sẽ thay vì tự suy diễn.
+
+6
+00:00:28,816 --> 00:00:33,700
+Nền tảng đã hoàn thiện 17 phân hệ Web SPA,
+16 màn hình Mobile và 46 bảng cơ sở dữ liệu chuẩn 3NF.
+
+7
+00:00:34,200 --> 00:00:37,600
+Phần 1: Khám phá trang giới thiệu và đăng nhập bảo mật
+trên hệ thống thực tế tại unichat.id.vn.
+
+8
+00:00:38,100 --> 00:00:43,593
+Trang chủ UniChat giới thiệu trực quan cách hỏi đáp
+trên giáo trình với nhãn trích dẫn đối chiếu ngay bên cạnh.
+
+9
+00:00:43,733 --> 00:00:48,566
+Hệ sinh thái hợp nhất 4 trụ cột: Không gian môn học,
+Trợ lý AI, Kho tài liệu số và Thảo luận nhóm.
+
+10
+00:00:48,706 --> 00:00:53,793
+Quy trình sử dụng tinh gọn 3 bước: Tải học liệu,
+đặt câu hỏi tiếng Việt và kiểm chứng nguồn từng trang.
+
+11
+00:00:53,933 --> 00:00:59,832
+Người dùng đăng nhập qua cơ chế JWT RS256 hạn 15 phút
+kèm Refresh Token xoay vòng và thu hồi khi phát hiện tái sử dụng.
+
+12
+00:00:59,972 --> 00:01:05,300
+Sau khi xác thực thành công, hệ thống điều hướng về
+trang tổng quan các Không gian môn học của tài khoản.
+
+13
+00:01:05,800 --> 00:01:09,200
+Phần 2: Tổ chức tri thức theo Không gian môn học
+và kiểm soát phân quyền 3 vai trò RBAC.
+
+14
+00:01:09,700 --> 00:01:15,735
+Mỗi học phần được tách thành một Course Workspace riêng,
+giúp cô lập hoàn toàn học liệu và ngữ cảnh truy vấn AI.
+
+15
+00:01:15,875 --> 00:01:21,855
+Giao diện hiển thị nhanh số lượng không gian, học liệu,
+thành viên tham gia cùng các nhóm môn truy cập gần đây.
+
+16
+00:01:21,995 --> 00:01:28,085
+Khi mở môn Lập trình hướng đối tượng, người dùng xem thông tin
+mô tả, chế độ kiểm duyệt và lối tắt vào Trợ lý AI.
+
+17
+00:01:28,225 --> 00:01:34,400
+Thẻ Thành viên quản lý phân quyền 3 vai trò OWNER, EDITOR,
+VIEWER làm căn cứ xác định danh sách tài liệu hợp lệ.
+
+18
+00:01:34,900 --> 00:01:38,300
+Phần 3: Quản lý kho học liệu số bất đồng bộ RabbitMQ
+và trình xem PDF trực tiếp trên trình duyệt.
+
+19
+00:01:38,800 --> 00:01:45,387
+Kho tài liệu liệt kê 33 giáo trình PDF của môn học kèm
+dung lượng và trạng thái Sẵn sàng cho Trợ lý AI.
+
+20
+00:01:45,527 --> 00:01:52,767
+Khi tải lên, tệp được kiểm tra Magic Bytes, băm SHA-256
+và đưa qua hàng đợi RabbitMQ để phân đoạn lai 3 cấp v2.0.
+
+21
+00:01:52,907 --> 00:01:59,700
+Người dùng có thể mở xem trước trực tiếp nội dung
+slide giáo trình PDF ngay trong hộp thoại trình duyệt.
+
+22
+00:02:00,200 --> 00:02:03,800
+Chức năng nổi bật 1: Chế độ Chỉ tài liệu (STRICT)
+ngắt mạch câu hỏi ngoài phạm vi với 0 lượt gọi LLM.
+
+23
+00:02:04,300 --> 00:02:11,290
+Tại khung Knowledge Studio, người dùng chọn phạm vi
+Chỉ tài liệu (STRICT) để ràng buộc chặt chẽ theo giáo trình.
+
+24
+00:02:11,430 --> 00:02:17,975
+Thử gửi câu hỏi về thời tiết TP.HCM hôm nay —
+nội dung hoàn toàn nằm ngoài môn Lập trình hướng đối tượng.
+
+25
+00:02:18,115 --> 00:02:25,500
+Bộ phân loại 6 ý định dưới 15 ms và Cổng bằng chứng từ chối
+trực tiếp, bảo đảm 18/18 ca ngoài phạm vi không bịa đặt.
+
+26
+00:02:26,000 --> 00:02:29,600
+Chức năng nổi bật 2: Knowledge Studio — Adaptive RAG,
+đối chiếu PDF đúng trang gốc, Trích đoạn và Ghi chú.
+
+27
+00:02:30,100 --> 00:02:36,120
+Chuyển sang chế độ Mở rộng (EXPANDED) để hỏi về
+Tính đóng gói (Encapsulation) kèm ví dụ mã nguồn Java.
+
+28
+00:02:36,260 --> 00:02:42,763
+Hệ thống truy xuất thích ứng trên 33 giáo trình, kết hợp
+tương đồng ngữ nghĩa E5 và từ khóa qua công thức RRF.
+
+29
+00:02:42,903 --> 00:02:49,889
+Câu trả lời trình bày cấu trúc rõ ràng, gắn nhãn tài liệu
+được cấp quyền và các thẻ trích dẫn tương tác [1], [2], [3].
+
+30
+00:02:50,029 --> 00:02:56,533
+Khi nhấp thẻ trích dẫn, ngăn đối chiếu bên phải mở thẳng
+đến đúng Trang 1 của giáo trình OOP_03 để kiểm chứng.
+
+31
+00:02:56,673 --> 00:03:03,176
+Thẻ Trích đoạn hiển thị nguyên văn đoạn văn bản nguồn
+được hệ thống sử dụng, đảm bảo tính minh bạch học thuật.
+
+32
+00:03:03,316 --> 00:03:10,000
+Người dùng dễ dàng chuyển lại khung PDF gốc hoặc sang
+tab Studio với 6 công cụ: Flashcards, Quiz, Mindmap, Slide.
+
+33
+00:03:10,140 --> 00:03:16,300
+Cửa sổ Lịch sử trò chuyện cho phép tìm kiếm, mở lại
+các phiên hỏi đáp cũ theo từng Không gian môn học.
+
+34
+00:03:16,800 --> 00:03:20,200
+Phần 4: Kết nối Diễn đàn thảo luận gắn thẻ @AI
+và nhắn tin nhóm thời gian thực WorkChat.
+
+35
+00:03:20,700 --> 00:03:28,409
+Bảng tin học thuật tổng hợp các câu hỏi thảo luận,
+trạng thái đã giải đáp và bộ lọc theo môn học đã tham gia.
+
+36
+00:03:28,549 --> 00:03:36,691
+Mỗi bài viết hỗ trợ bình luận phân nhánh, đánh dấu lời giải
+được chấp nhận và gọi trực tiếp trợ lý @AI trong luồng.
+
+37
+00:03:36,831 --> 00:03:45,400
+Chuyển sang WorkChat để trao đổi nhóm qua WebSocket STOMP,
+quản lý thành viên và thực hiện cuộc gọi thoại/video WebRTC.
+
+38
+00:03:45,900 --> 00:03:49,500
+Chức năng nổi bật 3: Cổng Quản trị AI Studio,
+thống kê vận hành và nhật ký kiểm toán bảo mật.
+
+39
+00:03:50,000 --> 00:03:56,529
+Trang AI Studio giám sát theo thời gian thực lưu lượng API,
+tỷ lệ thành công, token và nhánh dự phòng LLM.
+
+40
+00:03:56,669 --> 00:04:02,820
+Quản trị viên có thể chuyển đổi trạng thái tiếp nhận
+OPEN / DRAINING để bảo trì hệ thống AI an toàn.
+
+41
+00:04:02,960 --> 00:04:09,237
+Mục Số liệu thống kê tổng người dùng, lượt đăng nhập,
+số phiên hỏi đáp hoàn tất và độ trễ TTFT / TPOT.
+
+42
+00:04:09,377 --> 00:04:16,800
+Trang Quản trị Người dùng quản lý vai trò và khóa/mở tài khoản;
+Nhật ký Kiểm toán ghi nhận đầy đủ mọi sự kiện bảo mật.
+
+43
+00:04:17,400 --> 00:04:25,585
+Song hành cùng Web SPA là ứng dụng Di động phát triển bằng
+Expo / React Native gồm 16 màn hình đồng bộ dữ liệu.
+
+44
+00:04:25,725 --> 00:04:33,985
+Sinh viên tra cứu nhanh các Không gian môn học và theo dõi
+danh sách 33 giáo trình PDF đã nạp sẵn cho trợ lý AI.
+
+45
+00:04:34,125 --> 00:04:43,210
+Ngay trên điện thoại, người dùng nhận câu trả lời Adaptive RAG
+kèm thẻ trích dẫn và khung đối chiếu nguyên văn trang slide.
+
+46
+00:04:43,350 --> 00:04:51,300
+Toàn bộ khóa phiên được bảo vệ qua expo-secure-store
+và ứng dụng đã vượt qua 406 ca kiểm thử tự động Jest.
+
+47
+00:04:51,900 --> 00:04:57,968
+Hệ thống vận hành trên kiến trúc tách bạch Control Plane
+(Spring Boot Core API) và Private Data Plane (FastAPI AI).
+
+48
+00:04:58,108 --> 00:05:04,230
+Caddy 2 đảm nhận HTTPS tự động và tắt gom đệm cho SSE/WSS;
+AI Service nằm cô lập hoàn toàn trong mạng nội bộ Docker.
+
+49
+00:05:04,370 --> 00:05:10,168
+Chuỗi ủy quyền Zero-Trust 4 bước ký Service JWT 60 giây
+kèm danh sách D_allowed, mã băm thân yêu cầu và nonce.
+
+50
+00:05:10,308 --> 00:05:16,300
+Chroma Cloud bắt buộc lọc cứng theo wsId và D_allowed,
+khóa chặt nguy cơ lộ lọt tài liệu chéo giữa các môn học.
+
+51
+00:05:16,900 --> 00:05:22,953
+Giai đoạn A nạp tệp bất đồng bộ qua RabbitMQ và chạy bộ
+phân đoạn lai 3 cấp v2.0 ưu tiên Đề mục, Đoạn rồi đến Câu.
+
+52
+00:05:23,093 --> 00:05:29,362
+Dữ liệu được chuẩn hóa Unicode NFC, bảo toàn số trang gốc
+và nhúng vector 768 chiều bằng mô hình multilingual-e5-base.
+
+53
+00:05:29,502 --> 00:05:36,098
+Giai đoạn B phân loại 6 ý định dưới 15 ms, co giãn Top-K từ 6
+đến 20 và hợp nhất điểm ngữ nghĩa với từ khóa theo RRF (k=60).
+
+54
+00:05:36,238 --> 00:05:43,300
+Hai cổng nối tiếp — Evidence Gate tiền sinh và Citation Validator
+hậu kiểm — tự động SSE reset hoặc chuyển mạch The Hive DeepSeek.
+
+55
+00:05:43,900 --> 00:05:49,835
+Trên bộ chuẩn 120 câu hỏi tiếng Việt qua 3 học phần thật,
+hệ thống đạt 90,0% độ chính xác quyết định tổng thể.
+
+56
+00:05:49,975 --> 00:05:56,573
+Đối chứng ghép cặp (n=110) chứng minh chế độ EXPANDED nâng
+chất lượng từ 73,6% lên 90,9% (kiểm định McNemar p = 2,1×10⁻⁵).
+
+57
+00:05:56,713 --> 00:06:03,477
+Hệ thống đạt 96,1% trích dẫn xác thực đúng trang, chặn 18/18
+câu hỏi ngoài phạm vi và đạt 2.167 ca kiểm thử tự động (4/4 CI).
+
+58
+00:06:03,617 --> 00:06:10,300
+Kiểm thử tải thực tế ở 200 CCU đạt 176,85 req/s (0% lỗi)
+và kênh WebSocket STOMP 100 CCU truyền trọn 1.400/1.400 sự kiện.
+
+59
+00:06:10,900 --> 00:06:17,088
+UNICHAT - Nền Tảng Quản Trị Và Tương Tác Tài Liệu Học Tập
+Ứng Dụng Công Nghệ RAG đảm bảo minh bạch và kiểm chứng nguồn.
+
+60
+00:06:17,228 --> 00:06:24,300
+Trân trọng cảm ơn Quý Thầy Cô và người xem — kính mời trải nghiệm
+hệ thống trực tiếp tại unichat.id.vn hoặc quét mã QR trên màn hình.
