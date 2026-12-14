@@ -101,8 +101,9 @@ def _selected_target(selected_key: ProviderKey, model: str | None) -> ProviderTa
     if selected_key not in keys:
         raise ProviderFailure("PROVIDER_KEY_UNKNOWN")
     role = provider_role(selected_key.provider)
-    target_model = model or configured_model(selected_key.provider)
-    if role is None or target_model != configured_model(selected_key.provider):
+    expected_model = configured_model(selected_key.provider, selected_key.key_id)
+    target_model = model or expected_model
+    if role is None or target_model != expected_model:
         raise ProviderFailure("PROVIDER_SELECTION_INVALID")
     return ProviderTarget(selected_key.provider, target_model, selected_key, role)
 
@@ -113,7 +114,7 @@ def _automatic_targets(purpose: Purpose, model: str | None) -> tuple[ProviderTar
     if model is not None and model != primary_model:
         raise ProviderFailure("PROVIDER_SELECTION_INVALID")
     limit = 2 if purpose in FAILOVER_PURPOSES and primary == "gemini" else 1
-    targets = _provider_targets(primary, primary_model, "PRIMARY", limit)
+    targets = _provider_targets(primary, "PRIMARY", limit)
     if purpose in FAILOVER_PURPOSES:
         targets += _fallback_targets(primary)
     if not targets:
@@ -124,14 +125,17 @@ def _automatic_targets(purpose: Purpose, model: str | None) -> tuple[ProviderTar
 def _fallback_targets(primary: str) -> list[ProviderTarget]:
     fallback = fallback_provider()
     if fallback:
-        return _provider_targets(fallback, configured_model(fallback), "FALLBACK", 2)
+        return _provider_targets(fallback, "FALLBACK", 2)
     if primary == "gemini" and os.getenv("ENABLE_OLLAMA_FALLBACK", "false").lower() == "true":
         return [ProviderTarget("ollama", os.getenv("OLLAMA_MODEL", "llama3"), None, "LEGACY")]
     return []
 
 
 def _provider_targets(
-    provider: str, model: str, role: RouteRole, limit: int
+    provider: str, role: RouteRole, limit: int
 ) -> list[ProviderTarget]:
     keys = [key for key in configured_keys() if key.provider == provider]
-    return [ProviderTarget(provider, model, key, role) for key in keys[:limit]]
+    return [
+        ProviderTarget(provider, configured_model(provider, key.key_id), key, role)
+        for key in keys[:limit]
+    ]

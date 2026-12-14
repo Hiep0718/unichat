@@ -23,7 +23,7 @@ def probe_key(secret: str, key_id: str, policy: GenerationPolicy) -> dict[str, A
     if key.provider == "hive":
         return _probe_hive(key_id, policy)
     timeout = policy.checkpoint("KEY_PROBE")
-    attempt_id, model = str(uuid.uuid4()), configured_model(key.provider)
+    attempt_id, model = str(uuid.uuid4()), configured_model(key.provider, key.key_id)
     event = attempt_event(policy, attempt_id, "KEY_PROBE", "gemini", key_id, model, "START")
     policy.record(event)
     started = time.perf_counter()

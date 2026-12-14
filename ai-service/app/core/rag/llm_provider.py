@@ -32,8 +32,10 @@ def get_gemini_api_keys() -> list[str]:
 
 
 def get_candidate_gemini_models() -> list[str]:
-    """One configured model; no guessing backup model names."""
-    return [configured_model()]
+    """Return configured primary and optional distinct secondary Gemini models."""
+    primary = configured_model("gemini", "gemini-primary")
+    secondary = configured_model("gemini", "gemini-secondary")
+    return [primary] if secondary == primary else [primary, secondary]
 
 
 def generate_rag_answer(
