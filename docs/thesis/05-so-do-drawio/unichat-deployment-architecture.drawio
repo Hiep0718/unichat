@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" agent="UniChat-Deployment-Builder" pages="1">
+  <diagram id="dep-01-unichat" name="dep-01 - Kiến trúc triển khai và cô lập mạng (Hình 4.7)">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="1430" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dep_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="16" width="1180" height="1398" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_tag" value="&lt;b&gt;dep&lt;/b&gt;  Kiến trúc triển khai và cô lập mạng hệ thống UniChat (AWS EC2 &amp;amp; Cloud)" style="shape=card;size=14;flipH=1;flipV=1;rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#1E293B;strokeWidth=1.4;fontFamily=Arial;fontSize=17.5;fontColor=#0F172A;align=left;verticalAlign=middle;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="16" width="715" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="dev_web" value="&lt;font style='font-size:14px'&gt;«device»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:17px'&gt;Trình duyệt Web (Desktop / Mobile)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:15px'&gt;«artifact» Web SPA (React 19 · TanStack Query)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#166534;strokeWidth=2.2;fontFamily=Arial;fontSize=15.5;fontColor=#14532D;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="160" y="72" width="400" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dev_mob" value="&lt;font style='font-size:14px'&gt;«device»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:17px'&gt;Thiết bị Di động (iOS / Android)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:15px'&gt;«artifact» Mobile App (Expo ~58 · SecureStore)&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#166534;strokeWidth=2.2;fontFamily=Arial;fontSize=15.5;fontColor=#14532D;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="660" y="72" width="400" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#1E293B;strokeWidth=2.0;" vertex="1" parent="1">
+          <mxGeometry x="130" y="240" width="960" height="704" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_hdr" value="&lt;b&gt;«node» Máy chủ AWS EC2 (Amazon Linux 2023 · unichat.id.vn)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#1E293B;strokeWidth=1.6;fontFamily=Arial;fontSize=16.5;fontColor=#0F172A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="130" y="240" width="960" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="c_caddy" value="&lt;font style='font-size:14px'&gt;«executionEnvironment»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:16.5px'&gt;Container unichat-caddy (caddy:2-alpine)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;• Cổng 80 / 443 · Chứng chỉ TLS tự động Let's Encrypt&lt;br/&gt;• Tắt gom đệm flush_interval -1 cho luồng SSE &amp;amp; WSS" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2.0;fontFamily=Arial;fontSize=15;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="158" y="294" width="514" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_auto" value="&lt;font style='font-size:14px'&gt;«component»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:16px'&gt;Tự động triển khai (systemd)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;• unichat-autodeploy.timer (mỗi 2 phút)&lt;br/&gt;• Sau 5 tác vụ CI: build theo commit,&lt;br/&gt;  healthcheck &amp;amp; rollback last_good_commit" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=1.6;dashed=1;dashPattern=6 4;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="708" y="294" width="354" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="net_box" value="&lt;b&gt;«network» Mạng cầu nối Docker nội bộ: unichat-app (3 container không đặc quyền · uid 10001)&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E40AF;strokeWidth=1.8;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=15.5;fontColor=#1E3A8A;align=center;verticalAlign=top;spacingTop=9;" vertex="1" parent="1">
+          <mxGeometry x="158" y="452" width="904" height="472" as="geometry" />
+        </mxCell>
+        <mxCell id="c_fe" value="&lt;font style='font-size:14px'&gt;«executionEnvironment»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:16.5px'&gt;Container frontend (Nginx 1.27-alpine · Giới hạn 128 MB RAM)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;• Cổng nội bộ :80 (/healthz) · Phục vụ Web SPA, nén gzip, giới hạn body 30 MB&lt;br/&gt;• Proxy /api/* &amp;amp; /ws/* (tắt proxy_buffering SSE, WS 3.600 s); chặn /actuator &amp;amp; /internal → HTTP 404" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2.0;fontFamily=Arial;fontSize=15;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="184" y="496" width="852" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="c_core" value="&lt;font style='font-size:14px'&gt;«executionEnvironment»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:16.5px'&gt;Container core-api&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:14.5px'&gt;&lt;b&gt;(Spring Boot 4.1 · OpenJDK 21 · 1 GB RAM)&lt;/b&gt;&lt;/font&gt;&lt;br/&gt;• Cổng nội bộ :8082 (chỉ mở 127.0.0.1:8082 SSH)&lt;br/&gt;• 31 Controller · JWT RS256 · RBAC &amp;amp; D_allowed&lt;br/&gt;• STOMP /ws/work-chat · /actuator/health" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E40AF;strokeWidth=2.2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="184" y="660" width="378" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ai" value="&lt;font style='font-size:14px'&gt;«executionEnvironment»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;font style='font-size:16.5px'&gt;Container ai-service&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:14.5px'&gt;&lt;b&gt;(FastAPI · Python 3.13 · PyTorch CPU · 2 GB)&lt;/b&gt;&lt;/font&gt;&lt;br/&gt;• Cổng nội bộ :8001 (không mở ra host)&lt;br/&gt;• 77 mô-đun Adaptive RAG · E5-Base · RRF&lt;br/&gt;• Evidence Gate · Citation Validator · /internal/v1/health" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1E40AF;strokeWidth=2.2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="682" y="660" width="354" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="vol_keys" value="&lt;b&gt;«volume» ./.service-keys (chỉ đọc :ro)&lt;/b&gt;&lt;br/&gt;Cặp khóa JWT RS256 &amp;amp; Service JWT" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.6;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="246" y="848" width="304" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="vol_hf" value="&lt;b&gt;«volume» unichat-hf-cache (bền vững)&lt;/b&gt;&lt;br/&gt;Trọng số E5-Base (~1,1 GB)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.6;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="686" y="848" width="306" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_zone" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#991B1B;strokeWidth=2.0;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1012" width="960" height="384" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_supa" value="&lt;b&gt;&lt;font style='font-size:16px;color:#991B1B'&gt;«cloud» Supabase Platform&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;PostgreSQL 15&lt;/b&gt; (46 bảng · 74 FK · TLS)&lt;br/&gt;• &lt;b&gt;Object Storage&lt;/b&gt; (tệp ≤ 20 MB · HTTPS)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#991B1B;strokeWidth=1.8;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="158" y="1034" width="300" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_mq" value="&lt;b&gt;&lt;font style='font-size:16px;color:#991B1B'&gt;«cloud» CloudAMQP (RabbitMQ 3.13)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• Giao thức bảo mật &lt;b&gt;AMQPS&lt;/b&gt;&lt;br/&gt;• Hàng đợi ingestion, result, dlq&lt;br/&gt;• Tóm tắt Workspace (retry 10/60/300 s)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#991B1B;strokeWidth=1.8;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="474" y="1034" width="280" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_chroma" value="&lt;b&gt;&lt;font style='font-size:16px;color:#991B1B'&gt;«cloud» Chroma Cloud (v1.5.9)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;HTTPS&lt;/b&gt; · Chỉ mục HNSW cosine&lt;br/&gt;• Collection unichat_chunks_v2 (768-d)&lt;br/&gt;• Lọc cứng theo tập D_allowed" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#991B1B;strokeWidth=1.8;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1034" width="292" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_smtp" value="&lt;b&gt;&lt;font style='font-size:16px;color:#991B1B'&gt;«cloud» Dịch vụ Email SMTP &amp;amp; WebRTC STUN&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;SMTP STARTTLS (:587)&lt;/b&gt; gửi mã OTP khôi phục mật khẩu&lt;br/&gt;• &lt;b&gt;ICE / STUN&lt;/b&gt; hỗ trợ thiết lập cuộc gọi thoại/video WebRTC" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#991B1B;strokeWidth=1.8;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="158" y="1196" width="436" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_llm" value="&lt;b&gt;&lt;font style='font-size:16px;color:#991B1B'&gt;«cloud» Nhà cung cấp LLM (Cloud AI APIs)&lt;/font&gt;&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;HTTPS / SSE · Chính:&lt;/b&gt; Google Gemini 3.5 Flash&lt;br/&gt;• &lt;b&gt;Dự phòng:&lt;/b&gt; The Hive DeepSeek-V4.1-Flash" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#991B1B;strokeWidth=1.8;fontFamily=Arial;fontSize=14.5;fontColor=#0F172A;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="626" y="1196" width="436" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cld_hdr" value="&lt;b&gt;«cloud» Hạ tầng Dịch vụ Đám mây Quản lý &amp;amp; Hệ thống Bên ngoài (Kết nối mã hóa TLS)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#991B1B;strokeWidth=1.6;fontFamily=Arial;fontSize=16.5;fontColor=#7F1D1D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1358" width="960" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="e_web_caddy" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.14;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dev_web" target="c_caddy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="206" />
+              <mxPoint x="230" y="206" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mob_caddy" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dev_mob" target="c_caddy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="206" />
+              <mxPoint x="287" y="206" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_clients" value="HTTPS / WSS / SSE (:443)" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="485" y="193" width="218" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_caddy_fe" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.113;exitY=1.0;exitDx=0;exitDy=0;entryX=0.038;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_caddy" target="c_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_caddy_fe" value="HTTP :80" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#F8FAFC;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="172" y="412" width="88" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auto_net" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.84;exitY=1.0;exitDx=0;exitDy=0;entryX=0.937;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ec2_auto" target="net_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_auto_net" value="Dựng &amp;amp; rollback" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#F8FAFC;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="936" y="412" width="134" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fe_core" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.222;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_fe" target="c_core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_fe_core" value="HTTP :8082 (/api/* &amp;amp; /ws/*)" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="256" y="618" width="234" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e_core_ai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.62;exitDx=0;exitDy=0;entryX=0.0;entryY=0.62;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_core" target="c_ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_core_ai" value="HTTP :8001&lt;br/&gt;Service JWT&lt;br/&gt;+ D_allowed" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="566" y="692" width="110" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vk_core" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.6;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontFamily=Arial;fontSize=13.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.57;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vol_keys" target="c_core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vk_ai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.6;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontFamily=Arial;fontSize=13.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.85;exitY=0.0;exitDx=0;exitDy=0;entryX=0.11;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vol_keys" target="c_ai">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="504" y="834" />
+              <mxPoint x="721" y="834" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_vhf_ai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.6;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;fontFamily=Arial;fontSize=13.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.44;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vol_hf" target="c_ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_core_supa" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.063;exitY=1.0;exitDx=0;exitDy=0;entryX=0.166;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_core" target="cld_supa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_core_supa" value="JDBC TLS &amp;amp; Storage HTTPS" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="122" y="966" width="198" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_core_mq" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.955;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_core" target="cld_mq">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="836" />
+              <mxPoint x="576" y="836" />
+              <mxPoint x="576" y="1002" />
+              <mxPoint x="544" y="1002" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_mq" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.84;exitDx=0;exitDy=0;entryX=0.65;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_ai" target="cld_mq">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="656" y="794" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_mq" value="AMQPS (Ingestion / Retry / DLQ)" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="486" y="966" width="236" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ai_chroma" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.96;exitY=1.0;exitDx=0;exitDy=0;entryX=0.86;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_ai" target="cld_chroma">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ai_chroma" value="HTTPS (E5 Vector)" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="934" y="966" width="148" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_core_smtp" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_core" target="cld_smtp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="72" y="740" />
+              <mxPoint x="72" y="1263" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_core_smtp" value="SMTP :587&lt;br/&gt;&amp;amp; STUN" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="26" y="956" width="92" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ai_llm" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E293B;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;fontFamily=Arial;fontSize=14;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_ai" target="cld_llm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1148" y="740" />
+              <mxPoint x="1148" y="1263" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_ai_llm" value="HTTPS / SSE&lt;br/&gt;(LLM + Fallback)" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#0F172A;fillColor=#FFFFFF;strokeColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="1094" y="956" width="104" height="52" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
