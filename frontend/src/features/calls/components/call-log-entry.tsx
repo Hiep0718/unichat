@@ -10,6 +10,7 @@
  * conversation, not something one of the two said.
  */
 import { Icon } from '../../../components/icon';
+import { formatDayAndTime } from '../../../lib/format-time';
 
 import './call-log-entry.css';
 
@@ -34,10 +35,6 @@ function describe(entry: CallHistoryEntryDto): string {
 function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 }
 
 /** A missed incoming call is the one a reader may still need to act on. */
@@ -71,7 +68,7 @@ export function CallLogEntry({ entry }: CallLogEntryProps) {
       )}
 
       <time className="call-log__time" dateTime={entry.startedAt}>
-        {formatTime(entry.startedAt)}
+        {formatDayAndTime(entry.startedAt)}
       </time>
     </div>
   );

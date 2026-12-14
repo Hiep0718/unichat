@@ -26,6 +26,7 @@
 
 ### Changed
 
+- Calls in a web conversation show the day as well as the time ("Hôm nay, 14:28", "Hôm qua, 23:55", "30/10/2026, 23:55"). They showed only the time, so calls from different days could not be told apart.
 - The web notification panel stands 12px clear of the open sidebar. It used to measure the gap from the bell button, which left 1px, so the two looked stuck together.
 - The filters on the web Khám phá tab take two rows instead of six. The heading and subtitle that repeated the tab are gone (the heading stays for screen readers), and topics keep to one line: as many as fit, then "N chủ đề khác", which opens the rest grouped by field over the cards. A topic chosen there joins the row, so an active filter is always visible. The row refits when the window changes size, and on phones the panel opens clear of the bottom bar.
 - The mobile forms for a new post and a new Workspace now match the web. Creating a Workspace is a full screen with three visibility levels (Được chia sẻ was missing), up to three topics, counters and an idempotency key that survives a retry. The post form gained background colours, @mention suggestions, similar posts and the library hint, opens on Câu hỏi, and keeps its draft while a similar post is read. Post backgrounds are drawn in the feed and on the post, and shared Workspaces are no longer labelled Riêng tư. A test reads the web and Core API sources, so the two cannot drift apart unnoticed.

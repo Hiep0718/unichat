@@ -52,6 +52,36 @@ export function formatRelativeTime(isoString: string): string {
   return `${dd}/${mo}/${yyyy}`;
 }
 
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** Whole calendar days from one date to another, whatever the hours. */
+function calendarDaysBetween(from: Date, to: Date): number {
+  const start = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+  const end = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+  return Math.round((end - start) / 86_400_000);
+}
+
+/**
+ * Formats the day and the clock time something happened, for a record the
+ * reader may need to place exactly: "Hôm nay, 14:28", "Hôm qua, 23:55" or
+ * "30/10/2026, 23:55".
+ *
+ * @param isoString ISO-8601 date string from the server
+ * @param now the current moment, passed in so a test can fix it
+ * @returns the day and the time, in the reader's time zone
+ */
+export function formatDayAndTime(isoString: string, now: Date = new Date()): string {
+  const date = new Date(isoString);
+  const clock = `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  const days = calendarDaysBetween(date, now);
+
+  if (days === 0) return `Hôm nay, ${clock}`;
+  if (days === 1) return `Hôm qua, ${clock}`;
+  return `${twoDigits(date.getDate())}/${twoDigits(date.getMonth() + 1)}/${date.getFullYear()}, ${clock}`;
+}
+
 /**
  * Formats an ISO-8601 timestamp as full Vietnamese date-time.
  *

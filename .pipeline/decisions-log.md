@@ -5265,3 +5265,8 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   3. Web và mobile hiện tối đa hai dòng, là văn bản thuần, không dựng Markdown hay HTML. Máy chủ cũ không gửi trường này thì bỏ qua dòng trích.
 - **Kiểm chứng:** Core API 683 test qua; `NotificationPostgresIT` chưa chạy bằng Testcontainers vì Docker tắt, bản sao tạm của nó qua 6/6 trên PostgreSQL 17 dùng một lần với đủ migration rồi đã xóa. Web: `tsc`, ESLint sạch, Vitest và 14 E2E thông báo qua (gồm axe hai nền). Mobile: `tsc`, ESLint sạch, Jest qua. Chưa thử trên máy điện thoại thật và chưa thử trên bản deploy.
 - **Thứ tự deploy:** web và Core API lên bên nào trước cũng được; dòng trích hiện khi cả hai đã lên.
+
+## 2026-12-14 — Web: lịch sử cuộc gọi ghi cả ngày
+
+- **Vấn đề:** dòng cuộc gọi trong Tin nhắn chỉ có giờ, nên không biết cuộc gọi thuộc hôm nào.
+- **Quyết định:** ghi ngày ngay trên từng dòng (`formatDayAndTime`): hôm nay, hôm qua, còn lại là ngày/tháng/năm, tính theo ngày lịch của người đọc. Mobile đã có mốc ngày giữa các dòng nên không đổi.
