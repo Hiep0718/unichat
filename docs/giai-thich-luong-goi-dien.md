@@ -297,6 +297,23 @@ self-match là chuyện chỉ xảy ra với database thật.
 
 ---
 
+### Cập nhật 2026-12-14 — hai lỗi ở phía trình duyệt
+
+**Kẹt ở "Đang kết nối…".** A chỉ gửi OFFER sau khi lấy xong cấu hình STUN và mở được
+micro, trong khi B đã đổ chuông từ trước. B bấm Nghe nhanh thì OFFER tới sau, và
+`applySignal` cũ chỉ xử lý ANSWER và ICE nên bỏ qua nó. Giờ OFFER đến muộn vẫn được trả
+lời, và cuộc gọi không nối được sau 30 giây sẽ tự kết thúc.
+
+**Bấm "Kết thúc" không tắt.** `CallService.hangUp` chỉ báo cho người kia, vì coi như máy
+của người bấm đã tự biết. Frontend lại chờ server báo. Giờ trình duyệt tự đóng ngay rồi
+mới báo server; lỗi 409 nghĩa là cuộc gọi đã kết thúc sẵn nên không báo lỗi.
+
+**Lưu ý khi chạy thử:** `PresenceTracker` nằm trong RAM của từng tiến trình. Nếu một Core
+API khác (ví dụ trên máy cá nhân) dùng chung database, `AbandonedCallSweeper` của nó không
+thấy ai online và sẽ đánh dấu cuộc gọi đang chạy là `CONNECTION_FAILED`.
+
+---
+
 ## 9. Dữ liệu được lưu, và cố tình không lưu
 
 ### Lưu vĩnh viễn (bảng `calls`)
@@ -384,6 +401,8 @@ frontend/src/features/calls/
 ├── call-machine.ts              Reducer thuần cho trạng thái UI
 ├── call-provider.tsx            Context, nối state machine với WebRTC + socket
 ├── call-signalling.ts           Gửi/nhận frame qua WebSocket
+├── call-failure.ts              Phân loại lỗi và câu báo cho người dùng
+├── use-call-timers.ts           Tự ẩn thông báo, tự bỏ cuộc gọi quá 30 giây không nối được
 ├── peer-connection.ts           Wrapper quanh RTCPeerConnection
 └── components/
     ├── call-button.tsx          Nút gọi trong khung chat

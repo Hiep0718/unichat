@@ -5235,3 +5235,17 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: Core API 670 test qua; `NotificationPostgresIT` mới (6 test) chưa chạy bằng Testcontainers vì Docker chưa bật, nhưng bản sao tạm của nó đã qua 6/6 trên PostgreSQL 17 cục bộ dùng một lần với đủ chuỗi migration, sau đó đã xóa cả bản sao lẫn cơ sở dữ liệu. Web: `tsc -b`, ESLint sạch, Vitest 798 test qua, build được; E2E mới `notifications.spec.ts` 12/12 (320, 390, 767, 1280 px, axe hai nền) cùng `side-nav-hover` và `explore-topics` 20/20, API giả. Chạy cả bộ E2E: 41 qua, 17 đỏ ở chat, Hive, font, trang chủ và loading; chạy cùng bộ trên HEAD `67bbc37` trong worktree tạm thì 17 test này cũng đỏ (HEAD đỏ 18), nên có từ trước và chưa xử lý ở đây. Mobile: `tsc`, ESLint sạch, Jest 613 test qua; bản web của mobile chạy trên Chromium ở 320 và 390 px, API giả. 17/17 phép thử phá mã bị bắt. Chưa thử trên bản deploy bằng tài khoản thật và chưa thử trên máy điện thoại thật.
 - Thấy nhưng chưa sửa vì ngoài bốn mục: thông báo lưu trước khi transaction commit; `@tên.` ở cuối câu không khớp thành viên; bình luận có nhắc tác giả sinh hai thông báo; `read-all` chỉ tới 100 thông báo; tài liệu được duyệt, duyệt tham gia và AI trả lời chưa tạo thông báo; chưa đẩy realtime.
 - Ranh giới: Commit tách ba (Core API, web, mobile) lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push, không đụng `main` và cơ sở dữ liệu dùng chung. Push lên `main` sẽ tự deploy nên chờ người dùng duyệt.
+
+## 2026-12-14 — Web: gọi thoại kẹt "Đang kết nối…" và nút Kết thúc không tắt
+
+- Bối cảnh: Người dùng báo hai lỗi trên unichat.id.vn và yêu cầu sửa hai lỗi này kèm test. Tái hiện được bằng hai trình duyệt thật với hai tài khoản thử của người dùng.
+- Nguyên nhân: (1) OFFER tới sau khi người nhận đã nghe máy thì bị bỏ qua. (2) Core API chỉ báo kết thúc cho bên kia, còn web chờ server báo mới đóng bảng gọi.
+- Quyết định:
+  1. Sửa ở web, giữ nguyên hợp đồng của Core API: bên bấm tự đóng rồi mới báo server; 409 coi là đã kết thúc; lỗi khác thì nói rõ là chưa báo được cho người kia.
+  2. `activeCall` là ref được xóa ngay khi cuộc gọi kết thúc, mọi bước chờ đều kiểm lại, để không mở micro cho cuộc gọi đã cúp.
+  3. Bỏ cuộc sau 30 giây ở "Đang kết nối…": đủ để đọc và bấm hộp thoại xin quyền micro.
+  4. ANSWER cũng được coi là bằng chứng bên kia đã nghe, vì khung `ACTIVE` có thể vượt trước phản hồi của `POST /calls`.
+  5. Lịch sử cuộc gọi đọc lại theo `recordedCalls` (server đã ghi xong) thay vì theo lúc bảng đóng. Không thêm gói, không đổi API.
+- Kiểm chứng: `tsc`, ESLint sạch, Vitest 817 test qua; bộ test provider ban đầu đỏ 10/14 trên code cũ. Chrome thật với WebRTC thật và server giả: 4 kịch bản qua, code cũ hỏng. Bản build đã sửa chạy với server thật: nối được, hai bên đều đóng, lịch sử ghi đúng. Chưa viết E2E Playwright trong repo, chưa thử qua hai mạng khác nhau.
+- Thấy nhưng chưa sửa: Core API chạy ở máy cá nhân dùng chung database làm `AbandonedCallSweeper` kết thúc nhầm cuộc gọi trên bản deploy; `docker-compose.yml` không truyền biến TURN vào Core API.
+- Ranh giới: Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push, chưa deploy. Chạy thử để lại vài bản ghi cuộc gọi giữa hai tài khoản thử.

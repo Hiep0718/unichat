@@ -41,6 +41,8 @@
 
 ### Fixed
 
+- Voice calls on the web stayed on "Đang kết nối…" for good when the callee answered quickly. The caller's offer is sent only after its microphone opens, and an offer that arrived after the pickup was dropped; it is now answered when it comes. A call that has not connected after 30 seconds, or whose microphone was refused, ends with the reason instead of waiting.
+- "Kết thúc" and "Từ chối" did not close the call panel. The Core API tells only the other side, while the web waited to be told. The panel now closes at once, a call hung up while it was being set up no longer opens the microphone afterwards, and the call history is read again only once the server has recorded the end.
 - A notification list that failed to load, or was still loading, said "Chưa có thông báo nào". It now says which, with a "Thử lại" button, and a failed "đánh dấu đã đọc" restores the unread mark and says so. `GET /notifications` with a limit of zero or less is held to 1 instead of failing.
 - The open web sidebar covered 192px of every page, because the content reserved only the resting 68px rail. The page now slides aside in step with the rail on hover, keyboard focus and while notifications are open, and returns when a destination is chosen. With less room left beside an open rail, the AI chat header no longer overlaps its own buttons and the Workspace greeting band is no longer cut off at its right edge.
 - The "Bắt đầu trò chuyện mới" button of an empty mobile chat history was white text on a light background and could not be seen; it now has the accent background.

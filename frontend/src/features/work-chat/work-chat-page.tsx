@@ -137,12 +137,6 @@ export function WorkChatPage() {
       return;
     }
     // The messages themselves are loaded by useMessageHistory.
-
-    // Failures are swallowed: a thread without its call history is still a
-    // usable thread, and an error banner over the messages would overstate
-    // what was lost.
-    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
-
     markConversationRead(activeId)
       .then(loadConversations)
       .catch(() => {
@@ -151,16 +145,19 @@ export function WorkChatPage() {
   }, [activeId, loadConversations]);
 
   // A call that just ended is history the thread should already be showing,
-  // so the list is re-read the moment the panel says it is over rather than
-  // on the next time the conversation is opened.
-  const callPhase = useCall()?.state.phase ?? 'idle';
+  // so the list is re-read once the server has recorded the end. Reading when
+  // the panel closes would be too early: the call would still look unanswered.
+  const recordedCalls = useCall()?.recordedCalls ?? 0;
 
   useEffect(() => {
-    if (callPhase !== 'ended' || !activeId) {
+    if (!activeId) {
       return;
     }
-    fetchCallHistory(activeId).then(setCalls).catch(() => undefined);
-  }, [callPhase, activeId]);
+    // Failures are swallowed: a thread without its call history is still a
+    // usable thread, and an error banner over the messages would overstate
+    // what was lost.
+    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
+  }, [recordedCalls, activeId]);
 
   const handleSend = async (
     body: string,
