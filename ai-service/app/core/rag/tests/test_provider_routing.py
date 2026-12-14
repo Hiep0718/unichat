@@ -114,3 +114,33 @@ def test_should_reject_attribution_that_does_not_match_selected_target(
 
     with pytest.raises(ProviderFailure, match="PROVIDER_ATTRIBUTION_INVALID"):
         state.pin(target, ProviderResult("answer", "hive", HIVE_MODEL, "hive-primary"))
+
+
+def test_should_route_primary_and_secondary_gemini_keys_to_distinct_models(
+    fallback_route: None, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gemini-3.5-flash-lite")
+
+    route = build_provider_route("CHAT")
+
+    assert [(target.provider, target.key_id, target.model) for target in route] == [
+        ("gemini", "gemini-primary", "gemini-2.5-flash"),
+        ("gemini", "gemini-secondary", "gemini-3.5-flash-lite"),
+        ("hive", "hive-primary", HIVE_MODEL),
+    ]
+
+
+def test_should_validate_explicit_probe_model_against_selected_key_model(
+    fallback_route: None, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gemini-3.5-flash-lite")
+    secondary = next(key for key in configured_keys() if key.key_id == "gemini-secondary")
+
+    route = build_provider_route("KEY_PROBE", secondary, "gemini-3.5-flash-lite")
+
+    assert len(route) == 1
+    assert route[0].model == "gemini-3.5-flash-lite"
+    with pytest.raises(ProviderFailure, match="PROVIDER_SELECTION_INVALID"):
+        build_provider_route("KEY_PROBE", secondary, "gemini-2.5-flash")

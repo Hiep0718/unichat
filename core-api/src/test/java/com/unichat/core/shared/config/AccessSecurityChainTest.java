@@ -94,6 +94,16 @@ class AccessSecurityChainTest {
                 .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf().asHeader()))
                 .andExpect(status().isOk());
     }
+    @Test void shouldRequireCsrfForBrowserRegisterButAllowNativeMobileInProduction() throws Exception {
+        context.close(); initialize("production");
+        http.perform(post("https://localhost/api/v1/auth/register").secure(true).header("Origin","http://localhost:5173"))
+                .andExpect(status().isForbidden());
+        http.perform(post("https://localhost/api/v1/auth/register").secure(true).header("Origin","http://localhost:5173")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf().asHeader()))
+                .andExpect(status().isCreated());
+        http.perform(post("https://localhost/api/v1/auth/register").secure(true).header("X-Client-Type","mobile"))
+                .andExpect(status().isCreated());
+    }
     private void initialize(String profile) {
         context=new AnnotationConfigWebApplicationContext();
         context.setServletContext(new MockServletContext());
@@ -122,6 +132,7 @@ class AccessSecurityChainTest {
     @RestController
     static class Probe {
         @GetMapping({"/api/v1/users/me","/api/v1/admin/metrics"}) Map<String,String> read() { return Map.of("state","ok"); }
+        @PostMapping("/api/v1/auth/register") ResponseEntity<Map<String,String>> register() { return ResponseEntity.status(201).body(Map.of("state","created")); }
         @PostMapping("/api/v1/auth/login") Map<String,String> login() { return Map.of("state","ok"); }
         @PostMapping("/api/v1/auth/logout") ResponseEntity<Void> logout() { return ResponseEntity.noContent().build(); }
     }

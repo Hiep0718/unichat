@@ -73,13 +73,17 @@ export async function readNativeSession(): Promise<SessionRecord | null> {
 }
 
 /** Sends native body credentials or browser cookies without mixing transports. */
-export async function authRequest<T>(endpoint: string, body?: unknown): Promise<T> {
-  const headers = new Headers({ 'Content-Type': 'application/json' });
+export async function authRequest<T>(endpoint: string, body?: unknown, extraHeaders?: HeadersInit): Promise<T> {
+  const headers = new Headers(extraHeaders);
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (Platform.OS !== 'web') headers.set('X-Client-Type', 'mobile');
-  else if (!__DEV__) {
-    const response = await fetch(`${getApiBaseUrl()}/api/v1/auth/csrf`, { credentials: 'include' });
-    const csrf = await readApiResponse<{ token: string; headerName: string }>(response);
-    headers.set(csrf.headerName, csrf.token);
+  else {
+    headers.delete('X-Client-Type');
+    if (!__DEV__) {
+      const response = await fetch(`${getApiBaseUrl()}/api/v1/auth/csrf`, { credentials: 'include' });
+      const csrf = await readApiResponse<{ token: string | null; headerName: string }>(response);
+      if (csrf.token) headers.set(csrf.headerName, csrf.token);
+    }
   }
   const response = await fetch(`${getApiBaseUrl()}/api/v1${endpoint}`, {
     method: 'POST', credentials: Platform.OS === 'web' ? 'include' : 'omit', headers,

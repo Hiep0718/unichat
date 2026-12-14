@@ -167,3 +167,23 @@ def test_should_default_chat_attempt_and_hive_idle_timeouts(
     assert configuration.hive_chat_attempt_timeout_seconds == 75
     assert configuration.gemini_thinking_level == "LOW"
     assert configuration.gemini_chat_attempt_timeout_seconds == 40
+
+
+def test_should_resolve_distinct_secondary_gemini_model_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    assert configured_model("gemini", "gemini-primary") == "gemini-2.5-flash"
+    assert configured_model("gemini", "gemini-secondary") == "gemini-2.5-flash"
+
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gemini-3.5-flash-lite")
+    assert configured_model("gemini", "gemini-primary") == "gemini-2.5-flash"
+    assert configured_model("gemini", "gemini-secondary") == "gemini-3.5-flash-lite"
+
+
+def test_should_reject_non_gemini_secondary_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gpt-4o")
+    with pytest.raises(ValidationError):
+        ProviderSettings(_env_file=None)

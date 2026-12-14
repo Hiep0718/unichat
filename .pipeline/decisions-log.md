@@ -5380,6 +5380,47 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: cùng phép đo, số lần vẽ còn 46 và chiều cao trang không đổi. `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 87/87 ở bảy tệp liên quan, gồm 5 ca mới trong `e2e/feed-scroll.spec.ts`, cả năm trượt trên mã cũ. Đo với dữ liệu giả, chưa đo trên Bảng tin thật của người dùng.
 - Ranh giới: Chỉ web. Commit, push lên `feat/knowledge-gap-escalation` và mở pull request vào `main` theo yêu cầu người dùng; chưa merge.
 
+## 2026-12-14 — Tắt MailHealthIndicator khỏi /actuator/health sau sự cố 502 trên EC2
+
+- **Bối cảnh:** Truy cập `https://unichat.id.vn` trả về `502 Bad Gateway` từ Caddy (`dial tcp: lookup frontend on 127.0.0.11:53: no such host`). Kiểm tra trên EC2 cho thấy `unichat-core-api-1` ở trạng thái `unhealthy` nên `unichat-frontend-1` kẹt ở `Created` (chờ `condition: service_healthy`), và auto-deploy đã đánh dấu `728de37` (PR #42) vào `last_failed_commit` rồi rollback về `f7d7a25` nhưng vẫn kẹt lỗi tương tự.
+- **Nguyên nhân gốc:** Spring Boot Actuator mặc định bật `MailHealthIndicator`, khiến Docker healthcheck mỗi 15 giây gọi `/actuator/health` lại đăng nhập thử vào `smtp.gmail.com:587` (~5.760 lần/ngày). Từ `2026-12-11T00:18Z`, Gmail trả về `535-5.7.8 Username and Password not accepted (BadCredentials)`, làm `/actuator/health` trả `503 DOWN` dù database, storage, RabbitMQ và Tomcat vẫn hoạt động bình thường.
+- **Quyết định:**
+  1. Cập nhật `MAIL_PASSWORD` (Gmail App Password mới) trên EC2 và `.env` local để khôi phục ngay dịch vụ gửi email và `https://unichat.id.vn`, đồng thời xóa `last_failed_commit` để EC2 tự động triển khai tiếp PR #42 (`728de37`).
+  2. Đặt `management.health.mail.enabled: false` trong `core-api/src/main/resources/application.yml` để tách trạng thái sống/sẵn sàng của Core API khỏi kết nối SMTP bên ngoài và chấm dứt việc probe đăng nhập Gmail liên tục; tính năng gửi mail của `JavaMailSenderImpl` giữ nguyên không đổi.
+  3. Bổ sung unit test `MailHealthIndicatorDisabledTest` nạp trực tiếp `application.yml` xác nhận `MailHealthIndicator` bị tắt mặc định nhưng `JavaMailSenderImpl` vẫn được đăng ký.
+- **Kiểm chứng:** Đã chạy `.\mvnw.cmd -B test "-Dtest=MailHealthIndicatorDisabledTest,HealthControllerTest"` (3/3 qua, gồm 2 test mới) và `.\mvnw.cmd -B verify` tại `core-api/` (699/699 unit test qua, `BUILD SUCCESS`, JaCoCo phân tích 373 lớp); không gọi mạng thật trong test, không lưu thông tin bí mật trong mã nguồn hay nhật ký.
+- **Ranh giới:** Sửa trên nhánh `fix/disable-mail-health-indicator` và mở PR vào `main` theo ruleset của repository.
+
+## 2026-12-14 — Sửa lỗi 403 CSRF khi đăng ký tài khoản trên web và đồng bộ `authRequest` trên mobile
+
+- **Bối cảnh:** Người dùng gửi ảnh màn hình `https://unichat.id.vn/register` báo lỗi `"Bạn không có quyền thực hiện thao tác này."` (HTTP 403 từ `POST /api/v1/auth/register` trên nginx/Core API production). Đồng thời người dùng yêu cầu rà soát toàn bộ các URL/endpoint trên cả web và mobile xem có còn route nào dính lỗi tương tự không.
+- **Kết quả rà soát toàn repo:**
+  1. Trong `SecurityConfiguration`, CSRF chỉ bật ở `UNICHAT_SECURITY_PROFILE=production` cho các request thay đổi trạng thái dưới `/api/v1/auth/**` có `Origin` hoặc cookie `refresh_token`. Mọi API khác ngoài `/api/v1/auth/**` (chat AI, workspace, feed, work-chat, admin...) dùng Bearer JWT và không bị `CsrfFilter` chặn; `403` do `AccessDeniedHandler` mặc định trả về khi thiếu `X-XSRF-TOKEN`.
+  2. Trên web (`frontend/src/features/auth/api/auth-api.ts`), `login`, `logout`, `refresh`, `forgotPassword`, `resetPassword` đều đi qua `cookieRequest` (gọi `GET /api/v1/auth/csrf` trước ở production), riêng `authApi.register` vẫn gọi thẳng `fetchJson('/auth/register', ...)`.
+  3. Trên mobile (`mobile/src/features/auth/auth-api.ts`), `login`, `logout`, `refresh`, `forgotPassword`, `resetPassword` đều đi qua `authRequest` (`native-session.ts`), riêng `authApi.register` cũng gọi thẳng `fetchJson('/auth/register', ...)` — trên native vẫn qua vì không có header `Origin`, nhưng trên Expo Web production (`Platform.OS === 'web' && !__DEV__`) sẽ dính đúng lỗi 403 CSRF; đồng thời `authRequest` chưa hỗ trợ `extraHeaders` (cho `Idempotency-Key`) và chưa kiểm `if (csrf.token)` khi backend ở chế độ `local` trả `token: null`.
+- **Quyết định:**
+  1. Đổi `authApi.register` ở web sang `cookieRequest<UserResponse>('/auth/register', data)`.
+  2. Mở rộng `authRequest<T>(endpoint, body?, extraHeaders?)` trong `mobile/src/lib/native-session.ts` để giữ header bổ sung (`Idempotency-Key`), luôn xóa `X-Client-Type` khi chạy trên web, và chỉ gắn `csrf.headerName` khi `csrf.token` khác `null`; chuyển `mobile/src/features/auth/auth-api.ts` `register` sang dùng `authRequest`.
+  3. Bổ sung test đơn vị cho web (`frontend/src/features/auth/api/auth-api.test.ts`), mobile (`mobile/__tests__/features/auth/auth-api.test.ts`) và hợp đồng bảo mật trên `core-api` (`AccessSecurityChainTest#shouldRequireCsrfForBrowserRegisterButAllowNativeMobileInProduction`).
+- **Kiểm chứng:**
+  - `frontend`: `npm run lint` (`eslint . --max-warnings 0`), `npm run typecheck`, `npm test` (118 file / 846 tests qua, gồm 3 test mới trong `auth-api.test.ts`), `npm run build` thành công.
+  - `mobile`: `npm run lint:mobile`, `npm run typecheck:mobile`, `npm run test:mobile -- --runInBand` (85 suites / 631 tests qua, gồm 4 test mới trong `__tests__/features/auth/auth-api.test.ts`).
+  - `core-api`: `.\mvnw.cmd -B test "-Dtest=AccessSecurityChainTest"` (10/10 qua).
+- **Ranh giới:** Làm trên nhánh `fix/auth-register-csrf` từ `main` (`8142022`); chưa `git commit` và chưa `git push`, chờ người dùng duyệt.
+
+## 2026-12-14 — Hỗ trợ `GEMINI_SECONDARY_MODEL` riêng cho `gemini-secondary` trước khi fallback sang Hive
+
+- **Bối cảnh:** Khi Google Free tier quá tải (`503 UNAVAILABLE` / timeout) trên `gemini-3.5-flash` và `gemini-3.6-flash`, cả hai key Gemini dùng chung 1 biến `GEMINI_MODEL` đều thất bại và rơi về Hive DeepSeek, trong khi `gemini-2.5-flash` và `gemini-3.5-flash-lite` đang hoạt động bình thường (~0,9–1,4s). Người dùng muốn cho phép 2 key Gemini chạy 2 model khác nhau (ví dụ `2.5` và `3.5`).
+- **Quyết định:**
+  1. Thêm `gemini_secondary_model` (`GEMINI_SECONDARY_MODEL`, mặc định rỗng, pattern `^(|gemini-[a-zA-Z0-9._-]+)$`) vào `ProviderSettings`, truyền qua `docker-compose.yml`, `.env.example` và `.env.production.example`.
+  2. Mở rộng `configured_model(provider=None, key_id=None)` trong `key_registry.py` để khi `key_id == "gemini-secondary"` và `GEMINI_SECONDARY_MODEL` được đặt thì trả về model phụ, còn lại giữ nguyên `GEMINI_MODEL` (tương thích ngược hoàn toàn khi để trống).
+  3. Cập nhật `provider_routing.py`, `provider_probes.py`, `ai_telemetry.py` và `llm_provider.py` để từng `ProviderTarget`, metadata probe và danh sách `supportedModels` / `configuredModels` phản ánh đúng model theo từng `key_id`; cô lập `GEMINI_MODEL` và `GEMINI_SECONDARY_MODEL` trong `ai-service/conftest.py`.
+  4. Bổ sung unit test ở `test_provider_configuration.py`, `test_provider_routing.py`, `test_llm_provider_fallback.py` và `test_ai_metrics.py`.
+- **Kiểm chứng:**
+  - `docker-compose.yml`: kiểm tra cú pháp YAML có `GEMINI_SECONDARY_MODEL` (`compose ok`).
+  - `ai-service`: `ruff check app` (`All checks passed!`), `mypy app` (`Success: no issues found in 126 source files`), `pytest --cov=app --cov-report=term-missing --cov-fail-under=80` (**447 passed**, tổng coverage **80.40%**).
+- **Ranh giới:** Sửa trên nhánh `feat/gemini-secondary-model` từ `main` (`8523e81`); chưa `git commit`, chưa `git push`, và chưa sửa `.env` trên EC2/local, chờ người dùng xác nhận.
+
 ## 2026-12-14 — Web: thanh bên bo góc mềm hơn
 
 - Bối cảnh: Người dùng thấy thanh bên hơi vuông, duyệt sửa cả ba chỗ được đề xuất.
