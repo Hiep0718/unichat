@@ -5379,3 +5379,14 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Đã thử và không đổi vì không có tác dụng: nền đặc cho vùng cuộn, `will-change`, bỏ các khối dính (`sticky`).
 - Kiểm chứng: cùng phép đo, số lần vẽ còn 46 và chiều cao trang không đổi. `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 87/87 ở bảy tệp liên quan, gồm 5 ca mới trong `e2e/feed-scroll.spec.ts`, cả năm trượt trên mã cũ. Đo với dữ liệu giả, chưa đo trên Bảng tin thật của người dùng.
 - Ranh giới: Chỉ web. Commit, push lên `feat/knowledge-gap-escalation` và mở pull request vào `main` theo yêu cầu người dùng; chưa merge.
+
+## 2026-12-14 — Tắt MailHealthIndicator khỏi /actuator/health sau sự cố 502 trên EC2
+
+- **Bối cảnh:** Truy cập `https://unichat.id.vn` trả về `502 Bad Gateway` từ Caddy (`dial tcp: lookup frontend on 127.0.0.11:53: no such host`). Kiểm tra trên EC2 cho thấy `unichat-core-api-1` ở trạng thái `unhealthy` nên `unichat-frontend-1` kẹt ở `Created` (chờ `condition: service_healthy`), và auto-deploy đã đánh dấu `728de37` (PR #42) vào `last_failed_commit` rồi rollback về `f7d7a25` nhưng vẫn kẹt lỗi tương tự.
+- **Nguyên nhân gốc:** Spring Boot Actuator mặc định bật `MailHealthIndicator`, khiến Docker healthcheck mỗi 15 giây gọi `/actuator/health` lại đăng nhập thử vào `smtp.gmail.com:587` (~5.760 lần/ngày). Từ `2026-12-11T00:18Z`, Gmail trả về `535-5.7.8 Username and Password not accepted (BadCredentials)`, làm `/actuator/health` trả `503 DOWN` dù database, storage, RabbitMQ và Tomcat vẫn hoạt động bình thường.
+- **Quyết định:**
+  1. Cập nhật `MAIL_PASSWORD` (Gmail App Password mới) trên EC2 và `.env` local để khôi phục ngay dịch vụ gửi email và `https://unichat.id.vn`, đồng thời xóa `last_failed_commit` để EC2 tự động triển khai tiếp PR #42 (`728de37`).
+  2. Đặt `management.health.mail.enabled: false` trong `core-api/src/main/resources/application.yml` để tách trạng thái sống/sẵn sàng của Core API khỏi kết nối SMTP bên ngoài và chấm dứt việc probe đăng nhập Gmail liên tục; tính năng gửi mail của `JavaMailSenderImpl` giữ nguyên không đổi.
+  3. Bổ sung unit test `MailHealthIndicatorDisabledTest` nạp trực tiếp `application.yml` xác nhận `MailHealthIndicator` bị tắt mặc định nhưng `JavaMailSenderImpl` vẫn được đăng ký.
+- **Kiểm chứng:** Đã chạy `.\mvnw.cmd -B test "-Dtest=MailHealthIndicatorDisabledTest,HealthControllerTest"` (3/3 qua, gồm 2 test mới) và `.\mvnw.cmd -B verify` tại `core-api/` (699/699 unit test qua, `BUILD SUCCESS`, JaCoCo phân tích 373 lớp); không gọi mạng thật trong test, không lưu thông tin bí mật trong mã nguồn hay nhật ký.
+- **Ranh giới:** Sửa trên nhánh `fix/disable-mail-health-indicator` và mở PR vào `main` theo ruleset của repository.
