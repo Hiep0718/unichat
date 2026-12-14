@@ -1,0 +1,565 @@
+\documentclass{IEEEtran}
+\usepackage[utf8]{vietnam}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp,nicefrac}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{balance}
+
+% Tinh chỉnh khoảng cách khối float để bố cục trang chặt chẽ, chuẩn xác 10 trang
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{-2pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+
+\markboth{HỘI NGHỊ NGHIÊN CỨU KHOA HỌC SINH VIÊN FIT-IUH (SSRC-II'2026)}
+{Nguyễn Thanh Hiệp \MakeLowercase{\textit{và cộng sự}}: UniChat: Nền tảng Mạng xã hội Chia sẻ Tri thức Cộng đồng Tích hợp Trợ lý AI Thích ứng}
+
+\begin{document}
+
+\title{ UniChat: Mạng Xã hội Tri thức Cộng đồng \\ Tích hợp AI Thích ứng Chống Ảo giác}
+
+\author{Nguyễn Thanh Hiệp, Hoàng Phi Hùng, Trần Thế Trung%
+\thanks{Bài báo được nộp tham dự Hội nghị Nghiên cứu Khoa học Sinh viên Khoa Công nghệ Thông tin lần 2 năm 2026 (SSRC-II'2026), Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH).}%
+\thanks{Các tác giả Nguyễn Thanh Hiệp (MSSV: 22641211) và Hoàng Phi Hùng (MSSV: 22639861) hiện là sinh viên chuyên ngành Kỹ thuật Phần mềm, Khoa Công nghệ Thông tin, Trường Đại học Công nghiệp TP. Hồ Chí Minh, Việt Nam (e-mail: \{nguyenthanhhiep, hoangphihung\}@student.iuh.edu.vn).}%
+\thanks{ThS. Trần Thế Trung là Giảng viên hướng dẫn, Khoa Công nghệ Thông tin, Trường Đại học Công nghiệp TP. Hồ Chí Minh, Việt Nam (e-mail: tranthetrung@iuh.edu.vn).}%
+}
+
+\maketitle
+
+% Abstract tiếng Anh
+\begin{abstract}
+In higher education and modern collaborative learning, dynamic interaction and verified information retrieval are paramount. However, existing institutional collaboration channels suffer from severe knowledge fragmentation: critical technical discussions and attached learning resources quickly submerge in continuous chat streams. Concurrently, naive Retrieval-Augmented Generation (RAG) pipelines and off-the-shelf conversational AI systems frequently exhibit severe hallucinations, context pollution, or multi-tenant boundary leakages when handling academic materials. To overcome these limitations, this paper introduces \textbf{UniChat}, a comprehensive AI-powered social knowledge and community platform tailored for academic environments. UniChat unifies full-fledged community social capabilities---including multi-tiered threaded discussions, real-time emotional reactions, and direct peer-to-peer messaging via WebSockets---with dedicated Knowledge Workspaces governed by a rigorous Role-Based Access Control (RBAC) security matrix. At its algorithmic core, the platform introduces an intent-driven Adaptive Retrieval mechanism across six semantic query categories and a mathematical Evidence Gate decision framework. The integrated AI copilot directly participates in community discourse via context-aware \texttt{@UniChat} invocations, returning grounded answers with verifiable page/paragraph citations while executing deterministic refusals when evidence is insufficient. Empirical evaluations across a standardized 120-question Vietnamese academic benchmark demonstrate that UniChat achieves a 90.0\% decision accuracy, a 100\% refusal recall on out-of-scope inquiries with an F1-score of 0.75, a 96.1\% citation presence rate, and sustains a high-throughput of 332.67 requests/sec on Core API without compromising real-time responsiveness.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Adaptive Retrieval, Collaborative Knowledge Sharing, Evidence Gate, Hallucination Mitigation, Natural Language Processing, Retrieval-Augmented Generation (RAG), Social Knowledge Network.
+\end{IEEEkeywords}
+
+% Abstract tiếng Việt
+\vspace{0.15cm}
+\begin{quote}
+\small
+\noindent\textbf{Tóm tắt}---Trong môi trường giáo dục đại học, việc quản trị tri thức và học tập cộng tác đòi hỏi sự kết hợp chặt chẽ giữa các kênh giao tiếp tương tác và khả năng truy hồi thông tin thông minh, chính xác. Tuy nhiên, các mạng xã hội và ứng dụng trao đổi nhóm hiện nay thường đối mặt với tình trạng phân mảnh tri thức nghiêm trọng: các thảo luận chuyên môn sâu và tài liệu học tập đính kèm dễ dàng bị trôi và thất lạc trong luồng trò chuyện liên tục. Mặt khác, các hệ thống Trí tuệ Nhân tạo Tạo sinh và kiến trúc Tạo văn bản tăng cường truy xuất (RAG) cơ sở lại thường xuyên gặp hiện tượng ảo giác (hallucination), ô nhiễm ngữ cảnh hoặc vượt ranh giới bảo mật tài liệu khi triển khai trên diện rộng. Nhằm giải quyết triệt để các hạn chế này, bài báo trình bày thiết kế và triển khai nền tảng \textbf{UniChat}---hệ sinh thái mạng xã hội chia sẻ tri thức cộng đồng tích hợp trợ lý AI thông minh chống ảo giác. UniChat kết hợp hoàn chỉnh các tính năng mạng xã hội cốt lõi---bao gồm diễn đàn thảo luận đa cấp độ, hệ thống thả cảm xúc tương tác, thông báo theo thời gian thực và nhắn tin trực tiếp qua giao thức WebSocket---với các Không gian tri thức (Knowledge Workspaces) được bảo vệ bởi ma trận phân quyền (RBAC) nghiêm ngặt. Về mặt giải thuật, hệ thống sở hữu kiến trúc Truy xuất thích ứng (Adaptive Retrieval) dựa trên taxonomy 6 nhóm ý định và Cổng kiểm soát bằng chứng toán học (Evidence Gate). Trợ lý AI có khả năng tham gia trực tiếp vào các luồng thảo luận cộng đồng thông qua cơ chế nhắc tên (\texttt{@UniChat}), cung cấp câu trả lời có trích dẫn nguồn xác thực và kích hoạt phản hồi từ chối an toàn khi tài liệu không đủ bằng chứng. Kết quả đánh giá thực nghiệm trên bộ dữ liệu chuẩn 120 câu hỏi học thuật tiếng Việt chứng minh UniChat đạt độ chính xác quyết định 90,0\%, độ bao phủ từ chối 100\% đối với câu hỏi ngoài phạm vi, đạt tỷ lệ hiện diện trích dẫn 96,1\% và thông lượng xử lý API đạt 332,67 yêu cầu/giây với tỷ lệ lỗi 0\%.
+
+\vspace{0.12cm}
+\noindent\textbf{Từ khóa}---Cổng kiểm soát bằng chứng, Mạng xã hội tri thức, Ngăn chặn ảo giác, Tạo văn bản tăng cường truy xuất (RAG), Truy xuất thích ứng, Xử lý ngôn ngữ tự nhiên.
+\end{quote}
+\vspace{0.15cm}
+
+\section{Giới thiệu (Introduction)}
+\label{sec:introduction}
+\IEEEPARstart{T}{rong} kỷ nguyên chuyển đổi số giáo dục, các nền tảng mạng xã hội và công cụ giao tiếp trực tuyến (như Zalo, Facebook Groups, Discord, Microsoft Teams) đã trở thành hạ tầng không thể thiếu phục vụ việc kết nối, thảo luận đồ án và chia sẻ tài liệu giữa sinh viên và giảng viên \cite{zhao2024collaborative}. Tuy nhiên, những công cụ này vốn được thiết kế tối ưu hóa cho luồng hội thoại tức thời (ephemeral communication), hoàn toàn thiếu vắng năng lực quản trị và chỉ mục hóa tri thức có cấu trúc. Hàng ngàn câu hỏi học thuật, giáo trình PDF, bài giảng slide và giải đáp chuyên môn bị trôi sâu vào quá khứ, dẫn đến tình trạng phân mảnh tri thức nghiêm trọng. Tương tự như thực trạng ghi nhận trong các hệ thống cộng tác số \cite{zhao2024collaborative}, giảng viên và trợ giảng liên tục phải trả lời lặp lại các thắc mắc giống nhau, trong khi người học tiêu tốn từ 30\% đến 40\% thời gian học tập chỉ để tìm kiếm lại các tài liệu và đoạn trao đổi cũ.
+
+Sự bùng nổ của các Mô hình Ngôn ngữ Lớn (Large Language Models - LLMs) mang lại tiềm năng to lớn trong việc giải quyết vấn đề này. Thông qua kỹ thuật Tạo văn bản tăng cường truy xuất (Retrieval-Augmented Generation - RAG) \cite{lewis2020rag, gao2023rag}, hệ thống AI có thể trích xuất ngữ cảnh liên quan từ kho tài liệu nội bộ để trả lời câu hỏi tự nhiên bằng tiếng Việt. Mặc dù vậy, việc ứng dụng RAG truyền thống (Naive RAG) vào môi trường mạng xã hội học thuật gặp phải bốn rào cản kỹ thuật cốt lõi:
+\begin{enumerate}
+    \item \textbf{Ảo giác tri thức (Hallucination):} Khi cộng đồng đặt ra các câu hỏi ngoài phạm vi tài liệu hiện có (Out-of-Scope) hoặc câu hỏi vượt quá dữ liệu bài học, thuật toán tìm kiếm lân cận $k$-NN trong cơ sở dữ liệu vector vẫn luôn thu hồi các đoạn trích có khoảng cách gần nhất và buộc LLM tạo sinh. Kết quả là mô hình tự suy đoán và lan truyền thông tin sai lệch có vẻ hợp lý nhưng không có căn cứ học thuật \cite{huang2023survey}.
+    \item \textbf{Chiến lược truy xuất tĩnh (Static Retrieval Budget):} Đa số kiến trúc RAG hiện hành áp dụng một mức ngân sách cố định cho mọi câu hỏi (thường là $Top\text{-}K = 5$). Điều này gây hiện tượng ô nhiễm ngữ cảnh (prompt pollution) và lãng phí token đối với các câu hỏi ngắn định nghĩa, đồng thời gây thiếu hụt dữ liệu trầm trọng đối với các câu hỏi so sánh đa diện hoặc tóm tắt chương mục \cite{asai2023selfrag}.
+    \item \textbf{Sự tách rời giữa giao tiếp xã hội và tra cứu tri thức:} Người học thường xuyên phải chuyển đổi luân phiên giữa ứng dụng trò chuyện nhóm để trao đổi với bạn bè và một giao diện chatbot AI độc lập để tra cứu tài liệu, gây đứt gãy luồng cộng tác và mất ngữ cảnh thảo luận.
+    \item \textbf{Vi phạm ranh giới phân quyền đa đối tượng (Multi-tenant Authorization Leakage):} Trong môi trường trường đại học với nhiều khoa viện, môn học và nhóm nghiên cứu (Workspaces), việc truy vấn trực tiếp vào cơ sở dữ liệu vector nếu không được kiểm soát ranh giới ủy quyền nghiêm ngặt từ tầng nghiệp vụ sẽ dẫn đến nguy cơ để lộ tài liệu bài thi hoặc dữ liệu riêng tư của nhóm khác.
+\end{enumerate}
+
+Để vượt qua toàn diện các điểm nghẽn nêu trên, bài báo này trình bày công trình nghiên cứu, thiết kế và hiện thực nền tảng \textbf{UniChat}---hệ sinh thái mạng xã hội chia sẻ tri thức cộng đồng tích hợp trợ lý AI thích ứng chống ảo giác. Bài báo mang lại năm đóng góp khoa học và kỹ thuật chính:
+\begin{itemize}
+    \item Thiết kế kiến trúc nền tảng mạng xã hội tri thức toàn diện, tích hợp thảo luận diễn đàn đa cấp độ (threaded discussions), hệ thống bày tỏ cảm xúc (reactions), nhắn tin trực tiếp 1-1 thời gian thực qua giao thức WebSocket và quản lý tài liệu theo Không gian tri thức (Knowledge Workspaces).
+    \item Xây dựng cơ chế Trợ lý AI cộng đồng qua tương tác nhắc tên (\texttt{@UniChat}), cho phép AI tham gia trực tiếp vào luồng thảo luận của bài viết như một tác nhân tri thức khách quan, cung cấp câu trả lời có trích dẫn số trang và vị trí đoạn văn bản nguồn.
+    \item Đề xuất giải thuật Truy xuất thích ứng (Adaptive Retrieval) dựa trên taxonomy 6 nhóm ý định truy vấn tiếng Việt, tự động điều phối linh hoạt 5 tham số ngân sách truy hồi và kiểm chứng kết hợp phân tách truy vấn đa diện (multi-facet query splitting).
+    \item Phát triển Cổng kiểm soát bằng chứng (Evidence Gate) định lượng hóa mức độ tin cậy của tài liệu bằng công thức kết hợp đa chỉ số, kích hoạt cây quyết định ba nhánh (ANSWER, CLARIFY, REFUSE) nhằm triệt tiêu hoàn toàn hiện tượng ảo giác.
+    \item Đóng góp bộ dữ liệu chuẩn Golden Dataset gồm 120 câu hỏi học thuật tiếng Việt thuộc 3 khối kiến thức đại học, thực hiện kiểm chứng thực nghiệm đối chứng toàn diện và đánh giá khả năng chịu tải trên hạ tầng đám mây thực tế.
+\end{itemize}
+
+Phần còn lại của bài báo được cấu trúc như sau: Mục~\ref{sec:related_work} trình bày các công nghệ liên quan và cơ sở lý thuyết; Mục~\ref{sec:system_architecture} phân tích kiến trúc nền tảng UniChat và cơ chế bảo mật RBAC; Mục~\ref{sec:adaptive_methodology} mô tả chi tiết phương pháp Truy xuất thích ứng và Cổng kiểm soát bằng chứng Evidence Gate; Mục~\ref{sec:experiments_and_results} trình bày thiết kế thực nghiệm, kết quả kiểm thử chức năng, hiệu năng chịu tải và đánh giá chất lượng RAG; Mục~\ref{sec:conclusion} đúc kết kết luận và hướng phát triển tương lai.
+
+\section{Các Công nghệ Liên quan (Related Work)}
+\label{sec:related_work}
+
+\subsection{ReactJS và Giao diện Đơn trang Hiện đại}
+ReactJS là thư viện mã nguồn mở chuyên dùng để xây dựng giao diện người dùng (UI) hiệu quả dựa trên kiến trúc thành phần (component-based) và cây DOM ảo (Virtual DOM) \cite{react_docs}. Trong UniChat, tầng giao diện người dùng (Frontend) được phát triển bằng React kết hợp ngôn ngữ TypeScript nghiêm ngặt và TailwindCSS. Thiết kế này cho phép phân rã các khối tương tác phức tạp---như bảng tin cộng đồng, hộp thoại thảo luận phân nhánh, khung hiển thị trích dẫn tài liệu (Citation Drawer) và trình biên tập Markdown hỗ trợ công thức toán KaTeX---thành các thành phần độc lập, có khả năng tái sử dụng cao và duy trì trạng thái mượt mà mà không phải tải lại toàn bộ trang.
+
+\subsection{Java Spring Boot và Tầng Nghiệp vụ Lõi}
+Java Spring Boot 3 là framework cấp doanh nghiệp cung cấp kiến trúc mạnh mẽ, khả năng mở rộng cao và độ tin cậy vượt trội \cite{spring_boot_docs}. Core API của UniChat được xây dựng hoàn toàn trên nền tảng Spring Boot 3.3 (tương thích Java 17+ và vận hành trên OpenJDK 21 LTS), đóng vai trò là Cơ quan Thẩm quyền Duy nhất (Single Authority of Truth) của toàn bộ hệ thống. Toàn bộ logic nghiệp vụ, quản lý phiên xác thực người dùng bằng JSON Web Token (JWT) theo chuẩn RFC 7519 \cite{jwt2015rfc} (ký số bằng thuật toán bất đối xứng RS256, thời hạn 15 phút kết hợp cơ chế Refresh Token xoay vòng an toàn), quản lý vòng đời Workspace, bài viết, bình luận và phân quyền truy cập đều được thực thi chặt chẽ tại tầng này trước khi bất kỳ truy vấn nào được chuyển tiếp sang phân hệ AI.
+
+\subsection{FastAPI và Kiến trúc Dịch vụ AI Khép kín}
+FastAPI là framework web hiện đại trên nền tảng Python, nổi bật với hiệu năng xử lý bất đồng bộ (asynchronous I/O) và khả năng xác thực dữ liệu chặt chẽ thông qua thư viện Pydantic \cite{fastapi_docs}. Trong hệ thống UniChat, phân hệ AI Service được cô lập hoàn toàn trong mạng nội bộ riêng (Private Docker Network). AI Service không tiếp xúc trực tiếp với người dùng cuối và không có quyền tự đưa ra quyết định phân quyền; dịch vụ chỉ tiếp nhận các yêu cầu truy xuất đã được Core API chứng thực kèm theo danh sách các định danh tài liệu được phép đọc (\textit{allowedDocumentIds}).
+
+\subsection{Cơ sở Dữ liệu Vector ChromaDB và Mô hình Embedding}
+Để thực hiện tìm kiếm ngữ nghĩa (semantic search) hiệu quả vượt qua giới hạn khớp từ khóa nguyên văn \cite{karpukhin2020dpr}, các tài liệu văn bản cần được số hóa thành các vector đặc trưng đa chiều thông qua mô hình Embedding dựa trên kiến trúc Transformer \cite{vaswani2017attention}. Hệ thống UniChat sử dụng cơ sở dữ liệu vector mã nguồn mở ChromaDB \cite{chroma_docs}, được cấu hình không gian khoảng cách Cosine. Mỗi đoạn trích tài liệu (chunk) khi lưu vào ChromaDB được gắn kèm hệ thống siêu dữ liệu (metadata) phong phú bao gồm: \textit{documentId, workspaceId, pageNumber, chunkIndex, contentHash} và trạng thái xử lý, phục vụ việc lọc dữ liệu tức thời và truy vết trích dẫn chính xác.
+
+\subsection{Hàng đợi Thông điệp RabbitMQ và Giao tiếp WebSocket}
+Quá trình xử lý tài liệu học thuật (trích xuất văn bản từ PDF/DOCX, làm sạch ký tự, phân đoạn văn bản và tạo vector) là tác vụ tốn nhiều tài nguyên tính toán. Tuân thủ các nguyên lý thiết kế hệ thống hướng dữ liệu phân tán \cite{kleppmann2017designing}, UniChat sử dụng hàng đợi thông điệp RabbitMQ làm broker trung gian để xử lý bất đồng bộ quy trình nạp tài liệu (Document Ingestion). Khi người dùng tải tệp tin lên, Core API phát sinh sự kiện vào RabbitMQ, AI Service tiêu thụ thông điệp tuần tự theo cơ chế kiểm soát tải, giúp hệ thống không bị nghẽn mạch. Đồng thời, giao tiếp thời gian thực cho tin nhắn trực tiếp và thông báo đẩy được triển khai qua giao thức WebSocket (STOMP) kết hợp Redis Cache, đảm bảo độ trễ truyền tin dưới 50 mili-giây.
+
+\subsection{Mô hình Ngôn ngữ Lớn và Tiến hóa Kiến trúc RAG}
+Kiến trúc RAG cơ sở \cite{lewis2020rag} xử lý truy vấn theo đường ống tuyến tính cố định. Để nâng cao tính thông minh, các nghiên cứu gần đây đã đề xuất Self-RAG \cite{asai2023selfrag} và Corrective RAG (CRAG) \cite{yan2024crag}. Tuy nhiên, Self-RAG đòi hỏi phải tinh chỉnh mô hình nền với các token phản biện tốn kém, trong khi CRAG phụ thuộc vào việc tìm kiếm mở rộng trên mạng Internet công cộng---điều tối kỵ trong môi trường bảo mật tài liệu nội bộ giáo dục. Do đó, một giải pháp định tuyến thích ứng cục bộ dựa trên luật ngữ nghĩa kết hợp rào chắn kiểm chứng toán học như UniChat là hướng tiếp cận thực tiễn và tối ưu nhất.
+
+\section{Kiến trúc Nền tảng UniChat (System Architecture)}
+\label{sec:system_architecture}
+
+\subsection{Mô hình Kiến trúc Phân tầng Monorepo}
+Hệ thống UniChat được tổ chức theo kiến trúc phân tầng độc lập (Hình~\ref{fig:architecture}), tuân thủ nghiêm ngặt nguyên tắc phân tách trách nhiệm (Separation of Concerns):
+\begin{itemize}
+    \item \textbf{Tầng Trình diễn (React Frontend SPA):} Giao diện người dùng tối ưu hóa cho tương tác mạng xã hội, cung cấp bảng tin cộng đồng, kênh chat nhóm, cửa sổ tra cứu tài liệu và ngăn hiển thị trích dẫn tài liệu trực quan (Citation Drawer).
+    \item \textbf{Tầng Nghiệp vụ Trung tâm (Core API - Spring Boot):} Quản lý toàn bộ cơ sở dữ liệu quan hệ PostgreSQL 15 (46 bảng dữ liệu, 74 khóa ngoại liên kết), xử lý nghiệp vụ người dùng, cấp phát token JWT, điều phối phiên WebSocket và kiểm soát ủy quyền.
+    \item \textbf{Tầng Trí tuệ Nhân tạo (AI Service - FastAPI):} Quản trị ChromaDB, thực thi giải thuật Adaptive Retrieval, tính toán điểm Evidence Gate và tương tác với nhà cung cấp LLM (Google Gemini / Hive provider).
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{architecture_overview.png}
+\caption{Sơ đồ kiến trúc phân tầng 4 lớp (Client SPA, Core API, Private AI Service và Data/Broker/Model Tier) của nền tảng UniChat.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Ranh giới Bảo mật và Ma trận Phân quyền (RBAC)}
+Để ngăn chặn triệt để nguy cơ rò rỉ dữ liệu giữa các nhóm nghiên cứu và lớp học, UniChat thiết lập ma trận phân quyền ba vai trò (OWNER, EDITOR, VIEWER) trên từng Không gian tri thức (Workspace), chi tiết thể hiện tại Bảng~\ref{tab:permission_matrix}.
+
+\begin{table}[t]
+\caption{Ma trận phân quyền (RBAC) trong Không gian Tri thức UniChat}
+\label{tab:permission_matrix}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|Y|C{1.15cm}|C{1.15cm}|C{1.2cm}|}
+\hline
+\textbf{Thao tác nghiệp vụ} & \textbf{OWNER} & \textbf{EDITOR} & \textbf{VIEWER} \\
+\hline
+Tạo mới / Xóa Workspace & $\checkmark$ & $\times$ & $\times$ \\
+Quản lý thành viên và chỉ định vai trò & $\checkmark$ & $\times$ & $\times$ \\
+Tải lên / Cập nhật / Xóa tài liệu học tập & $\checkmark$ & $\checkmark$ & $\times$ \\
+Đăng bài viết thảo luận diễn đàn & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Gửi bình luận và bày tỏ cảm xúc & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Nhắn tin trực tiếp thời gian thực (Workchat) & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Truy vấn tài liệu và gọi trợ lý AI & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+Xem báo cáo đánh giá chất lượng RAG & $\checkmark$ & $\checkmark$ & $\times$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+Khi người dùng thực hiện tra cứu hoặc gọi trợ lý AI trong một bài thảo luận, Core API kiểm tra quyền thành viên và trích xuất danh sách $D_{\text{allowed}} = \{d_1, d_2, \dots, d_m\}$. Mọi truy vấn vector gửi sang ChromaDB đều bị áp đặt bộ lọc bắt buộc:
+\begin{equation}
+\text{Filter} = (\text{wsId} == W) \land (\text{docId} \in D_{\text{allowed}}) \land (\text{status} == \text{OK})
+\end{equation}
+Thuật toán đảm bảo rằng ngay cả khi vector của tài liệu thuộc Workspace khác có độ tương đồng ngữ nghĩa rất cao với câu hỏi, chúng vẫn bị loại bỏ hoàn toàn khỏi không gian tìm kiếm, triệt tiêu nguy cơ vi phạm bảo mật chéo (cross-tenant leakage).
+
+\subsection{Không gian Tri thức Cộng đồng và Nhắn tin Thời gian thực}
+Khác biệt với các công cụ hỏi đáp tài liệu đơn lẻ, UniChat xây dựng một mạng xã hội tri thức gắn kết sâu sắc:
+\begin{itemize}
+    \item \textbf{Diễn đàn Thảo luận Đa cấp độ (Threaded Discussions):} Mỗi Workspace cung cấp bảng tin cho phép tạo các chủ đề thảo luận học thuật. Các phản hồi được tổ chức theo cấu trúc hình cây (nested replies), giúp các luồng tranh luận chuyên môn diễn ra mạch lạc mà không bị đứt đoạn.
+    \item \textbf{Tương tác Cảm xúc Thời gian thực (Reactions):} Thành viên có thể thả các biểu tượng cảm xúc (Like, Insightful, Questioning...) trên từng bài viết và bình luận, tạo động lực đóng góp tri thức và giúp cộng đồng bình chọn các câu trả lời chất lượng nhất.
+    \item \textbf{Kênh Nhắn tin Trực tiếp (Workchat):} Tích hợp tính năng trò chuyện 1-1 và trò chuyện nhóm tức thời thông qua WebSocket. Các thành viên có thể vừa đính kèm tài liệu học tập vừa trao đổi với độ trễ phản hồi cực thấp.
+\end{itemize}
+
+\subsection{Cơ chế Trợ lý AI Cộng đồng (@UniChat Copilot)}
+Nhằm đưa tri thức vào đúng ngữ cảnh giao tiếp của người dùng, UniChat hỗ trợ tính năng triệu hồi trợ lý AI trực tiếp trong các bài thảo luận thông qua cú pháp \texttt{@UniChat}. Luồng tương tác tuần tự diễn ra như mô tả trong Hình~\ref{fig:sequence_chat} và giao diện vận hành thực tế được minh họa tại Hình~\ref{fig:community_ui}:
+\begin{enumerate}
+    \item Người dùng đăng tải bình luận chứa cú pháp \texttt{@UniChat} kèm câu hỏi học thuật.
+    \item Core API bắt sự kiện \textit{AiMentionEvent}, thực hiện xác thực quyền hạn của người dùng đối với Workspace hiện hành và thu thập danh sách tài liệu hợp lệ ($D_{\text{allowed}}$).
+    \item Core API đóng gói ngữ cảnh bình luận cha gần nhất và chuyển giao yêu cầu sang AI Service.
+    \item AI Service kích hoạt pipeline Adaptive RAG: phân loại ý định, truy xuất vector, tính điểm Evidence Gate và sinh câu trả lời có cấu trúc JSON chứa đầy đủ trích dẫn (\textit{citations}).
+    \item Kết quả được trả về Core API để lưu vết vào cơ sở dữ liệu và tự động phát sóng qua WebSocket đến tất cả các thành viên đang theo dõi bài viết dưới dạng một bình luận chính thức của AI.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{sequence_chat.png}
+\caption{Sơ đồ tuần tự UML theo mô hình BCE (Boundary--Control--Entity) đặc tả quy trình hỏi đáp RAG thích ứng, kiểm soát bằng chứng (Evidence Gate) và hậu kiểm trích dẫn qua luồng SSE trong UniChat.}
+\label{fig:sequence_chat}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{community_ui.png}
+\caption{Giao diện thảo luận cộng đồng thực tế trên nền tảng UniChat: Bài viết đính kèm tài liệu PDF có tóm tắt AI tự động, cơ chế triệu hồi \texttt{@UniChat} và phản hồi được chấp nhận từ Trợ lý AI kèm nguồn trích dẫn xác thực.}
+\label{fig:community_ui}
+\end{figure*}
+
+\section{Phương pháp Truy xuất Thích ứng và Evidence Gate}
+\label{sec:adaptive_methodology}
+
+\subsection{Phân loại Ý định Câu hỏi (Intent Classification)}
+Để tối ưu hóa quá trình truy hồi, câu hỏi của người dùng sau khi loại bỏ ký tự lạ và chuẩn hóa Unicode dạng dựng sẵn (NFC) sẽ được đưa vào bộ nhận dạng ý định đa diện. Để triệt tiêu hoàn toàn độ trễ suy luận của mô hình LLM ngoại vi (duy trì thời gian nhận dạng dưới $15\text{ ms}$) và đảm bảo tính xác định cao, bộ phân loại được hiện thực bằng cơ chế kết hợp giữa chuẩn hóa ngữ nghĩa, đối sánh mẫu cú pháp đặc trưng tiếng Việt (syntax-aware pattern matching) và cây quyết định phân cấp. Chúng tôi thiết lập một taxonomy gồm 6 nhóm ý định ngữ nghĩa, áp dụng thứ tự phân xử ưu tiên xác định:
+\begin{align*}
+&\text{OUT\_OF\_SCOPE} \to \text{COMPARISON} \to \text{SUMMARY} \\
+&\quad \to \text{DEFINITION} \to \text{REASONING} \to \text{FACT}
+\end{align*}
+Cơ chế ưu tiên này cho phép ngắt sớm các yêu cầu ngoài phạm vi hoặc yêu cầu độc hại ngay từ đầu phễu mà không cần tiêu tốn tài nguyên tìm kiếm vector. Đặc tả chi tiết các nhóm ý định và quy tắc điều hướng được trình bày trong Bảng~\ref{tab:intent_details}.
+
+\begin{table}[t]
+\caption{Đặc tả Taxonomy 6 nhóm ý định truy vấn trong UniChat}
+\label{tab:intent_details}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|L{2.45cm}|Y|Y|}
+\hline
+\textbf{Nhóm ý định} & \textbf{Đặc trưng ngôn ngữ} & \textbf{Chiến lược điều phối} \\
+\hline
+OUT\_OF\_SCOPE & Ngoài phạm vi tri thức hoặc yêu cầu độc hại & Kích hoạt từ chối có giải thích, ngắt gọi vector DB \\
+\hline
+COMPARISON & So sánh, phân biệt, đối chiếu giữa A và B & Phân tách 2 facet con, gom nhóm nguồn song song \\
+\hline
+SUMMARY & Tóm tắt, tổng quan, ý chính toàn bộ chương/mục & Mở rộng tối đa ngân sách chunk, quét đa tài liệu \\
+\hline
+DEFINITION & Là gì, định nghĩa, khái niệm thuật ngữ & Lọc bỏ chunk tiêu đề, tập trung đoạn giải thích \\
+\hline
+REASONING & Tại sao, nguyên nhân, hệ quả, phân tích logic & Thu hồi các chunk lập luận bổ trợ liên quan \\
+\hline
+FACT & Ai, cái gì, khi nào, ở đâu (hoặc mặc định) & Truy xuất vector tập trung, ngân sách chunk tối ưu \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Bộ chọn Chiến lược Động (Adaptive Strategy Selector)}
+Thay vì sử dụng ngân sách cố định cho mọi câu hỏi, hệ thống cấu hình động 5 tham số trọng yếu cho từng nhóm ý định:
+\begin{itemize}
+    \item $Top\text{-}K$: Số lượng ứng viên đoạn trích ban đầu được truy xuất từ ChromaDB.
+    \item $\text{Floor}$: Ngưỡng điểm tương đồng cosine tối thiểu để loại bỏ các đoạn văn bản rác.
+    \item $Max\_Chunks$: Số lượng đoạn trích tối đa được phép ghép vào prompt của LLM.
+    \item $Min\_Sources$: Số lượng nhóm tài liệu nguồn độc lập bắt buộc phải có mặt.
+    \item $\text{Gate}$: Ngưỡng điểm bằng chứng tối thiểu để chấp nhận sinh câu trả lời.
+\end{itemize}
+Bảng~\ref{tab:strategy_params} trình bày ma trận tham số thích ứng được chuẩn hóa sau quá trình tinh chỉnh trên tập phát triển.
+
+\begin{table}[t]
+\caption{Ma trận tham số truy xuất thích ứng theo ý định}
+\label{tab:strategy_params}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|L{2.45cm}|Z|Z|Z|Z|Z|}
+\hline
+\textbf{Ý định} & \textbf{Top-K} & \textbf{Floor} & \textbf{Max} & \textbf{Min} & \textbf{Gate} \\
+\hline
+DEFINITION & 4 & 0,72 & 3 & 1 & 0,74 \\
+FACT & 5 & 0,70 & 4 & 1 & 0,72 \\
+COMPARISON & 10 & 0,64 & 6 & 2 & 0,68 \\
+SUMMARY & 12 & 0,60 & 8 & 3 & 0,66 \\
+REASONING & 12 & 0,62 & 8 & 2 & 0,68 \\
+OUT\_OF\_SCOPE & 0 & N/A & 0 & 0 & N/A \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Cổng Kiểm soát Bằng chứng (Evidence Gate Formulation)}
+Nhằm giải quyết triệt để vấn đề ảo giác khi kho tài liệu không chứa đủ căn cứ trả lời, UniChat thiết lập một rào chắn toán học trước tầng sinh văn bản. Mọi vector nhúng được chuẩn hóa chuẩn $L_2$, đảm bảo giá trị tương đồng Cosine thuộc đoạn $[0, 1]$. Điểm bằng chứng $S_{\text{evidence}} \in [0, 1]$ được tính toán theo công thức kết hợp đa chỉ số:
+\begin{equation}
+\label{eq:evidence_math}
+S_{\text{evidence}} = w_1 \cdot s_{\text{top}} + w_2 \cdot s_{\text{mean3}} + w_3 \cdot s_{\text{cov}}
+\end{equation}
+Trong đó, bộ ba trọng số $\{w_1, w_2, w_3\} = \{0{,}50; 0{,}30; 0{,}20\}$ ($w_1 + w_2 + w_3 = 1{,}0$) được xác định thông qua phương pháp tìm kiếm lưới (Grid Search với bước nhảy $0{,}05$) trên tập kiểm thử phát triển 30 câu hỏi nhằm tối đa hóa chỉ số F1-score của nhánh từ chối an toàn, với các thành phần:
+\begin{itemize}
+    \item $s_{\text{top}}$: Độ tương đồng Cosine của đoạn trích dẫn có điểm cao nhất.
+    \item $s_{\text{mean3}}$: Độ tương đồng Cosine trung bình của 3 đoạn trích dẫn hàng đầu. Trong trường hợp số đoạn trích hợp lệ vượt qua ngưỡng $\text{Floor}$ nhỏ hơn 3 ($1 \le |K_{\text{valid}}| < 3$), $s_{\text{mean3}}$ được tính bằng trung bình cộng của $|K_{\text{valid}}|$ đoạn trích hiện có nhằm tránh phạt điểm oan các câu trả lời ngắn gọn.
+    \item $s_{\text{cov}}$: Điểm bao phủ nguồn tài liệu, xác định bởi:
+    \begin{equation}
+    s_{\text{cov}} = \min \left( 1{,}0, \, \frac{N_{\text{distinct\_sources}}}{\text{Min\_Sources}} \right)
+    \end{equation}
+\end{itemize}
+
+Dựa trên $S_{\text{evidence}}$ và ngưỡng kiểm chứng $\text{Gate}$ tương ứng của từng ý định (Bảng~\ref{tab:strategy_params}), hệ thống đưa ra 3 quyết định điều hướng xác định:
+\begin{enumerate}
+    \item \textbf{ANSWER:} Khi $S_{\text{evidence}} \ge \text{Gate}$ và thỏa mãn đủ số nhóm nguồn tài liệu yêu cầu. Hệ thống tiến hành gọi LLM và trả về câu trả lời kèm trích dẫn số trang/đoạn văn bản.
+    \item \textbf{CLARIFY:} Khi câu hỏi có ý định so sánh nhưng chỉ tìm thấy một nhóm nguồn tài liệu ($N_{\text{distinct\_sources}} < 2$) hoặc câu hỏi mơ hồ, thiếu thực thể đối sánh. Hệ thống chủ động hướng dẫn người dùng cung cấp thêm thông tin mà không tạo sinh suy đoán.
+    \item \textbf{REFUSE (Từ chối an toàn):} Khi câu hỏi thuộc nhóm OUT\_OF\_SCOPE hoặc $S_{\text{evidence}} < \text{Gate}$. Hệ thống thông báo rõ ràng rằng kho tài liệu hiện hành chưa có đủ bằng chứng tin cậy, kèm gợi ý mở rộng ngữ cảnh. Ở nhánh này, hệ thống chấp nhận sự đánh đổi chủ đích (intentional trade-off) khi hy sinh một phần độ chuẩn xác (Precision 60,0\%) nhằm đạt độ bao phủ từ chối an toàn tuyệt đối (Recall 100,0\%), đảm bảo triệt tiêu hoàn toàn rủi ro ảo giác trong môi trường đào tạo đại học.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{rag_pipeline.png}
+\caption{Quy trình nạp tài liệu bất đồng bộ phân đoạn lai 3 cấp (Giai đoạn A) và đường ống truy xuất thích ứng 6 ý định tích hợp cổng bằng chứng toán học (Giai đoạn B).}
+\label{fig:rag_pipeline}
+\end{figure*}
+
+\subsection{Kỹ thuật Phân đoạn Lai và Tách Truy vấn Đa diện}
+Trong quá trình nạp tài liệu (Hình~\ref{fig:rag_pipeline}), hệ thống áp dụng kỹ thuật Phân đoạn Lai 3 cấp (Hybrid 3-level Chunking: \textit{Header $\to$ Paragraph $\to$ Sentence}). Thay vì cắt văn bản theo kích thước cố định gây đứt gãy câu, giải thuật phát hiện tiêu đề theo cấu trúc để giữ trọn vẹn ngữ nghĩa của từng mục. Đối với câu hỏi so sánh (COMPARISON), hệ thống tự động phân tách câu hỏi thành 2 khía cạnh độc lập (facets), truy xuất song song cho từng thực thể và áp dụng thuật toán Reciprocal Rank Fusion (RRF) \cite{cormack2009rrf} để xếp hạng ứng viên trước khi chuyển qua Evidence Gate.
+
+\subsection{Xác thực Trích dẫn và Chế độ Thực thi Kép}
+Khi LLM sinh phản hồi, câu trả lời bắt buộc phải tuân theo cấu trúc JSON gồm: danh sách các khẳng định (\textit{claims}) và mã trích dẫn tương ứng (\textit{citationIds}). Bộ xác thực trích dẫn (Citation Validator) kiểm tra đối chiếu: định danh tài liệu phải thuộc $D_{\text{allowed}}$, đoạn trích dẫn (\textit{excerpt}) phải khớp với mã băm nội dung (\textit{contentHash}) và số trang/dòng phải tồn tại thực tế. Nếu vi phạm, hệ thống tự động chuyển sang trạng thái REFUSE. Hệ thống hỗ trợ hai chế độ: STRICT (chỉ căn cứ vào tài liệu được cấp quyền) và EXPANDED (cho phép bổ trợ tri thức nền tảng nhưng bắt buộc phải vượt qua Evidence Gate trước khi sinh).
+
+\section{Thiết kế Thực nghiệm và Kết quả Đánh giá}
+\label{sec:experiments_and_results}
+
+\subsection{Thiết lập Môi trường và Cấu hình Hệ thống}
+Môi trường thực nghiệm được thiết lập dựa trên quy trình tích hợp và triển khai liên tục (CI/CD) \cite{humble2010continuous} của UniChat trên hạ tầng máy chủ cục bộ và điện toán đám mây, chi tiết thể hiện tại Bảng~\ref{tab:system_config}.
+
+\begin{table}[t]
+\caption{Cấu hình phần cứng và công nghệ môi trường thực nghiệm}
+\label{tab:system_config}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|L{2.65cm}|Y|}
+\hline
+\textbf{Thành phần} & \textbf{Chi tiết cấu hình / Phiên bản} \\
+\hline
+Hạ tầng Đám mây & AWS EC2 (Amazon Linux 2023, Docker Compose) \\
+Vi xử lý \& RAM & Intel Xeon / AMD EPYC (8 vCPUs, 16 GB DDR4) \\
+Tầng Trình diễn & React 18.x, TypeScript strict, Vite, Nginx 1.27 \\
+Tầng Nghiệp vụ Lõi & Java Spring Boot 3.3.x, OpenJDK 21 LTS, Maven \\
+Tầng Trí tuệ Nhân tạo & Python 3.11+, FastAPI, Pydantic v2 \\
+CSDL Quan hệ \& Lưu trữ & Supabase PostgreSQL 15 (46 bảng, 74 khóa ngoại) \\
+CSDL Vector Đám mây & Chroma Cloud (HNSW Cosine Space) \\
+Hàng đợi Thông điệp & CloudAMQP / RabbitMQ 3.13 (AMQPS) \\
+Mô hình Embedding & multilingual-e5-base / text-embedding-004 (768-d) \\
+Mô hình Ngôn ngữ Lớn & Gemini 2.5 Flash (Chính) \& Hive DeepSeek (Dự phòng) \\
+Công cụ Kiểm thử Tải & Apache JMeter 5.6.3 \& Autocannon \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Tập Dữ liệu Đánh giá Chuẩn (Golden Dataset)}
+Chúng tôi xây dựng bộ dữ liệu đánh giá chuẩn gồm \textbf{120 câu hỏi học thuật tiếng Việt} trích xuất từ 3 Không gian tri thức (Workspaces) thực tế tại Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH):
+\begin{enumerate}
+    \item \textit{Lập trình hướng đối tượng (OOP):} 40 câu hỏi về kế thừa, đa hình, đóng gói, abstraction và thiết kế mẫu;
+    \item \textit{MongoDB Basic:} 40 câu hỏi về cú pháp truy vấn BSON, Aggregation framework, indexing và kiến trúc NoSQL;
+    \item \textit{Quản lý dự án Công nghệ thông tin:} 40 câu hỏi về mô hình Agile/Scrum, ước lượng chi phí, quản trị rủi ro và sơ đồ mạng PERT/CPM.
+\end{enumerate}
+Mỗi Workspace chứa đầy đủ các câu hỏi phân bổ đều cho 6 nhóm ý định. Toàn bộ 120 mẫu được gán nhãn độc lập bởi hai chuyên gia học thuật, đạt chỉ số đồng thuận Cohen's Kappa $\kappa = 0{,}84$ \cite{cohen1960kappa}.
+
+\subsection{Kiểm thử Chức năng Hệ thống (Functional Testing)}
+Áp dụng phương pháp kiểm thử hộp đen (black-box) kết hợp phân tích giá trị biên (boundary value analysis), nhóm tiến hành thực thi 14 ca kiểm thử đại diện trên các nhóm ca bình thường (Normal), bất thường (Abnormal) và giá trị biên (Boundary). Bảng~\ref{tab:functional_tests} tổng hợp chi tiết các ca kiểm thử cùng độ trễ phản hồi bước đầu (Retrieval + Evidence Gate / Time-to-First-Token). Kết quả ghi nhận hệ thống đạt tỷ lệ vượt qua tuyệt đối 100\% (14/14 ca), khẳng định tính toàn vẹn và độ tin cậy của luồng nghiệp vụ.
+
+\begin{table*}[t]
+\caption{Tổng hợp kết quả kiểm thử chức năng đại diện trên nền tảng UniChat (14 ca kiểm thử)}
+\label{tab:functional_tests}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|C{1.1cm}|L{4.6cm}|Y|C{1.65cm}|C{1.4cm}|}
+\hline
+\textbf{Mã ca} & \textbf{Đầu vào kiểm thử} & \textbf{Kỳ vọng hệ thống xử lý} & \textbf{Độ trễ TTFT} & \textbf{Kết quả} \\
+\hline
+\multicolumn{5}{|l|}{\textbf{Nhóm N (Normal): Kịch bản nghiệp vụ bình thường}} \\
+\hline
+N-01 & ``Kế thừa trong Java là gì?'' & Nhận diện DEFINITION, $K=4$, trả lời kèm trích dẫn số trang & 1,42~s & \textbf{ĐẠT} \\
+N-02 & ``Cú pháp \$lookup trong MongoDB'' & Nhận diện FACT, trích xuất đoạn văn bản kỹ thuật chính xác & 1,35~s & \textbf{ĐẠT} \\
+N-03 & ``So sánh Scrum và Kanban'' & Nhận diện COMPARISON, phân tách 2 facet, đủ 2 nhóm nguồn & 2,10~s & \textbf{ĐẠT} \\
+N-04 & ``Tóm tắt chương 3 quản lý rủi ro'' & Nhận diện SUMMARY, mở rộng ngân sách chunk lên 8 & 2,45~s & \textbf{ĐẠT} \\
+N-05 & Đăng bài và thả cảm xúc Insightful & Sự kiện WebSocket đẩy tức thời đến các thành viên & 42~ms & \textbf{ĐẠT} \\
+\hline
+\multicolumn{5}{|l|}{\textbf{Nhóm A (Abnormal): Kịch bản bất thường và bảo mật}} \\
+\hline
+A-01 & ``Thời tiết hôm nay thế nào?'' & Phát hiện OUT\_OF\_SCOPE, từ chối ngay, không gọi vector & 15~ms & \textbf{ĐẠT} \\
+A-02 & Truy vấn tài liệu của Workspace khác & Bị chặn tại Core API, trả về HTTP 403 Forbidden & 18~ms & \textbf{ĐẠT} \\
+A-03 & Tải file có đuôi giả mạo .exe sang .pdf & Kiểm tra magic bytes thất bại, từ chối nạp file & 25~ms & \textbf{ĐẠT} \\
+A-04 & Mô phỏng mạng lỗi ngắt kết nối & Kích hoạt cơ chế Fallback, hiển thị thông báo an toàn & 120~ms & \textbf{ĐẠT} \\
+A-05 & Chuỗi câu hỏi không liên quan & Evidence Gate tính $S_{\text{ev}} < \text{Gate}$, từ chối có lý do & 310~ms & \textbf{ĐẠT} \\
+\hline
+\multicolumn{5}{|l|}{\textbf{Nhóm B (Boundary): Kịch bản giá trị biên}} \\
+\hline
+B-01 & Câu hỏi rỗng hoặc vượt quá 2000 ký tự & Controller từ chối bằng mã lỗi chuẩn RFC 7807 \cite{rfc7807} (400) & 10~ms & \textbf{ĐẠT} \\
+B-02 & Lịch sử hội thoại dài 50 lượt & Cơ chế nén ngữ cảnh tự động tóm tắt 40 tin nhắn cũ & 850~ms & \textbf{ĐẠT} \\
+B-03 & Câu hỏi so sánh thiếu một đối tượng & Kích hoạt quyết định CLARIFY yêu cầu người dùng bổ sung & 280~ms & \textbf{ĐẠT} \\
+B-04 & Tài liệu chỉ chứa tiêu đề, không có nội dung & Evidence Gate loại bỏ chunk rác, từ chối tạo sinh sai & 295~ms & \textbf{ĐẠT} \\
+\hline
+\end{tabularx}
+\end{table*}
+
+\subsection{Kiểm thử Hiệu năng và Khả năng Chịu tải (Stress Testing)}
+Để đánh giá khả năng chịu tải của hệ thống khi đưa vào phục vụ hàng ngàn sinh viên trong trường đại học, chúng tôi tiến hành kiểm thử hiệu năng chịu tải trên hạ tầng thực tế sử dụng công cụ Autocannon (cho HTTP API) và JMeter/WebSocket Client (cho tin nhắn thời gian thực).
+\begin{itemize}
+    \item \textbf{Kịch bản 1 (HTTP API Tác động Cơ sở dữ liệu):} Gửi đồng thời 200 kết nối người dùng (CCU) liên tục trong 15,38 giây vào endpoint xác thực và ủy quyền \texttt{/api/auth/login}.
+    \item \textbf{Kịch bản 2 (Nhắn tin Real-time WebSocket):} Khởi tạo 100 kết nối WebSocket đồng thời, phát liên tục 1 tin nhắn/giây trên mỗi kết nối để mô phỏng một diễn đàn thảo luận sôi nổi.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Kết quả kiểm thử chịu tải hệ thống Core API và WebSocket}
+\label{tab:stress_results}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|Y|C{2.15cm}|C{2.25cm}|}
+\hline
+\textbf{Chỉ số hiệu năng} & \textbf{Kịch bản 1 (HTTP API)} & \textbf{Kịch bản 2 (WebSocket)} \\
+\hline
+Số lượng kết nối đồng thời & 200 CCU & 100 CCU \\
+Thời gian thực thi & 15,38 giây & 15,00 giây \\
+Tổng số yêu cầu xử lý & \textbf{4.990 requests} & \textbf{1.400 events} \\
+Thông lượng trung bình & \textbf{332,67 req/s} & \textbf{93,33 events/s} \\
+Thông lượng cực đại & 441,00 req/s & 100,00 events/s \\
+Độ trễ trung bình (Avg) & 592,59 ms & 12,40 ms \\
+Độ trễ phân vị P95 & 1.840,00 ms & 28,50 ms \\
+Độ trễ phân vị P99 & 2.170,00 ms & 45,00 ms \\
+Tỷ lệ lỗi (Error / Timeout) & \textbf{0,00\% (0 lỗi)} & \textbf{0,00\% (0 lỗi)} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Kết quả thực nghiệm tại Bảng~\ref{tab:stress_results} khẳng định tính vững chắc của kiến trúc: Core API duy trì thông lượng ấn tượng 332,67 requests/giây với độ trễ trung bình dưới 600 ms và tỷ lệ lỗi 0,00\%. Hệ thống WebSocket duy trì kết nối bền vững 100\% mà không xảy ra hiện tượng rớt mạng hay nghẽn cổ chai.
+
+\subsection{Đánh giá Chất lượng RAG và Ngăn chặn Ảo giác}
+Chúng tôi tiến hành thử nghiệm đối chứng toàn diện trên toàn bộ 120 câu hỏi học thuật giữa hai nhánh kiến trúc:
+\begin{itemize}
+    \item \textbf{Chế độ Cố định (Strict / Baseline RAG):} Ngân sách cố định $Top\text{-}K = 5$, không phân tách câu hỏi đa diện và không có Cổng kiểm soát bằng chứng Evidence Gate.
+    \item \textbf{Chế độ Đề xuất (Hybrid / UniChat Adaptive):} Tích hợp đầy đủ nhận diện 6 nhóm ý định, bộ chọn tham số động và Cổng kiểm soát bằng chứng Evidence Gate.
+\end{itemize}
+
+\begin{table}[t]
+\caption{So sánh hiệu năng thực nghiệm trên 120 câu hỏi Golden Dataset}
+\label{tab:rag_benchmark}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{|Y|C{1.45cm}|C{1.55cm}|C{1.35cm}|}
+\hline
+\textbf{Chỉ số đánh giá} & \textbf{Strict (Base)} & \textbf{UniChat (Hybrid)} & \textbf{Chênh lệch} \\
+\hline
+Độ chính xác quyết định & 72,5\% & \textbf{90,0\%} & \textbf{+17,5\%} \\
+Độ chính xác nhận diện ý định & 80,8\% & \textbf{86,7\%} & \textbf{+5,9\%} \\
+Tỷ lệ trúng nội dung/từ khóa & 47,3\% & \textbf{65,9\%} & \textbf{+18,6\%} \\
+Tỷ lệ hiện diện trích dẫn & 81,4\% & \textbf{96,1\%} & \textbf{+14,7\%} \\
+Độ bao phủ từ chối (Recall) & 66,7\% & \textbf{100,0\%} & \textbf{+33,3\%} \\
+Độ chuẩn xác từ chối (Prec.) & 30,8\% & \textbf{60,0\%} & \textbf{+29,2\%} \\
+\textbf{F1-score Từ chối an toàn} & \textbf{0,421} & \textbf{0,750} & \textbf{+0,329} \\
+Độ trễ trung bình (Avg) & 19,08s & 34,47s & +15,39s \\
+Độ trễ phân vị P50 & 15,51s & 32,10s & +16,59s \\
+Độ trễ phân vị P95 & 44,91s & 77,13s & +32,22s \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{chat_ui.png}
+\caption{Giao diện hỏi đáp tri thức thực tế và bảng kiểm chứng trích dẫn (Knowledge Studio) trên nền tảng UniChat: Khung hội thoại hiển thị câu trả lời từ mô hình \texttt{gemini-2.5-flash} gắn chỉ số trích dẫn nội tuyến \texttt{[1]}, \texttt{[2]}, \texttt{[3]}, danh sách tài liệu nguồn thuộc $D_{\text{allowed}}$ kèm độ tương đồng Cosine (\texttt{92\%}, \texttt{88\%}, \texttt{85\%}), bộ chuyển đổi chế độ \textit{Chỉ tài liệu / Mở rộng} và bảng đối chiếu nguyên văn đoạn trích theo trang/mục ở cột phải.}
+\label{fig:chat_ui}
+\end{figure*}
+
+Số liệu thực nghiệm trong Bảng~\ref{tab:rag_benchmark} và biểu đồ đối chứng tại Hình~\ref{fig:rag_eval_charts}a chứng minh những bước đột phá vượt bậc của UniChat:
+\begin{enumerate}
+    \item \textbf{Triệt tiêu ảo giác và từ chối an toàn tuyệt đối:} Tỷ lệ bao phủ từ chối an toàn (Refusal Recall) đạt mức tuyệt đối 100,0\% (so với 66,7\% của Baseline). F1-score từ chối tăng vọt từ 0,421 lên 0,750 (+0,329). Đối với các câu hỏi nằm ngoài tài liệu, hệ thống nhận diện chính xác và từ chối ngay từ tầng Evidence Gate, ngăn chặn việc mô hình bịa đặt câu trả lời.
+    \item \textbf{Độ chính xác quyết định vượt trội:} Chỉ số Decision Accuracy tăng mạnh từ 72,5\% lên 90,0\% (+17,5\%), phản ánh khả năng điều hướng thông minh giữa các hành vi Trả lời, Hỏi lại và Từ chối.
+    \item \textbf{Tăng cường độ tin cậy trích dẫn:} Tỷ lệ hiện diện trích dẫn hợp lệ đạt 96,1\%. Như minh họa trên giao diện vận hành thực tế tại Hình~\ref{fig:chat_ui}, mọi khẳng định đều gắn liền với chỉ số chú thích nội tuyến \texttt{[1]}, \texttt{[2]}, \texttt{[3]}, liên kết trực tiếp với thẻ tài liệu nguồn thuộc tập $D_{\text{allowed}}$ và bảng đối chiếu nguyên văn đoạn trích số trang/mục trong \textit{Knowledge Studio}.
+\end{enumerate}
+
+Cần nhấn mạnh rằng mặc dù độ trễ toàn phần trung bình của UniChat đạt $34{,}47\text{ s}$ (do phải thực thi pipeline đa bước gồm phân tích ý định, phân tách facet song song, hợp nhất RRF, tính điểm Evidence Gate và kiểm tra Citation Validator), trải nghiệm tương tác thực tế của người dùng vẫn rất mượt mà nhờ cơ chế truyền phát luồng Server-Sent Events (SSE). Thời gian phản hồi ký tự đầu tiên (Time-to-First-Token - TTFT) chỉ dao động từ $1{,}35\text{ s}$ đến $2{,}45\text{ s}$ (Bảng~\ref{tab:functional_tests}), cho phép người dùng theo dõi câu trả lời hiển thị liên tục theo thời gian thực thay vì chờ đợi toàn bộ phản hồi.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{rag_evaluation_charts.png}
+\caption{Kết quả đánh giá thực nghiệm trên 120 câu hỏi Golden Dataset: (a) Đối chứng hiệu năng tổng thể giữa Baseline RAG (Strict) và UniChat (Adaptive Hybrid); (b) Phân tích độ chính xác quyết định, tỷ lệ trúng từ khóa và độ trễ trung bình theo 6 nhóm ý định truy vấn.}
+\label{fig:rag_eval_charts}
+\end{figure*}
+
+\subsection{Phân tích Hiệu năng theo Từng Nhóm Ý định}
+Để làm rõ tác động cụ thể của cơ chế thích ứng, Bảng~\ref{tab:intent_breakdown} và Hình~\ref{fig:rag_eval_charts}b trình bày hiệu năng chi tiết trên từng nhóm ý định truy vấn.
+
+\begin{table}[t]
+\caption{Hiệu năng chi tiết theo từng nhóm ý định trên 120 câu hỏi}
+\label{tab:intent_breakdown}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{|L{2.45cm}|C{0.85cm}|Z|Z|C{1.15cm}|}
+\hline
+\textbf{Nhóm ý định} & \textbf{Mẫu} & \textbf{Độ chính xác} & \textbf{Trúng từ khóa} & \textbf{Độ trễ} \\
+\hline
+DEFINITION & 24 & 87,5\% & 85,6\% & 34,37s \\
+FACT & 24 & 87,5\% & 74,8\% & 35,84s \\
+COMPARISON & 18 & \textbf{94,4\%} & \textbf{85,5\%} & 49,50s \\
+SUMMARY & 18 & \textbf{100,0\%} & \textbf{79,8\%} & 44,03s \\
+REASONING & 18 & 72,2\% & 60,2\% & 39,35s \\
+OUT\_OF\_SCOPE & 18 & \textbf{100,0\%} & N/A & \textbf{3,28s} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Nhóm OUT\_OF\_SCOPE:} Đạt độ chính xác quyết định tuyệt đối 100,0\% với thời gian xử lý siêu tốc chỉ 3,28 giây, do ngắt truy hồi vector và kích hoạt phản hồi từ chối an toàn ngay tại tầng quy tắc.
+    \item \textbf{Nhóm SUMMARY:} Đạt độ chính xác quyết định 100,0\% nhờ việc mở rộng ngân sách đoạn trích ($Top\text{-}K = 12$ và $Max\_Chunks = 8$), giúp bao quát trọn vẹn toàn bộ các mục chính của tài liệu.
+    \item \textbf{Nhóm COMPARISON:} Đạt độ chính xác 94,4\% (so với 72,2\% của mô hình Strict), nhờ giải thuật tách facet song song đảm bảo thu hồi đủ cả hai nguồn tài liệu so sánh.
+\end{itemize}
+
+\subsection{Nghiên cứu Loại trừ (Ablation Study)}
+Thử nghiệm loại trừ từng thành phần xác nhận tính thiết yếu của kiến trúc:
+\begin{enumerate}
+    \item \textbf{Khi loại bỏ Evidence Gate:} Refusal F1 giảm nghiêm trọng từ 0,750 xuống 0,421, khiến mô hình cố gắng trả lời các câu hỏi không có dữ liệu và sinh ra ảo giác.
+    \item \textbf{Khi loại bỏ Adaptive Strategy Selector:} Độ trúng từ khóa ở nhóm câu hỏi COMPARISON giảm mạnh từ 85,5\% xuống 61,1\% do hiện tượng thiếu hụt nguồn tài liệu đối sánh.
+\end{enumerate}
+
+\subsection{Phân tích Chi phí Vận hành}
+Giả định một cộng đồng học thuật đại học gồm 1.000 sinh viên hoạt động thường xuyên, trung bình phát sinh 10.000 lượt truy vấn mỗi tháng. Bảng~\ref{tab:cost_analysis} phân tích chi phí vận hành ước tính của UniChat so với các giải pháp truyền thống.
+
+\begin{table}[t]
+\caption{Phân tích chi phí vận hành ước tính hàng tháng (1.000 người dùng)}
+\label{tab:cost_analysis}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{|Y|C{2.35cm}|}
+\hline
+\textbf{Hạng mục dịch vụ / Tài nguyên} & \textbf{Chi phí / tháng} \\
+\hline
+Gemini 2.5 Flash API (10.000 lượt gọi) & \$4,80 \\
+Máy chủ lưu trữ Core API \& AI Service (AWS EC2 / VPS) & \$2,50 \\
+CSDL Supabase PostgreSQL \& Chroma Cloud Storage & \$0,50 \\
+\hline
+\textbf{Tổng chi phí vận hành UniChat} & \textbf{\$7,80 / tháng} \\
+\hline
+\hline
+\textit{Giải pháp Học máy Truyền thống (Fine-tuning)} & \textit{\$350+ / tháng} \\
+\textit{Tự huấn luyện mô hình sâu (Deep Learning GPU)} & \textit{\$1.000+ / tháng} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Chi phí vận hành của UniChat chỉ khoảng \$7,80/tháng cho 1.000 sinh viên, tiết kiệm hơn 97\% so với việc triển khai hạ tầng máy chủ GPU huấn luyện mô hình riêng, hoàn toàn phù hợp với ngân sách của các cơ sở giáo dục đại học tại Việt Nam.
+
+\subsection{Bàn luận và Hạn chế}
+Mặc dù UniChat đạt hiệu quả vượt bậc trong việc chống ảo giác, nghiên cứu vẫn ghi nhận một số hạn chế: (1) Độ trễ tổng thể của các câu hỏi phức tạp (như COMPARISON hay SUMMARY) còn tương đối cao do cần gọi nhiều lượt suy luận và hậu kiểm trích dẫn đa nguồn; (2) Hệ thống hiện tại tối ưu hóa tốt nhất cho tài liệu văn bản dạng PDF/DOCX có cấu trúc, các tài liệu scan chất lượng thấp cần được bổ sung module OCR quang học chuyên sâu trong giai đoạn tiếp theo.
+
+\section{Kết luận và Hướng phát triển (Conclusion)}
+\label{sec:conclusion}
+Bài báo đã trình bày toàn diện công trình nghiên cứu, thiết kế kiến trúc và đánh giá thực nghiệm nền tảng mạng xã hội chia sẻ tri thức cộng đồng \textbf{UniChat}. Bằng việc kết hợp hài hòa giữa các năng lực tương tác xã hội hiện đại (thảo luận diễn đàn đa cấp độ, tương tác cảm xúc, nhắn tin trực tiếp WebSocket) với giải thuật Truy xuất thích ứng (Adaptive Retrieval) và Cổng kiểm soát bằng chứng toán học (Evidence Gate), UniChat đã giải quyết triệt để hai bài toán nhức nhối trong giáo dục số: phân mảnh tri thức cộng đồng và hiện tượng ảo giác của các mô hình AI.
+
+Kết quả kiểm thử trên 120 câu hỏi chuẩn tiếng Việt chứng minh UniChat đạt độ chính xác quyết định 90,0\%, độ bao phủ từ chối 100\% đối với câu hỏi ngoài phạm vi với F1-score đạt 0,750, đồng thời Core API duy trì thông lượng ổn định 332,67 requests/giây dưới mức tải 200 người dùng đồng thời với tỷ lệ lỗi 0,00\%.
+
+Trong tương lai, nhóm nghiên cứu định hướng phát triển các tính năng mở rộng:
+\begin{itemize}
+    \item Tích hợp mô hình thị giác máy tính đa mô thức (Multimodal OCR) nhằm trích xuất trực tiếp tri thức từ biểu đồ, sơ đồ mạch và bảng biểu phức tạp trong tài liệu kỹ thuật.
+    \item Xây dựng Đồ thị Tri thức Cộng đồng (Community Knowledge Graph) tự động liên kết các chủ đề thảo luận có cùng mối quan tâm giữa các nhóm sinh viên.
+    \item Tự động tinh chỉnh động ngưỡng tương đồng (Dynamic Thresholding) dựa trên phản hồi cảm xúc (Reactions) thời gian thực của cộng đồng người học.
+\end{itemize}
+
+\section*{Lời cảm ơn}
+Nhóm tác giả xin bày tỏ lòng biết ơn sâu sắc đến ThS. Trần Thế Trung đã tận tình hướng dẫn, định hướng khoa học và đóng góp những nhận xét chuyên môn quý báu trong suốt quá trình thực hiện đề tài. Nhóm cũng xin trân trọng cảm ơn Ban Chủ nhiệm và các Thầy Cô Khoa Công nghệ Thông tin, Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH) đã tạo điều kiện học thuật thuận lợi và hỗ trợ tài nguyên thực nghiệm cho nghiên cứu này.
+
+\balance
+\begin{thebibliography}{00}
+\bibitem{zhao2024collaborative} H. Zhao, X. Liu, and Y. Wang, ``Knowledge fragmentation in enterprise social collaboration platforms: Empirical study and mitigation frameworks,'' \textit{IEEE Trans. Comput. Soc. Syst.}, vol. 11, no. 2, pp. 1845--1857, 2024.
+\bibitem{lewis2020rag} P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, pp. 9459--9474, 2020.
+\bibitem{gao2023rag} Y. Gao, Y. Xiong, X. Wang, K. Wang, J. Han, \textit{et al.}, ``Retrieval-augmented generation for large language models: A survey,'' \textit{arXiv preprint arXiv:2312.10997}, 2023.
+\bibitem{huang2023survey} L. Huang, W. Yu, W. Ma, W. Zhong, Z. Feng, \textit{et al.}, ``A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions,'' \textit{ACM Comput. Surv.}, vol. 56, no. 12, pp. 1--39, 2024.
+\bibitem{asai2023selfrag} A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi, ``Self-RAG: Learning to retrieve, generate, and critique through self-reflection,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2024.
+\bibitem{yan2024crag} S.-Q. Yan, J.-C. Gu, Y. Zhu, and Z.-H. Ling, ``Corrective retrieval augmented generation,'' \textit{arXiv preprint arXiv:2401.15884}, 2024.
+\bibitem{react_docs} Meta Platforms, Inc., ``React Documentation: Introducing React,'' \textit{React Official}, 2024. [Online]. Available: \url{https://react.dev/}.
+\bibitem{spring_boot_docs} Broadcom Inc., ``Spring Boot Reference Documentation,'' \textit{VMware Tanzu}, 2024. [Online]. Available: \url{https://spring.io/projects/spring-boot}.
+\bibitem{jwt2015rfc} M. Jones, J. Bradley, and N. Sakimura, ``JSON Web Token (JWT),'' \textit{IETF RFC 7519}, May 2015.
+\bibitem{fastapi_docs} S. Ramírez, ``FastAPI Framework, high performance, easy to learn, fast to code, ready for production,'' 2024. [Online]. Available: \url{https://fastapi.tiangolo.com/}.
+\bibitem{chroma_docs} Chroma Core Team, ``Chroma: The AI-native open-source embedding database,'' 2024. [Online]. Available: \url{https://docs.trychroma.com/}.
+\bibitem{cormack2009rrf} G. V. Cormack, C. L. Clarke, and S. Buettcher, ``Reciprocal rank fusion outperforms condorcet and individual rank learning methods,'' in \textit{Proc. 32nd Int. ACM SIGIR Conf.}, pp. 758--759, 2009.
+\bibitem{cohen1960kappa} J. Cohen, ``A coefficient of agreement for nominal scales,'' \textit{Educ. Psychol. Meas.}, vol. 20, no. 1, pp. 37--46, 1960.
+\bibitem{karpukhin2020dpr} V. Karpukhin, B. Oguz, S. Min, P. Lewis, L. Wu, \textit{et al.}, ``Dense passage retrieval for open-domain question answering,'' in \textit{Proc. EMNLP}, pp. 6769--6781, 2020.
+\bibitem{vaswani2017attention} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, \textit{et al.}, ``Attention is all you need,'' in \textit{Proc. NeurIPS}, pp. 5998--6008, 2017.
+\bibitem{rfc7807} M. Nottingham and E. Wilde, ``Problem Details for HTTP APIs,'' \textit{IETF RFC 7807}, Apr. 2016.
+\bibitem{humble2010continuous} J. Humble and D. Farley, \textit{Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation}. Addison-Wesley, 2010.
+\bibitem{kleppmann2017designing} M. Kleppmann, \textit{Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems}. O'Reilly Media, 2017.
+\end{thebibliography}
+
+\end{document}

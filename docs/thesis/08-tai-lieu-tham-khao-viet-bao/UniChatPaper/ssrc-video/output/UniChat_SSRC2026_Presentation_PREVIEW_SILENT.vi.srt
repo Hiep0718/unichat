@@ -1,0 +1,244 @@
+1
+00:00:00,350 --> 00:00:05,095
+Kính thưa Quý Thầy Cô và Hội đồng Hội nghị
+Nghiên cứu Khoa học Sinh viên FIT-IUH.
+
+2
+00:00:05,155 --> 00:00:10,182
+Nhóm tác giả Nguyễn Thanh Hiệp, Hoàng Phi Hùng
+và Trần Thế Trung xin trình bày nghiên cứu:
+
+3
+00:00:10,242 --> 00:00:17,248
+UniChat: Nền tảng thảo luận học tập phân theo không gian
+môn học, tích hợp trợ lý AI có trích dẫn căn cứ tài liệu.
+
+4
+00:00:17,308 --> 00:00:24,314
+Trong giảng dạy đại học, thảo luận trên ứng dụng nhắn tin
+phổ thông dễ bị trôi câu hỏi và thiếu đối chiếu giáo trình.
+
+5
+00:00:24,374 --> 00:00:33,641
+Trong khi đó, nhúng RAG cơ sở cố định dễ suy diễn ngoài tài liệu, nhiễu
+ngữ cảnh, tách rời thảo luận nhóm và có nguy cơ lộ dữ liệu giữa các lớp.
+
+6
+00:00:33,701 --> 00:00:38,446
+Nghiên cứu không đề xuất kiến trúc LLM
+mới mà tách bạch ba đóng góp rõ ràng:
+
+7
+00:00:38,506 --> 00:00:47,490
+Kỹ thuật phần mềm 4 tầng bảo mật RBAC, điều chỉnh đường ống RAG cho học
+liệu tiếng Việt, và đánh giá thực nghiệm đa chiều 2 đợt trên 120 câu hỏi.
+
+8
+00:00:48,000 --> 00:00:52,982
+UniChat được tổ chức thành 4 tầng kiến
+trúc phân tách qua 3 vùng tin cậy.
+
+9
+00:00:53,042 --> 00:01:02,120
+Tại vùng biên mạng, ứng dụng React TypeScript đi qua Caddy 2 TLS
+1.3 ở cổng 443 duy nhất, vượt qua Ranh giới Bảo mật 1 với JWT RS256.
+
+10
+00:01:02,180 --> 00:01:10,628
+Ranh giới Bảo mật 2 phân tách Core API Spring Boot 3.3 với Private
+AI Service FastAPI bị cô lập hoàn toàn trong mạng Docker nội bộ,
+
+11
+00:01:10,688 --> 00:01:15,355
+kết nối an toàn tới Supabase PostgreSQL 15,
+Redis 7.2, RabbitMQ CloudAMQP và Chroma Cloud.
+
+12
+00:01:15,415 --> 00:01:22,603
+Nguyên tắc cốt lõi là Core API giữ độc quyền xác thực
+và ma trận RBAC 3 vai trò: OWNER, EDITOR và VIEWER.
+
+13
+00:01:22,663 --> 00:01:33,317
+AI Service không tự quyết định quyền, mà nhận danh sách D_allowed kèm chữ ký Service
+JWT để lọc cứng theo mã không gian, mã tài liệu, trạng thái PROCESSED và mã băm SHA-256.
+
+14
+00:01:33,377 --> 00:01:42,140
+Đồng thời, diễn đàn phân nhánh, WorkChat STOMP độ trễ dưới 50 ms
+và cú pháp @UniChat gắn kết tra cứu AI vào dòng thảo luận môn học.
+
+15
+00:01:42,650 --> 00:01:49,713
+Ở giai đoạn nạp tài liệu, tệp PDF và DOCX được
+tách và phân đoạn lai 3 cấp bảo toàn tiêu đề mục.
+
+16
+00:01:49,773 --> 00:01:56,835
+Khi nhận câu hỏi, thay vì gọi thêm LLM phân loại, UniChat
+chuẩn hóa Unicode tiếng Việt kèm bản không dấu phụ trợ,
+
+17
+00:01:56,895 --> 00:02:02,100
+dùng bộ luật cú pháp tất định nhận diện
+6 nhóm ý định trong dưới 15 mili-giây.
+
+18
+00:02:02,160 --> 00:02:10,771
+Mỗi ý định cấu hình 5 tham số động và hợp nhất vector multilingual-e5-base
+với khớp từ vựng bằng RRF để không bỏ sót từ khóa chuyên ngành.
+
+19
+00:02:10,831 --> 00:02:20,680
+Trước khi gọi LLM, Cổng bằng chứng tính điểm tổng hợp từ độ tương đồng
+cao nhất, trung bình 3 đoạn đầu và độ phủ nguồn như một chốt chặn sơ cấp.
+
+20
+00:02:20,740 --> 00:02:29,971
+Hệ thống phát luồng SSE gắn cờ tạm thời ngay giây thứ 1–3, nhưng mọi nội
+dung đều qua hậu kiểm Citation Validator đối chiếu mã băm và số trang.
+
+21
+00:02:30,031 --> 00:02:39,261
+Nếu phát hiện lỗi, tín hiệu SSE reset sẽ thu hồi và thử lại đúng
+1 lần; văn bản chưa kiểm chứng không được lưu vào cơ sở dữ liệu.
+
+22
+00:02:39,321 --> 00:02:49,790
+Phiên bản v2 tách rạch ròi chế độ Chỉ tài liệu (STRICT) và Mở rộng (EXPANDED):
+phần tài liệu bắt buộc có trích dẫn, còn phần kiến thức mở rộng bị cấm gắn thẻ.
+
+23
+00:02:50,300 --> 00:02:58,983
+Sau đây là phần trình diễn trực tiếp nền tảng UniChat
+đang vận hành thực tế tại địa chỉ unichat.id.vn.
+
+24
+00:02:59,043 --> 00:03:08,163
+Từ trang giới thiệu, người dùng đăng nhập và vào
+màn hình danh sách các không gian môn học độc lập.
+
+25
+00:03:08,223 --> 00:03:19,966
+Khi mở không gian môn Lập trình hướng đối tượng, hệ thống
+liệt kê kho giáo trình PDF đã được nạp sẵn sàng cho trợ lý AI.
+
+26
+00:03:20,026 --> 00:03:27,397
+Người học có thể mở hộp thoại xem trước
+tài liệu trực tiếp ngay trong trình duyệt.
+
+27
+00:03:27,457 --> 00:03:38,763
+Chuyển sang Trợ lý AI ở chế độ Chỉ tài liệu, chúng em thử
+đặt câu hỏi ngoài phạm vi học thuật về thời tiết TP.HCM.
+
+28
+00:03:38,823 --> 00:03:51,440
+Bộ phân loại nhận diện ngay nhóm OUT_OF_SCOPE trong dưới 15 ms, ngắt
+bỏ bước gọi vector và LLM rồi hiển thị thẻ từ chối thay vì suy diễn.
+
+29
+00:03:51,950 --> 00:04:05,900
+Tiếp theo, chuyển sang chế độ Mở rộng có kiểm soát và hỏi về
+Tính đóng gói trong lập trình hướng đối tượng kèm ví dụ Java.
+
+30
+00:04:05,960 --> 00:04:19,910
+Câu trả lời phát luồng SSE kèm huy hiệu nguồn hợp lệ, các thẻ
+trích dẫn nội tuyến [1], [2] và tách rạch ròi phần mở rộng.
+
+31
+00:04:19,970 --> 00:04:31,844
+Khi nhấp thẻ trích dẫn, ngăn đối chiếu bên phải lập
+tức mở tệp slide PDF gốc tới đúng số trang tương ứng.
+
+32
+00:04:31,904 --> 00:04:43,259
+Người dùng có thể đối chiếu nguyên văn tại thẻ Trích
+đoạn hoặc xem toàn bộ trang giáo trình ở khung PDF.
+
+33
+00:04:43,319 --> 00:04:56,750
+Chuyển sang Bảng tin thảo luận, sinh viên trao đổi theo luồng phân
+nhánh nhiều cấp, đánh dấu lời giải chấp nhận và triệu hồi @UniChat.
+
+34
+00:04:56,810 --> 00:05:06,090
+Cuối cùng, kênh WorkChat hỗ trợ nhắn tin trực
+tiếp và theo nhóm thời gian thực qua WebSocket.
+
+35
+00:05:06,600 --> 00:05:22,831
+Ở góc nhìn quản trị, cổng AI Studio cho phép theo dõi mô hình ngôn ngữ
+chính, nhánh dự phòng tự động khi quá tải, lượt gọi và lượng token tiêu thụ.
+
+36
+00:05:22,891 --> 00:05:33,522
+Trang Số liệu tổng hợp lượng người dùng, phiên hội
+thoại và hiệu quả xử lý tài liệu toàn hệ thống.
+
+37
+00:05:33,582 --> 00:05:45,740
+Còn trang Nhật ký kiểm toán ghi nhận minh bạch lịch sử
+xác thực, quản trị học liệu và các lượt truy vấn AI.
+
+38
+00:05:46,250 --> 00:05:56,803
+Nhóm xây dựng bộ chuẩn 120 câu hỏi tiếng Việt trên 3 môn học (độ
+đồng thuận kappa = 0,84), gồm 39 câu Dev và 81 câu Holdout độc lập.
+
+39
+00:05:56,863 --> 00:06:07,063
+Ở Đợt 1 (27/09/2026, E2E Gemini 3.5 Flash trước v2), EXPANDED đạt 90,0% chính
+xác quyết định, chặn 18/18 câu ngoài phạm vi và 96,1% hiện diện trích dẫn,
+
+40
+00:06:07,123 --> 00:06:20,153
+vượt STRICT trên 110 cặp hợp lệ (90,9% so với 73,6%, p = 2,1×10^-5), song chấm chéo
+mô hình và chấm tay 30 mẫu cho thấy bản trước v2 còn lẫn trích dẫn ở kiến thức nền.
+
+41
+00:06:20,213 --> 00:06:32,182
+Ở Đợt 2 (02/12/2026, DeepSeek-V4.1-Flash, v2) đối chứng trên cùng 802 đoạn trích, theo bộ lọc quyết
+định STRICT đạt 92,5% và EXPANDED đạt 95,8%, vượt xa Naive RAG 57,5% (Holdout n=81 đạt 98,8%).
+
+42
+00:06:32,242 --> 00:06:46,333
+Theo tiêu chí trả lời thực chất FC >= 0,5, tỷ lệ đạt lần lượt là 48,0%, 63,7% và 93,1%; tách
+biên v2 đạt 94,0% bám nguồn phần DOCUMENT và 0 ca rò rỉ sang EXTERNAL (chấm cùng mô hình).
+
+43
+00:06:46,393 --> 00:06:57,300
+Về tải hệ thống, đăng nhập đạt 324,45 req/s (200 CCU) và WebSocket 93,33
+events/s với 0% lỗi; tầng truy xuất đạt đỉnh 11,83 QPS và 0% lỗi tới 20 luồng.
+
+44
+00:06:57,360 --> 00:07:10,390
+Luồng SSE đạt đỉnh 49,25 câu/phút và bão hòa HTTP 429 quanh 10 truy vấn đồng thời (10%
+lỗi ở C=10, 60% ở C=20) do hạn ngạch nhà cung cấp; ngắt sớm OOS tiết kiệm 100% token.
+
+45
+00:07:10,900 --> 00:07:19,567
+Nhóm nhìn nhận thẳng thắn sáu hạn chế: khác biệt mô hình và môi
+trường đo giữa Đợt 1 và Đợt 2, câu ngoài phạm vi đời sống còn dễ bắt,
+
+46
+00:07:19,627 --> 00:07:29,421
+Evidence Gate thiên về lọc sơ cấp trước LLM, Đợt 2 mới tự chấm cùng một họ mô
+hình, luồng SSE chạm ngưỡng HTTP 429 và hệ thống chưa có OCR hay khảo sát SUS.
+
+47
+00:07:29,481 --> 00:07:40,682
+Hướng phát triển tiếp theo gồm chuẩn hóa bộ câu hỏi và giám khảo chéo mô hình cho Đợt 2,
+tích hợp NLI gọn nhẹ, nén prompt kèm bộ nhớ đệm ngữ nghĩa, OCR và khảo sát SUS tại Khoa.
+
+48
+00:07:40,742 --> 00:07:48,565
+UniChat chứng minh hiệu quả kết hợp RBAC từ tầng nghiệp vụ với
+đường ống RAG thích ứng có hậu kiểm trích dẫn cho giáo dục đại học.
+
+49
+00:07:48,625 --> 00:07:55,040
+Xin trân trọng cảm ơn quý Thầy Cô Khoa CNTT — IUH và
+kính mời Hội đồng trải nghiệm sản phẩm tại unichat.id.vn!

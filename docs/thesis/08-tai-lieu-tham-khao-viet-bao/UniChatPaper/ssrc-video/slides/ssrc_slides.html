@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>UniChat — SSRC-II'2026 FIT-IUH Presentation Slides</title>
+  <style>
+    :root {
+      --font-sans: "Segoe UI", Arial, sans-serif;
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-mono: "Consolas", monospace;
+
+      --navy: #0E1B33;
+      --navy-panel: #162849;
+      --paper: #F5F7FA;
+      --card: #FFFFFF;
+      --border: #D5DFEC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #E8F0FE;
+      --teal: #0E7490;
+      --teal-soft: #E0F2FE;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --rose: #B91C1C;
+      --rose-soft: #FEE2E2;
+      --cyan: #22D3EE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #111827;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 50px 72px 44px 72px;
+      background: var(--paper);
+    }
+
+    .slide--dark {
+      background: var(--navy);
+      color: #F8FAFC;
+    }
+
+    .slide__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+      flex-shrink: 0;
+    }
+
+    .slide--dark .slide__header {
+      border-bottom-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .kicker {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .slide--dark .kicker {
+      color: var(--cyan);
+    }
+
+    .slide__title {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+
+    .slide--dark .slide__title {
+      color: #FFFFFF;
+    }
+
+    .header-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .header-badge img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .slide__body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .slide__footer {
+      flex-shrink: 0;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide--dark .slide__footer {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #94A3B8;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.28fr 0.72fr;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-2-eval {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .card--navy {
+      background: var(--navy-panel);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      color: #F8FAFC;
+    }
+
+    .card--accent-blue { border-top: 6px solid var(--cobalt); }
+    .card--accent-teal { border-top: 6px solid var(--teal); }
+    .card--accent-emerald { border-top: 6px solid var(--emerald); }
+    .card--accent-amber { border-top: 6px solid var(--amber); }
+    .card--accent-rose { border-top: 6px solid var(--rose); }
+
+    .card h3 {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .card--navy h3 {
+      color: #FFFFFF;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .pill--blue { background: var(--cobalt-soft); color: var(--cobalt); }
+    .pill--teal { background: var(--teal-soft); color: var(--teal); }
+    .pill--emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill--amber { background: var(--amber-soft); color: var(--amber); }
+    .pill--rose { background: var(--rose-soft); color: var(--rose); }
+    .pill--cyan { background: rgba(34, 211, 238, 0.16); color: #67E8F9; border: 1px solid rgba(34, 211, 238, 0.4); }
+
+    .bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .bullets li {
+      font-size: 24px;
+      line-height: 1.42;
+      padding-left: 26px;
+      position: relative;
+      color: #1E293B;
+    }
+
+    .bullets li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--cobalt);
+      position: absolute;
+      left: 0;
+      top: 12px;
+    }
+
+    .bullets--emerald li::before { background: var(--emerald); }
+    .bullets--amber li::before { background: var(--amber); }
+    .bullets--rose li::before { background: var(--rose); }
+
+    .code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: #E8EEF7;
+      color: #0F172A;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .slide--dark .code,
+    .card--navy .code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #BAE6FD;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi__label {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi__val {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi__sub {
+      font-size: 19px;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fig-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .fig-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .fig-caption {
+      font-size: 19px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      background: #FFFFFF;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid #CBD5E1;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    table.data-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: center;
+    }
+
+    .hi-good { color: var(--emerald); font-weight: 800; }
+    .hi-blue { color: var(--cobalt); font-weight: 800; }
+    .hi-warn { color: var(--amber); font-weight: 800; }
+    .hi-bad  { color: var(--rose); font-weight: 800; }
+
+    .eq-box {
+      background: #EEF2FF;
+      border-left: 6px solid var(--cobalt);
+      border-radius: 8px;
+      padding: 16px 22px;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Title slide layout */
+    .title-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .title-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title-logo-box {
+      background: #FFFFFF;
+      padding: 14px 24px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .title-logo-box img {
+      height: 68px;
+      width: auto;
+    }
+
+    .title-hero {
+      max-width: 1580px;
+    }
+
+    .title-main {
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #FFFFFF;
+      margin: 22px 0 18px 0;
+    }
+
+    .title-vi {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.38;
+      color: #CBD5E1;
+      margin-bottom: 34px;
+    }
+
+    .author-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .author-card {
+      background: var(--navy-panel);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 20px 26px;
+    }
+
+    .author-card__name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .author-card__role {
+      font-size: 20px;
+      color: #93C5FD;
+      margin-top: 6px;
+    }
+
+    /* Demo Divider */
+    .divider-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 40px;
+      gap: 24px;
+    }
+
+    .divider-num {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .divider-title {
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1.12;
+      color: #FFFFFF;
+      max-width: 1400px;
+    }
+
+    .divider-sub {
+      font-size: 30px;
+      line-height: 1.45;
+      color: #CBD5E1;
+      max-width: 1320px;
+    }
+
+    .divider-tags {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .divider-tag {
+      background: var(--navy-panel);
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      color: #E0F2FE;
+      font-size: 22px;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 01: TITLE -->
+  <section class="slide slide--dark" data-id="slide01_title">
+    <div class="title-wrap">
+      <div class="title-top">
+        <div class="title-logo-box">
+          <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="Logo IUH" />
+          <div style="color:#0E1B33; font-size:21px; font-weight:700; line-height:1.3;">
+            TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HCM (IUH)<br/>
+            <span style="color:#1D4ED8; font-size:18px;">Khoa Công nghệ Thông tin · Bộ môn Kỹ thuật Phần mềm</span>
+          </div>
+        </div>
+        <div class="pill pill--cyan" style="font-size:22px; padding:12px 24px;">
+          HỘI NGHỊ NCKH SINH VIÊN FIT-IUH · SSRC-II'2026
+        </div>
+      </div>
+
+      <div class="title-hero">
+        <div class="kicker" style="font-size:21px;">BÁO CÁO KẾT QUẢ NGHIÊN CỨU KHOA HỌC &amp; TRÌNH DIỄN SẢN PHẨM</div>
+        <h1 class="title-main">UniChat: A Course-Scoped Learning Discussion Platform with a Citation-Grounded AI Assistant</h1>
+        <p class="title-vi">Nền tảng thảo luận học tập phân nhánh theo không gian môn học, tích hợp trợ lý AI hỏi đáp có trích dẫn căn cứ giáo trình</p>
+      </div>
+
+      <div class="author-strip">
+        <div class="author-card">
+          <div class="author-card__name">Nguyễn Thanh Hiệp</div>
+          <div class="author-card__role">Tác giả chính · Khoa CNTT, IUH</div>
+        </div>
+        <div class="author-card">
+          <div class="author-card__name">Hoàng Phi Hùng</div>
+          <div class="author-card__role">Đồng tác giả · Khoa CNTT, IUH</div>
+        </div>
+        <div class="author-card">
+          <div class="author-card__name">Trần Thế Trung</div>
+          <div class="author-card__role">Giảng viên hướng dẫn · Khoa CNTT, IUH</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>Hệ thống triển khai thực tế: https://unichat.id.vn</span>
+      <span>SSRC-II'2026 · Slide 01</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: PROBLEM & 3 CONTRIBUTIONS -->
+  <section class="slide" data-id="slide02_problem_contributions">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Bối cảnh &amp; Tách bạch đóng góp khoa học</div>
+        <h2 class="slide__title">Từ 4 hạn chế thực tiễn đến 3 nhóm đóng góp rõ ràng</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>UniChat · SSRC-II'2026</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2">
+      <div class="card card--accent-rose">
+        <div><span class="pill pill--rose">4 Hạn chế của Nhắn tin &amp; Naive RAG cố định</span></div>
+        <h3>Vì sao cần kiến trúc chuyên biệt cho lớp học?</h3>
+        <ul class="bullets bullets--rose" style="margin-top:6px;">
+          <li><strong>Trôi tri thức trên app nhắn tin:</strong> Câu hỏi chuyên môn, slide và giải đáp của giảng viên lẫn lộn trên Zalo / Facebook / Discord.</li>
+          <li><strong>Suy diễn ngoài tài liệu:</strong> Tìm kiếm k-NN tĩnh vẫn ép trả đoạn gần nhất khi slide thiếu nội dung, dẫn tới ảo giác (hallucination).</li>
+          <li><strong>Ngân sách truy xuất cố định:</strong> Top-K tĩnh vừa gây nhiễu với câu định nghĩa ngắn, vừa thiếu độ phủ cho câu so sánh hoặc tóm tắt chương.</li>
+          <li><strong>Tách rời thảo luận &amp; rủi ro lộ dữ liệu:</strong> Chuyển qua lại rời rạc giữa chat nhóm và AI; vector DB chung dễ rò tài liệu lớp khác.</li>
+        </ul>
+      </div>
+
+      <div class="card card--accent-emerald">
+        <div><span class="pill pill--emerald">Không đề xuất LLM mới · Tách rõ 3 đóng góp</span></div>
+        <h3>Đóng góp của nghiên cứu UniChat</h3>
+        <ul class="bullets bullets--emerald" style="margin-top:6px;">
+          <li><strong>1. Kỹ thuật phần mềm (Software Engineering):</strong> Kiến trúc 4 tầng – 3 vùng tin cậy; Core API giữ độc quyền JWT RS256 &amp; RBAC 3 vai trò cấp <span class="code">D_allowed</span> cho AI Service cô lập; diễn đàn phân nhánh, WorkChat STOMP, triệu hồi <span class="code">@UniChat</span> và luồng SSE tạm + <span class="code">SSE reset</span>.</li>
+          <li><strong>2. Điều chỉnh RAG tiếng Việt (Applied RAG Adaptation):</strong> Phân loại 6 ý định tất định (<span class="code">&lt;15 ms</span>); hợp nhất E5-base + khớp từ vựng qua RRF; Cổng bằng chứng sơ cấp; tách rạch ròi <span class="code">STRICT</span> vs <span class="code">EXPANDED</span> v2.</li>
+          <li><strong>3. Thực nghiệm đa chiều (Empirical Evaluation):</strong> Bộ chuẩn 120 câu (3 học phần IUH) qua 2 đợt (Playwright E2E &amp; API đối chứng Naive RAG), chấm chéo mô hình + chấm tay 30 mẫu, tải đồng thời &amp; chi phí token.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Đặt vấn đề &amp; Đóng góp · Slide 02</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: ARCHITECTURE -->
+  <section class="slide" data-id="slide03_architecture">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Mục 3 · Kiến trúc hệ thống</div>
+        <h2 class="slide__title">Kiến trúc 4 tầng phân tách qua 3 vùng tin cậy</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>4 Tiers · 3 Trust Zones</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2-wide">
+      <div class="fig-box">
+        <img src="../../architecture_overview.png" alt="Kiến trúc 4 tầng UniChat" />
+        <div class="fig-caption">Hình 1: Kiến trúc 4 tầng, Ranh giới Bảo mật 1 (TLS 1.3) &amp; Ranh giới 2 (Service JWT + D_allowed)</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px; min-height:0;">
+        <div class="card card--accent-blue" style="padding:18px 22px;">
+          <h3 style="font-size:23px;">Vùng 1 — Client SPA &amp; Caddy Edge</h3>
+          <p style="font-size:21px; line-height:1.4; color:#334155;">React 18 / TypeScript strict, KaTeX, PDF Citation Drawer. Cổng công khai duy nhất <span class="code">443/tcp</span> TLS 1.3, Ranh giới 1: JWT RS256, rate-limit HTTP 429, WSS STOMP.</p>
+        </div>
+        <div class="card card--accent-teal" style="padding:18px 22px;">
+          <h3 style="font-size:23px;">Vùng 2a — Core API (Spring Boot 3.3 / Java 21)</h3>
+          <p style="font-size:21px; line-height:1.4; color:#334155;">Nguồn chân lý duy nhất về nghiệp vụ &amp; RBAC. Quản lý JWT 15 phút + Refresh SHA-256, lỗi RFC 9457, STOMP &amp; trích xuất <span class="code">D_allowed</span>.</p>
+        </div>
+        <div class="card card--accent-emerald" style="padding:18px 22px;">
+          <h3 style="font-size:23px;">Vùng 2b — Private AI Service (FastAPI)</h3>
+          <p style="font-size:21px; line-height:1.4; color:#334155;">Cô lập trong Docker nội bộ (<span class="code">8001/tcp</span>, không mở Internet). Không tự quyết quyền; mọi lời gọi đều qua Service JWT + <span class="code">D_allowed</span>.</p>
+        </div>
+        <div class="card card--accent-amber" style="padding:18px 22px;">
+          <h3 style="font-size:23px;">Vùng 3 — Dữ liệu, Hàng đợi &amp; Cloud LLM</h3>
+          <p style="font-size:21px; line-height:1.4; color:#334155;">Supabase PG15 (46 bảng), Redis 7.2, CloudAMQP RabbitMQ 3.13, Chroma Cloud (E5-base 768-d), Gemini / DeepSeek-V4.1.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>Triển khai thực tế: AWS EC2 + Docker Compose + Managed Cloud Services</span>
+      <span>Kiến trúc hệ thống · Slide 03</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: RBAC & COLLABORATION -->
+  <section class="slide" data-id="slide04_rbac_security">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Ranh giới bảo mật &amp; Cộng tác</div>
+        <h2 class="slide__title">Core API giữ độc quyền RBAC · Tích hợp thảo luận @UniChat</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Single Authority RBAC</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2">
+      <div class="card card--accent-blue" style="justify-content:space-between;">
+        <div>
+          <span class="pill pill--blue">Bảng 2 · Ma trận phân quyền 3 vai trò</span>
+          <h3 style="margin:10px 0 14px 0;">Cô lập học liệu tuyệt đối theo môn học</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Thao tác nghiệp vụ</th>
+                <th class="num">OWNER</th>
+                <th class="num">EDITOR</th>
+                <th class="num">VIEWER</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tạo / Xóa không gian &amp; phân quyền</td><td class="num hi-good">✓</td><td class="num">✕</td><td class="num">✕</td></tr>
+              <tr><td>Tải lên / Cập nhật / Xóa giáo trình</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td><td class="num">✕</td></tr>
+              <tr><td>Xem báo cáo đánh giá chất lượng RAG</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td><td class="num">✕</td></tr>
+              <tr><td>Đăng bài, bình luận, cảm xúc, WorkChat</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td></tr>
+              <tr><td>Truy vấn tài liệu &amp; triệu hồi @UniChat</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td><td class="num hi-good">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="eq-box" style="font-size:21px;">
+          Filter = (wsId == W) ∧ (docId ∈ D_allowed) ∧ (status == PROCESSED)<br/>
+          <span style="font-size:18px; font-weight:600; color:#334155;">+ Kiểm chứng ingestionVersion &amp; mã băm SHA-256 trước khi giữ ứng viên</span>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card card--accent-teal" style="flex:1;">
+          <div><span class="pill pill--teal">Ngăn truy xuất chéo lớp học</span></div>
+          <h3>Chuỗi bảo vệ từ Core API đến AI Service</h3>
+          <ul class="bullets" style="margin-top:6px;">
+            <li>Core API xác thực JWT RS256 (15 phút), kiểm tra thành viên của không gian <span class="code">W</span> và trích tập tài liệu hợp lệ <span class="code">D_allowed</span> từ PostgreSQL 15.</li>
+            <li>Truy vấn lớp khác trả ngay <span class="code">HTTP 403 Forbidden</span> (<span class="code">18 ms</span>, Ca A-02).</li>
+            <li>Tệp tải lên kiểm tra <em>magic bytes</em> (<span class="code">25 ms</span>, Ca A-03 chặn tệp <span class="code">.exe</span> giả mạo <span class="code">.pdf</span>).</li>
+          </ul>
+        </div>
+        <div class="card card--accent-emerald" style="flex:1;">
+          <div><span class="pill pill--emerald">Gắn AI vào dòng thảo luận lớp học</span></div>
+          <h3>Diễn đàn phân nhánh, WorkChat &amp; @UniChat</h3>
+          <ul class="bullets bullets--emerald" style="margin-top:6px;">
+            <li><strong>Bình luận dạng cây:</strong> Kèm trạng thái lời giải được chấp nhận và phản hồi học thuật (Like / Insightful / Questioning).</li>
+            <li><strong>Triệu hồi @UniChat:</strong> Bắt sự kiện <span class="code">AiMentionEvent</span> + bình luận cha, hậu kiểm trích dẫn xong mới lưu DB và broadcast qua STOMP (<span class="code">&lt;50 ms</span>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Bảo mật &amp; Cộng tác · Slide 04</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: ADAPTIVE RAG PIPELINE -->
+  <section class="slide" data-id="slide05_adaptive_rag">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Mục 4 · Phương pháp RAG theo ý định tiếng Việt</div>
+        <h2 class="slide__title">Phân loại 6 ý định &lt;15 ms · Truy xuất lai E5-base + Lexical RRF</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Deterministic Routing + RRF</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2-wide">
+      <div class="fig-box">
+        <img src="../../rag_pipeline.png" alt="Đường ống RAG hai giai đoạn" />
+        <div class="fig-caption">Hình 4: Giai đoạn A (Nạp lai 3 cấp 500/50 ký tự) &amp; Giai đoạn B (6 ý định, RRF k=60, Evidence Gate, Validator)</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px; min-height:0;">
+        <div class="card card--accent-blue" style="padding:18px 22px;">
+          <h3 style="font-size:24px;">Chuẩn hóa tiếng Việt &amp; Routing &lt;15 ms</h3>
+          <p style="font-size:21px; line-height:1.4; color:#334155;">Chuẩn hóa NFC + tạo <span class="code">shadow text</span> không dấu đối sánh cây ưu tiên tất định: <span class="code">OOS → CMP → SUM → DEF → RSN → FACT</span> (không tốn 1 lượt gọi LLM).</p>
+        </div>
+
+        <div class="card card--accent-teal" style="padding:18px 22px; flex:1;">
+          <h3 style="font-size:24px;">Bảng 4 · 5 tham số ngân sách theo ý định</h3>
+          <table class="data-table" style="margin-top:4px;">
+            <thead>
+              <tr>
+                <th>Ý định</th>
+                <th class="num">Top-K</th>
+                <th class="num">Floor</th>
+                <th class="num">Max</th>
+                <th class="num">Min</th>
+                <th class="num">Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="code">DEFINITION</span></td><td class="num">4</td><td class="num">0,72</td><td class="num">3</td><td class="num">1</td><td class="num">0,74</td></tr>
+              <tr><td><span class="code">FACT</span></td><td class="num">5</td><td class="num">0,70</td><td class="num">4</td><td class="num">1</td><td class="num">0,72</td></tr>
+              <tr><td><span class="code">COMPARISON</span></td><td class="num">10</td><td class="num">0,64</td><td class="num">6</td><td class="num">2</td><td class="num">0,68</td></tr>
+              <tr><td><span class="code">SUMMARY</span></td><td class="num">12</td><td class="num">0,60</td><td class="num">8</td><td class="num">3</td><td class="num">0,66</td></tr>
+              <tr><td><span class="code">REASONING</span></td><td class="num">12</td><td class="num">0,62</td><td class="num">8</td><td class="num">2</td><td class="num">0,68</td></tr>
+              <tr><td><span class="code">OUT_OF_SCOPE</span></td><td class="num hi-bad">0</td><td class="num">N/A</td><td class="num">0</td><td class="num">0</td><td class="num hi-bad">Ngắt</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:19px; color:#475569;">Hợp nhất Dense E5-base (768-d) + Từ vựng (bắt <span class="code">$lookup</span>, <span class="code">SOLID</span>) qua RRF (<span class="code">k=60</span>), lọc đoạn chỉ chứa tiêu đề &amp; tách khía cạnh (facets) cho so sánh.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Truy xuất theo ý định &amp; RRF · Slide 05</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: EVIDENCE GATE, STREAMING & V2 VALIDATION -->
+  <section class="slide" data-id="slide06_evidence_validator">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Kiểm soát trước &amp; sau sinh câu trả lời</div>
+        <h2 class="slide__title">Cổng bằng chứng sơ cấp · SSE tạm + reset · Tách biên v2</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Evidence Gate &amp; Validator v2</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card card--accent-blue" style="flex:1;">
+          <div><span class="pill pill--blue">Trước khi gọi LLM · Chốt chặn sơ cấp</span></div>
+          <h3>Cổng kiểm tra bằng chứng (Evidence Gate)</h3>
+          <p style="font-size:22px; color:#334155;">Kiểm tra điều kiện cứng: <span class="code">C_direct ≠ ∅ ∧ N_sources ≥ Min_Sources_eff</span>, sau đó tính:</p>
+          <div class="eq-box" style="font-size:23px;">
+            S_evidence = 0,50·s_top + 0,30·s_mean3 + 0,20·s_cov
+          </div>
+          <ul class="bullets" style="margin-top:4px;">
+            <li><strong>Vai trò trung thực:</strong> Thực tế với E5-base, Top-1 cả 102 câu thuộc môn đạt <span class="code">[0,800; 0,902]</span> nên cổng chặn hiệu quả ca rỗng/thiếu nguồn trước LLM, còn từ chối chi tiết khi slide thiếu ý do tầng LLM quyết định.</li>
+            <li>Nhận diện <span class="code">CLARIFY</span> khi câu so sánh thiếu vế hoặc mơ hồ.</li>
+          </ul>
+        </div>
+
+        <div class="card card--accent-amber">
+          <div><span class="pill pill--amber">Hiển thị nhanh nhưng an toàn dữ liệu</span></div>
+          <h3>Luồng SSE tạm thời (<span class="code">provisional: true</span>) &amp; Thu hồi</h3>
+          <p style="font-size:22px; line-height:1.45; color:#334155;">Tách từ khóa <span class="code">"text"</span> trong JSON ngay từ 1–3 giây đầu để không trắng màn hình; nếu lỗi mạng/429 hoặc sai trích dẫn → phát <span class="code">SSE reset</span> thu hồi tức thì (<span class="code">Provider Fallback ≤3</span>, <span class="code">Validator Retry ≤1</span>). Văn bản lỗi không bao giờ được lưu DB.</p>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card card--accent-emerald" style="flex:1;">
+          <div><span class="pill pill--emerald">Nâng cấp trọng yếu ở bản v2</span></div>
+          <h3>Tách rạch ròi <span class="code">STRICT</span> và <span class="code">EXPANDED</span></h3>
+          <div style="background:#ECFDF5; border:1.5px solid #10B981; border-radius:12px; padding:18px 20px; margin-top:4px;">
+            <div style="font-size:24px; font-weight:800; color:#047857;">1. Chế độ Chỉ tài liệu (STRICT — Mặc định học thuật)</div>
+            <p style="font-size:21px; color:#1E293B; margin-top:6px; line-height:1.4;">Chỉ sinh phần <span class="code">DOCUMENT</span> từ đoạn trích hợp lệ thuộc <span class="code">D_allowed</span> và <span class="code">contentHash</span> khớp; thiếu thông tin phải từ chối.</p>
+          </div>
+          <div style="background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:12px; padding:18px 20px;">
+            <div style="font-size:24px; font-weight:800; color:#1D4ED8;">2. Chế độ Mở rộng có kiểm soát (EXPANDED v2)</div>
+            <p style="font-size:21px; color:#1E293B; margin-top:6px; line-height:1.4;">Vẫn qua Cổng bằng chứng nội bộ; sau phần <span class="code">DOCUMENT</span> (bắt buộc gắn thẻ <span class="code">[1], [2]</span>), phần <span class="code">EXTERNAL</span> tách riêng cuối bài với tiêu đề cảnh báo <strong>và bị cấm gắn mọi thẻ trích dẫn</strong> (vi phạm → <span class="code">EXTERNAL_CITATION_INVALID</span>).</p>
+          </div>
+        </div>
+
+        <div class="card card--navy" style="padding:20px 24px;">
+          <div style="font-size:22px; font-weight:700; color:#67E8F9;">Bộ nhớ hội thoại dài (Context Compaction)</div>
+          <p style="font-size:21px; line-height:1.4; color:#E2E8F0;">Tóm lược lượt cũ kèm danh sách nguồn phụ thuộc (<span class="code">summarySources</span>), giữ 4 lượt gần nhất; tự hủy bản tóm lược nếu quyền đọc tài liệu nguồn bị thu hồi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Cổng bằng chứng &amp; Hậu kiểm v2 · Slide 06</span>
+    </div>
+  </section>
+
+  <!-- DEMO DIVIDER 1 -->
+  <section class="slide slide--dark" data-id="slide07_demo_divider_1">
+    <div class="divider-center">
+      <div class="divider-num">TRÌNH DIỄN SẢN PHẨM THỰC TẾ · PHẦN 1 / 3</div>
+      <h2 class="divider-title">Không gian môn học, Kho giáo trình PDF &amp; Chặn ngoài phạm vi</h2>
+      <p class="divider-sub">Ghi hình trực tiếp trên phiên bản triển khai công khai tại <span class="code">https://unichat.id.vn</span></p>
+      <div class="divider-tags">
+        <span class="divider-tag">Landing &amp; Đăng nhập JWT RS256</span>
+        <span class="divider-tag">Không gian Lập trình hướng đối tượng</span>
+        <span class="divider-tag">Xem trước PDF trực tiếp</span>
+        <span class="divider-tag">Ngắt sớm OUT_OF_SCOPE (&lt;15 ms)</span>
+      </div>
+    </div>
+    <div class="slide__footer">
+      <span>https://unichat.id.vn</span>
+      <span>Live Product Demo 1</span>
+    </div>
+  </section>
+
+  <!-- DEMO DIVIDER 2 -->
+  <section class="slide slide--dark" data-id="slide08_demo_divider_2">
+    <div class="divider-center">
+      <div class="divider-num">TRÌNH DIỄN SẢN PHẨM THỰC TẾ · PHẦN 2 / 3</div>
+      <h2 class="divider-title">Hỏi đáp có trích dẫn, Ngăn đối chiếu PDF &amp; Cộng đồng @UniChat</h2>
+      <p class="divider-sub">Kiểm chứng từng luận điểm trên slide gốc và gắn kết thảo luận lớp học thời gian thực</p>
+      <div class="divider-tags">
+        <span class="divider-tag">Chế độ EXPANDED · Tính đóng gói Java</span>
+        <span class="divider-tag">Citation Drawer mở đúng trang PDF</span>
+        <span class="divider-tag">Bảng tin &amp; Bình luận @UniChat</span>
+        <span class="divider-tag">Nhắn tin nhóm WorkChat (STOMP)</span>
+      </div>
+    </div>
+    <div class="slide__footer">
+      <span>https://unichat.id.vn</span>
+      <span>Live Product Demo 2</span>
+    </div>
+  </section>
+
+  <!-- DEMO DIVIDER 3 -->
+  <section class="slide slide--dark" data-id="slide09_demo_divider_3">
+    <div class="divider-center">
+      <div class="divider-num">TRÌNH DIỄN SẢN PHẨM THỰC TẾ · PHẦN 3 / 3</div>
+      <h2 class="divider-title">Cổng quản trị AI Studio, Số liệu hệ thống &amp; Nhật ký kiểm toán</h2>
+      <p class="divider-sub">Giám sát mô hình chính–dự phòng, token tiêu thụ và truy vết minh bạch mọi thao tác</p>
+      <div class="divider-tags">
+        <span class="divider-tag">AI Studio · Provider Failover</span>
+        <span class="divider-tag">Số liệu hội thoại &amp; Tài liệu</span>
+        <span class="divider-tag">Audit Logs truy vết RBAC</span>
+      </div>
+    </div>
+    <div class="slide__footer">
+      <span>https://unichat.id.vn</span>
+      <span>Giám sát &amp; Quản trị hệ thống</span>
+    </div>
+  </section>
+
+  <!-- FALLBACK ADMIN SLIDE (if demo account lacks Admin role) -->
+  <section class="slide" data-id="slide_fallback_admin">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Cổng quản trị &amp; Giám sát vận hành</div>
+        <h2 class="slide__title">AI Studio, Thống kê hiệu năng &amp; Nhật ký kiểm toán hệ thống</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Admin Observability</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2-wide">
+      <div class="fig-box">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/fig5_7_admin_ai_studio.png" alt="Giao diện Admin AI Studio" />
+        <div class="fig-caption">Ảnh chụp thực tế phân hệ Admin AI Studio trên UniChat (cấu hình mô hình, ngưỡng bằng chứng &amp; dự phòng)</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px; min-height:0;">
+        <div class="card card--accent-blue" style="flex:1;">
+          <h3>AI Studio &amp; Dự phòng đa khóa</h3>
+          <ul class="bullets">
+            <li>Theo dõi mô hình chính–dự phòng, giới hạn token (<span class="code">8192</span>), trạng thái kết nối nhà cung cấp &amp; tỷ lệ retry.</li>
+          </ul>
+        </div>
+        <div class="card card--accent-teal" style="flex:1;">
+          <h3>Số liệu &amp; Nhật ký kiểm toán</h3>
+          <ul class="bullets">
+            <li>Thống kê người dùng, phiên chat, dung lượng học liệu &amp; thông lượng truy vấn thực tế.</li>
+            <li>Lưu vết hành động đăng nhập, phân quyền RBAC và xử lý AI kèm mã định danh thao tác.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>UniChat Admin Console · Tách quyền truy cập AdminGuard riêng biệt</span>
+      <span>Quản trị hệ thống · Slide 09B</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: EVAL RUN 1 -->
+  <section class="slide" data-id="slide10_eval_run1">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Mục 5 · Thực nghiệm Đợt 1 (27/09/2026)</div>
+        <h2 class="slide__title">Bộ chuẩn 120 câu (3 học phần) &amp; Phát hiện lỗ hổng tiền-v2</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Playwright E2E · Gemini 3.5 Flash</span>
+      </div>
+    </div>
+
+    <div class="slide__body" style="gap:20px;">
+      <div class="kpi-row">
+        <div class="kpi" style="border-top:5px solid var(--cobalt);">
+          <div class="kpi__label">Bộ chuẩn đa môn (<span class="code">κ = 0,84</span>)</div>
+          <div class="kpi__val">120 câu</div>
+          <div class="kpi__sub">OOP · MongoDB · QLDA (39 Dev + 81 Holdout)</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--emerald);">
+          <div class="kpi__label">Acc_dec EXPANDED (N=120)</div>
+          <div class="kpi__val hi-good">90,0%</div>
+          <div class="kpi__sub">108/120 (Holdout: 90,1% · 73/81)</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--teal);">
+          <div class="kpi__label">Chặn ngoài phạm vi &amp; CPR</div>
+          <div class="kpi__val hi-blue">18 / 18</div>
+          <div class="kpi__sub">F1_ref = 0,750 · CPR 96,1% (98/102)</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--amber);">
+          <div class="kpi__label">Đánh đổi tiền-v2 (Chéo mô hình)</div>
+          <div class="kpi__val hi-warn">49,9%</div>
+          <div class="kpi__sub">Faith EXPANDED vs 79,1% STRICT</div>
+        </div>
+      </div>
+
+      <div class="grid-2-eval">
+        <div class="card card--accent-blue" style="justify-content:space-between;">
+          <div>
+            <h3>Đối chứng ghép cặp (n=110) &amp; Kiểm định tay</h3>
+            <ul class="bullets" style="margin-top:12px;">
+              <li><strong>McNemar n=110:</strong> <span class="code">EXPANDED 90,9%</span> (100/110) vượt <span class="code">STRICT 73,6%</span> (81/110, <span class="code">p = 2,1×10⁻⁵</span>); Holdout n=74: 90,5% vs 70,3% (<span class="code">p = 6,1×10⁻⁵</span>).</li>
+              <li><strong>Độ chính xác nội dung:</strong> AC_ans đạt <span class="code">79,0%</span> (AC_e2e <span class="code">69,7%</span>); độ trễ E2E trung bình <span class="code">34,47 s</span> (P95 <span class="code">77,13 s</span>).</li>
+              <li><strong>Chấm tay 30 mẫu phân tầng:</strong> <span class="code">24/30 (80,0%)</span> bám trực tiếp slide, phát hiện <span class="code">5/30</span> ca trước v2 gắn thẻ gián tiếp cho kiến thức nền (đồng thuận giám khảo tự động <span class="code">κ = 0,630</span>).</li>
+            </ul>
+          </div>
+          <div style="background:var(--amber-soft); border-radius:10px; padding:12px 16px; font-size:20px; font-weight:700; color:#92400E;">
+            → Động lực nâng cấp thẳng sang cơ chế tách biên DOCUMENT / EXTERNAL ở v2!
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img src="../../rag_evaluation_charts.png" alt="Biểu đồ Đợt 1" />
+          <div class="fig-caption">Hình 6: (a) Đối chứng ghép cặp n=110 (KTC Wilson 95%); (b) Hiệu năng &amp; độ trễ TB theo 6 nhóm ý định</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>Đợt 1 (27/09/2026) · Chấm ngữ nghĩa chéo mô hình bằng DeepSeek-V4.1-Flash</span>
+      <span>Thực nghiệm Đợt 1 · Slide 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: EVAL RUN 2 VS NAIVE RAG -->
+  <section class="slide" data-id="slide11_eval_run2">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Thực nghiệm Đợt 2 (02/12/2026) · Đối chứng ngang bằng</div>
+        <h2 class="slide__title">So sánh trực tiếp với Naive RAG Top-5 &amp; Hiệu lực tách biên v2</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>802 Chunks · DeepSeek-V4.1-Flash</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2-eval">
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+        <div class="card card--accent-emerald" style="padding:18px 20px; gap:10px;">
+          <h3 style="font-size:24px;">Bảng 8 · Đợt 2 (API, N=120 / Holdout n=81)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="padding:9px 11px; font-size:19px;">Chỉ số</th>
+                <th class="num" style="padding:9px 10px; font-size:19px;">Naive RAG</th>
+                <th class="num" style="padding:9px 10px; font-size:19px;">STRICT v2</th>
+                <th class="num" style="padding:9px 10px; font-size:19px;">EXPANDED v2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:8px 11px; font-size:19px;">Acc_dec (bộ lọc, N=120)</td><td class="num hi-bad" style="padding:8px 10px; font-size:19px;">57,5%</td><td class="num" style="padding:8px 10px; font-size:19px;">92,5%*</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">95,8%</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">Holdout Acc_dec (n=81)</td><td class="num hi-bad" style="padding:8px 10px; font-size:19px;">55,6%</td><td class="num" style="padding:8px 10px; font-size:19px;">92,6%</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">98,8%</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">Trả lời thực chất (FC≥0,5)</td><td class="num hi-bad" style="padding:8px 10px; font-size:19px;">48,0%</td><td class="num" style="padding:8px 10px; font-size:19px;">63,7%</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">93,1%</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">AC toàn trình (AC_e2e)</td><td class="num" style="padding:8px 10px; font-size:19px;">41,2%</td><td class="num" style="padding:8px 10px; font-size:19px;">58,2%</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">73,3%</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">Faith_doc / Faith toàn câu</td><td class="num" style="padding:8px 10px; font-size:19px;">96,5% (n=51)</td><td class="num" style="padding:8px 10px; font-size:19px;">86,2%</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">94,0% / 58,5%</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">CP / CR_doc / Rò EXT.</td><td class="num" style="padding:8px 10px; font-size:19px;">97,7 / 86,2 / —</td><td class="num" style="padding:8px 10px; font-size:19px;">91,1 / 60,2 / 0</td><td class="num hi-good" style="padding:8px 10px; font-size:19px;">94,4 / 75,9 / 0</td></tr>
+              <tr><td style="padding:8px 11px; font-size:19px;">Độ trễ E2E TB (API)</td><td class="num" style="padding:8px 10px; font-size:19px;">2,41 s</td><td class="num" style="padding:8px 10px; font-size:19px;">5,02 s</td><td class="num" style="padding:8px 10px; font-size:19px;">10,08 s</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:17.5px; color:#475569; margin-top:4px; line-height:1.35;">*STRICT 92,5% gồm 28 ca FC=0 báo thiếu nguồn thoát regex; sửa Validator 8/9 ca (0 rò rỉ EXTERNAL). Ngữ nghĩa Đợt 2 tự chấm cùng mô hình.</p>
+        </div>
+
+        <div class="card card--navy" style="padding:16px 20px; gap:6px;">
+          <div style="font-size:21px; font-weight:700; color:#67E8F9;">Kết luận đối chứng (McNemar p &lt; 10⁻¹²)</div>
+          <p style="font-size:19.5px; line-height:1.38; color:#E2E8F0;">Naive RAG từ chối nhầm <strong>51/102 (50,0%)</strong> câu hợp lệ; UniChat v2 giữ bao phủ vượt trội và cô lập sạch <span class="code">DOCUMENT</span> (<span class="code">94,0%</span>) khỏi <span class="code">EXTERNAL</span>.</p>
+        </div>
+      </div>
+
+      <div class="fig-box">
+        <img src="../../rag_naive_and_concurrency_charts.png" alt="Biểu đồ Đợt 2 và Tải đồng thời" />
+        <div class="fig-caption">Hình 7: (a) Đối chứng Naive RAG vs STRICT vs EXPANDED v2; (b) Độ trễ &amp; Thông lượng RAG đồng thời C=1..20</div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>Đợt 2 (02/12/2026) · Chấm ngữ nghĩa cùng mô hình (T=0,0, tắt reasoning tokens)</span>
+      <span>Đối chứng Naive RAG &amp; v2 · Slide 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: LOAD TEST & TOKEN COST -->
+  <section class="slide" data-id="slide12_load_cost">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Hiệu năng chịu tải &amp; Chi phí vận hành</div>
+        <h2 class="slide__title">Chịu tải Auth · WebSocket · RAG đồng thời (C=1..20) &amp; Chi phí Token</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Autocannon · JMeter · Concurrency</span>
+      </div>
+    </div>
+
+    <div class="slide__body" style="gap:20px;">
+      <div class="kpi-row">
+        <div class="kpi" style="border-top:5px solid var(--cobalt);">
+          <div class="kpi__label">Auth Login (200 CCU)</div>
+          <div class="kpi__val">324,45/s</div>
+          <div class="kpi__sub">4.990 reqs · 0,00% lỗi</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--teal);">
+          <div class="kpi__label">WebSocket STOMP (100 CCU)</div>
+          <div class="kpi__val">93,33/s</div>
+          <div class="kpi__sub">TB 12,40 ms · 0,00% lỗi</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--emerald);">
+          <div class="kpi__label">Retrieval + Gate (Đỉnh)</div>
+          <div class="kpi__val hi-good">11,83 QPS</div>
+          <div class="kpi__sub">Tại C=10 · 0,0% lỗi tới C=20</div>
+        </div>
+        <div class="kpi" style="border-top:5px solid var(--rose);">
+          <div class="kpi__label">SSE Streaming (Ngưỡng thật)</div>
+          <div class="kpi__val hi-warn">49,25 q/m</div>
+          <div class="kpi__sub">429: 0% (C≤5) → 10% (C=10) → 60% (C=20)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card--accent-blue">
+          <h3>Bảng 6 · Kiểm thử tải truy vấn RAG đồng thời</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">C</th>
+                <th class="num">Truy xuất QPS / TB</th>
+                <th class="num">SSE TTFT TB</th>
+                <th class="num">SSE E2E TB</th>
+                <th class="num">Lỗi 429 (tắt retry)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num"><strong>1</strong></td><td class="num">1,74 / 0,57 s</td><td class="num">2,45 s</td><td class="num">8,47 s</td><td class="num hi-good">0,0%</td></tr>
+              <tr><td class="num"><strong>5</strong></td><td class="num">8,09 / 0,60 s</td><td class="num">3,47 s</td><td class="num">9,01 s</td><td class="num hi-good">0,0%</td></tr>
+              <tr><td class="num"><strong>10</strong></td><td class="num hi-good">11,83 / 0,72 s</td><td class="num">3,03 s</td><td class="num">7,32 s</td><td class="num hi-warn">10,0%</td></tr>
+              <tr><td class="num"><strong>20</strong></td><td class="num">8,44 / 1,37 s</td><td class="num">3,07 s</td><td class="num">7,47 s</td><td class="num hi-bad">60,0%</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:20px; color:#334155;">Nút thắt mở rộng nằm ở <strong>hạn ngạch nhà cung cấp LLM đám mây</strong> (2 khóa Hive), không nằm ở Core API hay Chroma Cloud.</p>
+        </div>
+
+        <div class="card card--accent-amber">
+          <h3>Bảng 7 · Phân tích Token thực đo (Đợt 2, N=120)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nhóm / Chỉ số</th>
+                <th class="num">Naive RAG</th>
+                <th class="num">STRICT v2</th>
+                <th class="num">EXPANDED v2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>OUT_OF_SCOPE (18)</td><td class="num">884,8 tok</td><td class="num hi-good">0,0 tok</td><td class="num hi-good">0,0 tok</td></tr>
+              <tr><td>TB Tổng token / câu (120)</td><td class="num">1.614,3 tok</td><td class="num">4.642,8 tok</td><td class="num">5.919,4 tok</td></tr>
+              <tr><td>Chi phí / 1k (DeepSeek-V4.1)</td><td class="num">$0,331</td><td class="num">$1,021</td><td class="num">$1,587</td></tr>
+              <tr><td>Chi phí / 1k (Gemini 3.5)</td><td class="num">$3,90</td><td class="num">$12,37</td><td class="num">$20,52</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:20px; color:#334155;">Chênh lệch token do Naive từ chối sớm 51/102 câu, hệ thống cần ~1.700 token prompt JSON cố định &amp; truy xuất 6–8 đoạn cho câu phức hợp.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Kiểm thử tải &amp; Chi phí Token · Slide 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: LIMITATIONS & FUTURE -->
+  <section class="slide" data-id="slide13_limitations_future">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Mục 5.6 &amp; Mục 6 · Nhìn nhận khách quan</div>
+        <h2 class="slide__title">6 Hạn chế thẳng thắn &amp; 4 Hướng phát triển tiếp theo</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>Scientific Transparency</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2">
+      <div class="card card--accent-rose">
+        <div><span class="pill pill--rose">Hạn chế hiện tại</span></div>
+        <h3>Những điểm nhóm nhìn nhận thẳng thắn</h3>
+        <ul class="bullets bullets--rose" style="gap:10px;">
+          <li style="font-size:22px;"><strong>1. Khác biệt 2 đợt đo:</strong> Đợt 1 (E2E Gemini 3.5) vs Đợt 2 (API DeepSeek tắt reasoning) thay đổi đồng thời mô hình &amp; cách đo — không gộp độ trễ làm cải tiến kiến trúc.</li>
+          <li style="font-size:22px;"><strong>2. Thiên lệch giám khảo Đợt 2:</strong> Cùng mô hình DeepSeek-V4.1 vừa sinh vừa chấm ngữ nghĩa (cần tái kiểm định chéo mô hình; Đợt 1 chấm tay đạt <span class="code">κ = 0,630</span>).</li>
+          <li style="font-size:22px;"><strong>3. Bộ câu hỏi &amp; OOS:</strong> 18 câu OOS chủ yếu đời sống; còn độ lệch đề cương–slide và bộ luật <span class="code">REASONING</span> đạt 11/18.</li>
+          <li style="font-size:22px;"><strong>4. Evidence Gate:</strong> Vector Top-1 đạt <span class="code">[0,800; 0,902]</span> nên từ chối chi tiết khi thiếu ý vẫn phụ thuộc LLM.</li>
+          <li style="font-size:22px;"><strong>5. Ngưỡng 429 &amp; chi phí prompt:</strong> Luồng SSE bão hòa HTTP 429 tại <span class="code">C=10–20</span>; prompt JSON ~1.700 token làm tăng 2,88–3,67× token.</li>
+          <li style="font-size:22px;"><strong>6. Thiếu OCR &amp; khảo sát SUS:</strong> Chưa hỗ trợ giáo trình PDF ảnh quét và chưa triển khai đánh giá thực địa SUS hết học kỳ.</li>
+        </ul>
+      </div>
+
+      <div class="card card--accent-emerald">
+        <div><span class="pill pill--emerald">Lộ trình hoàn thiện</span></div>
+        <h3>4 Trọng tâm phát triển sắp tới</h3>
+        <ul class="bullets bullets--emerald" style="gap:20px;">
+          <li><strong>1. Chuẩn hóa Benchmark v2 &amp; Routing lai:</strong> Gắn tọa độ trang/slide chuẩn, bổ sung câu hỏi CNTT ngoài giáo trình + prompt injection; kết hợp bộ phân loại nhẹ cho <span class="code">REASONING</span> và hiệu chỉnh riêng 2 thang đo tại Gate.</li>
+          <li><strong>2. Kiểm định chéo mô hình cho Đợt 2:</strong> Đánh giá lại Đợt 2 bằng giám khảo độc lập khác họ mô hình và mở rộng mẫu chấm tay.</li>
+          <li><strong>3. Tối ưu độ trễ, token &amp; hậu kiểm NLI:</strong> Nén prompt hệ thống (~1.700 token), tích hợp semantic caching, hàng đợi nhiều API key và kiểm định NLI gọn nhẹ trực tuyến.</li>
+          <li><strong>4. OCR &amp; Đánh giá thực địa SUS:</strong> Hỗ trợ giáo trình PDF scan và tổ chức khảo sát sử dụng thực tế qua 1 học kỳ tại FIT-IUH.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>FIT-IUH · SSRC-II'2026</span>
+      <span>Hạn chế &amp; Hướng phát triển · Slide 13</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: CONCLUSION & THANK YOU -->
+  <section class="slide slide--dark" data-id="slide14_conclusion_thankyou">
+    <div class="slide__header">
+      <div>
+        <div class="kicker">Tổng kết &amp; Trải nghiệm hệ thống</div>
+        <h2 class="slide__title">UniChat — Kết nối Thảo luận Học thuật &amp; Trợ lý AI Tin cậy</h2>
+      </div>
+      <div class="header-badge">
+        <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/iuh_logo_short.png" alt="IUH" />
+        <span>FIT-IUH · SSRC-II'2026</span>
+      </div>
+    </div>
+
+    <div class="slide__body grid-2-wide" style="align-items:center;">
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        <div class="card card--navy" style="padding:28px 32px;">
+          <h3 style="font-size:30px; color:#67E8F9; margin-bottom:8px;">Thông điệp cốt lõi</h3>
+          <ul class="bullets" style="gap:16px;">
+            <li style="color:#F8FAFC;"><strong>An toàn từ kiến trúc:</strong> Core API làm nguồn chân lý duy nhất cho RBAC, tách biệt Private AI Service và lọc cứng từng đoạn trích.</li>
+            <li style="color:#F8FAFC;"><strong>RAG tiếng Việt có kiểm soát:</strong> 6 ý định <span class="code">&lt;15 ms</span>, RRF + Evidence Gate + hậu kiểm v2 (<strong>94,0% Faith_doc</strong>, <strong>0 rò rỉ EXTERNAL</strong>).</li>
+            <li style="color:#F8FAFC;"><strong>Thực tiễn giảng dạy:</strong> Đồng bộ trọn vẹn Tài liệu, Hỏi đáp AI đối chiếu trang PDF, Diễn đàn <span class="code">@UniChat</span> và WorkChat STOMP.</li>
+          </ul>
+        </div>
+
+        <div style="font-size:38px; font-weight:800; color:#FFFFFF; padding-left:6px;">
+          Trân trọng cảm ơn Quý Thầy Cô và Hội đồng đã lắng nghe!
+        </div>
+        <div style="font-size:22px; color:#94A3B8; padding-left:6px;">
+          Nhóm tác giả: Nguyễn Thanh Hiệp · Hoàng Phi Hùng · Trần Thế Trung (Khoa CNTT — IUH)
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:22px;">
+        <div class="card" style="flex-direction:row; align-items:center; gap:22px; padding:22px;">
+          <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/slide17_qr_live.png" alt="QR unichat.id.vn" style="width:155px; height:155px; object-fit:contain; border:1px solid #CBD5E1; border-radius:10px; padding:6px; background:#fff;" />
+          <div>
+            <div class="pill pill--emerald">Sản phẩm trực tuyến</div>
+            <h3 style="margin-top:8px;">https://unichat.id.vn</h3>
+            <p style="font-size:20px; color:#475569; margin-top:4px;">Quét mã để trải nghiệm hỏi đáp PDF &amp; diễn đàn môn học</p>
+          </div>
+        </div>
+
+        <div class="card" style="flex-direction:row; align-items:center; gap:22px; padding:22px;">
+          <img src="../../../../06-bao-cao-do-an-tot-nghiep/slide-assets/slide17_qr_github.png" alt="QR GitHub Repo" style="width:155px; height:155px; object-fit:contain; border:1px solid #CBD5E1; border-radius:10px; padding:6px; background:#fff;" />
+          <div>
+            <div class="pill pill--blue">Mã nguồn &amp; Bộ chuẩn 120 câu</div>
+            <h3 style="margin-top:8px;">github.com/Hiep0718/unichat</h3>
+            <p style="font-size:20px; color:#475569; margin-top:4px;">Đầy đủ benchmark JSON, nhật ký đánh giá &amp; kiểm thử tải</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide__footer">
+      <span>Hội nghị NCKH Sinh viên FIT-IUH · SSRC-II'2026</span>
+      <span>Trân trọng cảm ơn · Slide 14</span>
+    </div>
+  </section>
+
+</body>
+</html>
