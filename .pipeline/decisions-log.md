@@ -5338,3 +5338,17 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   6. Trang Tài khoản giữ bề rộng 1080px, mép trái dịch theo khung chung. Trang chi tiết bài viết và lịch sử hỏi đáp không nằm trong bảng nên không đổi.
 - Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 76/76 ở bảy tệp liên quan, gồm 15 ca mới trong `e2e/page-widths.spec.ts` (mép bốn trang trùng nhau, hàng thẻ kín, dòng chữ không quá 860px, thẻ truy cập nhanh không cao hơn thẻ thường, màu dòng hoạt động, không tràn ngang ở 1280, 1440, 1700, 1920px). Đã xem ảnh chụp giao diện sáng và tối bằng dữ liệu giả.
 - Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: thanh bên mở mượt hơn, thẻ Truy cập nhanh cao hơn
+
+- Bối cảnh: Người dùng thấy thẻ "Truy cập nhanh" hơi ngang và phần nội dung co lại chưa mượt khi thanh bên mở.
+- Đã thử và bỏ: trượt cả trang bằng `translate` mà không co lại. Vẽ nhẹ hơn, nhưng mép phải ra ngoài màn hình (khoảng 100px ở 1700px) và người dùng không chấp nhận mất nội dung. Trang vẫn co lại theo thanh bên như quyết định ngày 2026-12-01.
+- Nguyên nhân: ở tốc độ CPU bình thường, trình duyệt không rớt khung hình nào. Cái giật là chiều dọc của trang Workspace: thẻ có `aspect-ratio` nên thấp đi khi hẹp lại (tới 33px mỗi hàng), và ở 1280px chip gợi ý trong dải chào rớt xuống hàng dưới (thêm 38px).
+- Quyết định:
+  1. Từ 1100px (Khám phá: từ 1024px), chiều cao thẻ tính theo bề rộng cửa sổ thay vì bề rộng thẻ. Lúc nghỉ thẻ vẫn gần 16:11 như cũ; khi thanh bên mở thì ảnh chỉ bị cắt bớt hai bên.
+  2. Chip gợi ý trong dải chào nằm một hàng, chip dài kết thúc bằng dấu ba chấm.
+  3. `--rail-motion` thành 0,28s với đường cong giảm tốc.
+  4. Thẻ "Truy cập nhanh" cao 254 tới 280px (gần tỉ lệ 16:9), trước đó cố định 240px.
+  5. Sửa thêm lỗi có sẵn thấy khi kiểm ở 1280px với thanh bên mở: tên tác giả dài đè lên biểu tượng Workspace và đẩy nhãn trạng thái ra khỏi thẻ bài viết. Dòng đầu thẻ giờ được rút gọn cho vừa.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 87/87 ở tám tệp liên quan, gồm 8 ca mới (mở thanh bên ở 1280, 1440, 1700, 1920px: không che, không tràn, không đổi chiều cao; đầu thẻ bài viết không đè nhau ở 768 và 1280px). Đo lại ở 1280 và 1700px: chiều cao ba trang Workspace, Bảng tin, Bài viết không đổi khi mở, không khung hình nào dài hơn 25ms trong 60 lượt. `chat-composer` trượt cả trước thay đổi này vì dữ liệu giả của nó bị đưa về trang đăng nhập; chưa sửa.
+- Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.

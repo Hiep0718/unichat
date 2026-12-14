@@ -82,15 +82,14 @@ for (const width of [1280, 1440, 1700, 1920]) {
   });
 }
 
-test('should keep the quick-access cards no taller than the cards of the full list', async ({ page }) => {
+test('should keep the quick-access cards near 16:9 on a wide screen', async ({ page }) => {
   await installPageHeaderScenario(page);
   await open(page, 'workspaces', 1700);
 
-  const heights = await page.evaluate(() => ['.recent-section__grid', '.workspace-grid'].map((grid) => (
-    document.querySelector(`${grid} .workspace-card`)?.getBoundingClientRect().height ?? 0)));
+  const card = await page.locator('.recent-section__grid .workspace-card').first().boundingBox();
 
-  expect(heights[0]).toBeGreaterThan(0);
-  expect(heights[0]).toBeLessThanOrEqual(heights[1] ?? 0);
+  expect((card?.width ?? 0) / (card?.height ?? 1)).toBeCloseTo(16 / 9, 1);
+  expect(card?.height).toBeLessThanOrEqual(280);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -101,5 +100,37 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Dark green here could not be read: the picture is dark in both themes.
     await expect(page.locator('.workspace-card__live').first()).toHaveCSS('color', 'rgb(134, 239, 172)');
+  });
+}
+
+/** How tall each piece is. Post cards are left out: the icon font is blocked here, and an icon drawn as a word wraps their last row. */
+function heights(page: Page): Promise<number[]> {
+  return page.locator('.welcome-banner, .workspace-card, .explore-card, .cover-banner, .work-chat')
+    .evaluateAll((parts) => parts.map((part) => Math.round(part.getBoundingClientRect().height)));
+}
+
+for (const width of [1280, 1440, 1700, 1920]) {
+  test(`should narrow each page beside the open sidebar without moving it up or down at ${width}px`, async ({ page }) => {
+    await installPageHeaderScenario(page);
+    for (const name of ['feed', 'chat', 'workspaces', 'explore', 'group'] as const) {
+      const target = name === 'explore' ? 'workspaces' : name;
+      await page.mouse.move(width - 300, 450);
+      await open(page, target, width);
+      if (name === 'explore') {
+        await page.getByRole('button', { name: 'Khám phá' }).click();
+        await expect(page.locator('.explore-card').first()).toBeVisible();
+      }
+      const frame = name === 'explore' ? '.explore-grid' : PAGES[target].frame;
+      const resting = await heights(page);
+
+      await page.mouse.move(34, 600);
+      await expect.poll(async () => (await page.locator('.app-shell__main').boundingBox())?.x).toBe(260);
+      if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/rail-${name}-${width}.png` });
+
+      const { left, right } = await edges(page, frame);
+      expect(left).toBeGreaterThanOrEqual(260);
+      expect(right).toBeLessThanOrEqual(width);
+      expect(await heights(page)).toEqual(resting);
+    }
   });
 }

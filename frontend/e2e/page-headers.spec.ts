@@ -122,6 +122,21 @@ for (const width of [320, 360, 430, 600, 1280]) {
   }
 }
 
+for (const width of [768, 1280]) {
+  for (const [list, path] of [['feed', '/feed'], ['workspace', `/workspaces/${WORKSPACE}/discussions`]] as const) {
+    test(`should keep each ${list} card's names and status apart beside the open sidebar at ${width}px`, async ({ page }) => {
+      await open(page, path, width);
+      await expect(page.locator('.feed-card')).toHaveCount(12, { timeout: 15_000 });
+
+      await page.mouse.move(34, 600);
+      await expect.poll(async () => (await page.locator('.app-shell__main').boundingBox())?.x).toBe(260);
+      await shoot(page, `cards-${list}-rail-${width}`);
+
+      expect(await crowdedHeads(page)).toEqual([]);
+    });
+  }
+}
+
 for (const width of [360, 1280]) {
   test(`should keep a Workspace's "Tạo bài viết" in reach while its posts scroll at ${width}px`, async ({ page }) => {
     await open(page, `/workspaces/${WORKSPACE}/discussions`, width);

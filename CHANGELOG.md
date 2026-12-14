@@ -26,7 +26,8 @@
 
 ### Changed
 
-- The main web pages use more of a wide screen. Bảng tin, Tin nhắn, the Workspace list and the tabs inside a Workspace share one 1520px frame (they were 1360px, 1280px and 1100px), so their edges line up. Side columns, the chat thread and cards take most of the room, and text in a card stays under 860px a line. Khám phá shows four cards a row from 1600px, and the quick-access cards are 240px tall so the full list stays in view.
+- Opening the web sidebar no longer moves the Workspace page up and down while it narrows. Cards keep their height, the suggestions in the greeting band stay on one line, and the slide eases out more gently.
+- The main web pages use more of a wide screen. Bảng tin, Tin nhắn, the Workspace list and the tabs inside a Workspace share one 1520px frame (they were 1360px, 1280px and 1100px), so their edges line up. Side columns, the chat thread and cards take most of the room, and text in a card stays under 860px a line. Khám phá shows four cards a row from 1600px, and the quick-access cards are at most 280px tall so the full list stays in view.
 - The mobile app shows what a Workspace is about, as the web does. Cards carry up to two topic chips, the Giới thiệu tab names topics in Vietnamese instead of by their stored code ("DATABASE"), and Khám phá has a row of topics to filter by. A failed Khám phá request is now reported; it used to look like there were no public Workspaces.
 - The mobile sign-in email field reads "Nhập địa chỉ email", the web's wording.
 - A Workspace's Bài viết tab keeps its search box and "Tạo bài viết" in view while its posts scroll, like Bảng tin.
@@ -54,6 +55,7 @@
 
 ### Fixed
 
+- On a web post card narrowed by the open sidebar, a long author name no longer covers the Workspace's mark or pushes the status out of the card.
 - "N bài tuần này" on a web Workspace card can be read in the light theme. It was dark green over a dark picture.
 - Voice calls on the web stayed on "Đang kết nối…" for good when the callee answered quickly. The caller's offer is sent only after its microphone opens, and an offer that arrived after the pickup was dropped; it is now answered when it comes. A call that has not connected after 30 seconds, or whose microphone was refused, ends with the reason instead of waiting.
 - "Kết thúc" and "Từ chối" did not close the call panel. The Core API tells only the other side, while the web waited to be told. The panel now closes at once, a call hung up while it was being set up no longer opens the microphone afterwards, and the call history is read again only once the server has recorded the end.

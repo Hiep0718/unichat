@@ -218,6 +218,26 @@
   }
 }
 
+/* Wider windows keep one line even while the open sidebar narrows the card: the
+   group's name gives way first, then the byline ends in an ellipsis. Wrapping
+   here would move every post below each time the sidebar opens. */
+@media (min-width: 561px) {
+  .feed-card__ws {
+    flex-shrink: 4;
+    min-width: 104px;
+  }
+
+  .feed-card__byline {
+    flex-shrink: 1;
+    min-width: 0;
+    /* Clipped with a margin, so the author's focus ring is not cut off. */
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* A phone has no room for the group, the byline and the status on one line:
    the byline used to slide over the group's mark and push the status out of
    the card. The group, or the pinned chip, keeps the first line with the

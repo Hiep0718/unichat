@@ -381,10 +381,17 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  /* Wider than the cards below but no taller: at the picture's own shape they
-     took 340px on a wide screen and pushed the full list out of view. */
+  /* Close to 16:9. At the picture's own shape (16:11) they took 340px on a wide
+     screen and pushed the full list out of view. */
   .recent-section__grid .workspace-card {
-    height: 240px;
+    height: clamp(254px, 17vw, 280px);
+    aspect-ratio: auto;
+  }
+
+  /* 16:11 at rest, but measured on the window: the sidebar narrows the cards as
+     it opens, and a height tied to their width made every row below jump up. */
+  .workspace-grid:not(.workspace-grid--list) :is(.workspace-card, .workspace-new-tile) {
+    height: min(14.7vw, 249px);
     aspect-ratio: auto;
   }
 }
