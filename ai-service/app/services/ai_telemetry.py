@@ -119,7 +119,7 @@ class AiTelemetryTracker:
                 "provider": key.provider,
                 "isActive": provider_role(key.provider) is not None,
                 "routingRole": provider_role(key.provider),
-                "supportedModels": [configured_model(key.provider)],
+                "supportedModels": [configured_model(key.provider, key.key_id)],
             }
             for key in configured_keys()
         ]
@@ -152,7 +152,7 @@ class AiTelemetryTracker:
             "fallbackProvider": fallback,
             "fallbackModel": configured_model(fallback) if fallback else None,
             "configuredModels": sorted({
-                configured_model(key.provider) for key in configured_keys()
+                configured_model(key.provider, key.key_id) for key in configured_keys()
             }),
             "models": models,
             "window": {"from": start.isoformat(), "to": now.isoformat()},
@@ -220,7 +220,7 @@ class AiTelemetryTracker:
         if not prompt.strip() or len(prompt) > 2000:
             raise ValueError("ADMIN_PROMPT_INVALID")
         started = time.perf_counter()
-        selected_model = model or configured_model(selected.provider)
+        selected_model = model or configured_model(selected.provider, selected.key_id)
         try:
             result = generate(
                 prompt, policy, purpose="ADMIN_PROMPT",

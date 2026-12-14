@@ -5407,3 +5407,16 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   - `mobile`: `npm run lint:mobile`, `npm run typecheck:mobile`, `npm run test:mobile -- --runInBand` (85 suites / 631 tests qua, gồm 4 test mới trong `__tests__/features/auth/auth-api.test.ts`).
   - `core-api`: `.\mvnw.cmd -B test "-Dtest=AccessSecurityChainTest"` (10/10 qua).
 - **Ranh giới:** Làm trên nhánh `fix/auth-register-csrf` từ `main` (`8142022`); chưa `git commit` và chưa `git push`, chờ người dùng duyệt.
+
+## 2026-12-14 — Hỗ trợ `GEMINI_SECONDARY_MODEL` riêng cho `gemini-secondary` trước khi fallback sang Hive
+
+- **Bối cảnh:** Khi Google Free tier quá tải (`503 UNAVAILABLE` / timeout) trên `gemini-3.5-flash` và `gemini-3.6-flash`, cả hai key Gemini dùng chung 1 biến `GEMINI_MODEL` đều thất bại và rơi về Hive DeepSeek, trong khi `gemini-2.5-flash` và `gemini-3.5-flash-lite` đang hoạt động bình thường (~0,9–1,4s). Người dùng muốn cho phép 2 key Gemini chạy 2 model khác nhau (ví dụ `2.5` và `3.5`).
+- **Quyết định:**
+  1. Thêm `gemini_secondary_model` (`GEMINI_SECONDARY_MODEL`, mặc định rỗng, pattern `^(|gemini-[a-zA-Z0-9._-]+)$`) vào `ProviderSettings`, truyền qua `docker-compose.yml`, `.env.example` và `.env.production.example`.
+  2. Mở rộng `configured_model(provider=None, key_id=None)` trong `key_registry.py` để khi `key_id == "gemini-secondary"` và `GEMINI_SECONDARY_MODEL` được đặt thì trả về model phụ, còn lại giữ nguyên `GEMINI_MODEL` (tương thích ngược hoàn toàn khi để trống).
+  3. Cập nhật `provider_routing.py`, `provider_probes.py`, `ai_telemetry.py` và `llm_provider.py` để từng `ProviderTarget`, metadata probe và danh sách `supportedModels` / `configuredModels` phản ánh đúng model theo từng `key_id`; cô lập `GEMINI_MODEL` và `GEMINI_SECONDARY_MODEL` trong `ai-service/conftest.py`.
+  4. Bổ sung unit test ở `test_provider_configuration.py`, `test_provider_routing.py`, `test_llm_provider_fallback.py` và `test_ai_metrics.py`.
+- **Kiểm chứng:**
+  - `docker-compose.yml`: kiểm tra cú pháp YAML có `GEMINI_SECONDARY_MODEL` (`compose ok`).
+  - `ai-service`: `ruff check app` (`All checks passed!`), `mypy app` (`Success: no issues found in 126 source files`), `pytest --cov=app --cov-report=term-missing --cov-fail-under=80` (**447 passed**, tổng coverage **80.40%**).
+- **Ranh giới:** Sửa trên nhánh `feat/gemini-secondary-model` từ `main` (`8523e81`); chưa `git commit`, chưa `git push`, và chưa sửa `.env` trên EC2/local, chờ người dùng xác nhận.

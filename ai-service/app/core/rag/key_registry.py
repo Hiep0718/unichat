@@ -72,11 +72,15 @@ def provider_role(provider: str) -> ProviderRole | None:
     return "FALLBACK" if provider == fallback_provider() else None
 
 
-def configured_model(provider: str | None = None) -> str:
-    """Return the approved model for a specific or active provider."""
+def configured_model(provider: str | None = None, key_id: str | None = None) -> str:
+    """Return the approved model for a specific key or active provider."""
     config = ProviderSettings()
     selected = provider or config.llm_provider
-    return config.hive_model if selected == "hive" else config.gemini_model
+    if selected == "hive":
+        return config.hive_model
+    if key_id == "gemini-secondary" and config.gemini_secondary_model:
+        return config.gemini_secondary_model
+    return config.gemini_model
 
 
 def resolve_key(key_id: str) -> ProviderKey | None:

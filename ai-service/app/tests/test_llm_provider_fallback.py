@@ -210,3 +210,33 @@ def test_should_classify_network_errors_as_transient() -> None:
     assert failure.transient is True
 
 
+def test_should_advance_from_primary_model_to_distinct_secondary_gemini_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "hive")
+    monkeypatch.setenv("ENABLE_PROVIDER_FALLBACK", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-primary-fixture")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "gemini-secondary-fixture")
+    monkeypatch.setenv("HIVE_API_KEY", "hive-primary-fixture")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gemini-3.5-flash-lite")
+    secondary_result = ProviderResult(
+        "answer", "gemini", "gemini-3.5-flash-lite", "gemini-secondary"
+    )
+
+    with patch(
+        "app.core.rag.provider_gateway._gemini",
+        side_effect=[ProviderFailure("PROVIDER_HTTP_503", True), secondary_result],
+    ) as gemini:
+        with patch("app.core.rag.provider_gateway.generate_hive") as hive:
+            result = generate("prompt", fake_policy())
+
+    assert result == secondary_result
+    assert [(call.args[1].key_id, call.args[2]) for call in gemini.call_args_list] == [
+        ("gemini-primary", "gemini-2.5-flash"),
+        ("gemini-secondary", "gemini-3.5-flash-lite"),
+    ]
+    hive.assert_not_called()
+
+
