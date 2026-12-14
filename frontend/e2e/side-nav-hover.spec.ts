@@ -103,3 +103,28 @@ test('should close both together after a destination is chosen, pointer still on
 
   await expectSideBySide(shell, RESTING);
 });
+
+test('should keep the rows of the open Workspace inside its rounded frame, icons in place', async ({ page }) => {
+  // Arrange
+  const shell = await openShell(page);
+  const { nav } = shell;
+  const frame = nav.locator('.side-nav__ws-section');
+  const chosen = frame.getByRole('link', { name: 'Cài đặt Workspace' });
+  const icon = chosen.locator('.side-nav__icon-wrap');
+  const primaryIcon = nav.locator('.side-nav__primary .side-nav__icon-wrap').first();
+  await expectSideBySide(shell, RESTING);
+  const restingIcon = await icon.boundingBox();
+
+  // Act
+  await nav.hover({ position: { x: 34, y: 300 } });
+  await expectSideBySide(shell, OPEN);
+
+  // Assert: the same gap on both sides and below, on the axis of the other icons.
+  const outer = (await frame.boundingBox())!;
+  const row = (await chosen.boundingBox())!;
+  expect(row.x - outer.x).toBe(4);
+  expect(outer.x + outer.width - (row.x + row.width)).toBe(4);
+  expect(outer.y + outer.height - (row.y + row.height)).toBe(4);
+  expect((await icon.boundingBox())?.x).toBe(restingIcon?.x);
+  expect((await icon.boundingBox())?.x).toBe((await primaryIcon.boundingBox())?.x);
+});

@@ -26,6 +26,7 @@
 
 ### Changed
 
+- The web sidebar has softer corners. Its right edge, the frame around the open Workspace and the account card are rounded, and the rows in that frame sit inside it instead of covering its corners.
 - Opening the web sidebar no longer moves the Workspace page up and down while it narrows. Cards keep their height, the suggestions in the greeting band stay on one line, and the slide eases out more gently.
 - The main web pages use more of a wide screen. Bảng tin, Tin nhắn, the Workspace list and the tabs inside a Workspace share one 1520px frame (they were 1360px, 1280px and 1100px), so their edges line up. Side columns, the chat thread and cards take most of the room, and text in a card stays under 860px a line. Khám phá shows four cards a row from 1600px, and the quick-access cards are at most 280px tall so the full list stays in view.
 - The mobile app shows what a Workspace is about, as the web does. Cards carry up to two topic chips, the Giới thiệu tab names topics in Vietnamese instead of by their stored code ("DATABASE"), and Khám phá has a row of topics to filter by. A failed Khám phá request is now reported; it used to look like there were no public Workspaces.

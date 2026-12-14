@@ -28,6 +28,7 @@ import {
 import { SideNavGroups } from './side-nav-groups';
 import { SideNavWorkspaceContext } from './side-nav-workspace-context';
 import { ThemeToggle } from './theme-toggle';
+import './side-nav-account.css';
 import './side-nav-bar.css';
 
 interface PrimaryNavConfig {

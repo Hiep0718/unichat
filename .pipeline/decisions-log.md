@@ -5379,3 +5379,15 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Đã thử và không đổi vì không có tác dụng: nền đặc cho vùng cuộn, `will-change`, bỏ các khối dính (`sticky`).
 - Kiểm chứng: cùng phép đo, số lần vẽ còn 46 và chiều cao trang không đổi. `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 87/87 ở bảy tệp liên quan, gồm 5 ca mới trong `e2e/feed-scroll.spec.ts`, cả năm trượt trên mã cũ. Đo với dữ liệu giả, chưa đo trên Bảng tin thật của người dùng.
 - Ranh giới: Chỉ web. Commit, push lên `feat/knowledge-gap-escalation` và mở pull request vào `main` theo yêu cầu người dùng; chưa merge.
+
+## 2026-12-14 — Web: thanh bên bo góc mềm hơn
+
+- Bối cảnh: Người dùng thấy thanh bên hơi vuông, duyệt sửa cả ba chỗ được đề xuất.
+- Nguyên nhân: các mục đã bo viên thuốc nhưng khung bao quanh thì chưa; mục đang chọn rộng bằng khung "Workspace đang mở" (bo 12px) nên che mất góc khung.
+- Quyết định:
+  1. Thanh bên bo 20px ở hai góc phải, vẫn dính mép cửa sổ. Không tách thành khối nổi vì tốn bề ngang.
+  2. Khung "Workspace đang mở" bo 20px, các mục lùi vào 4px mỗi bên và cách đáy 4px. Lề ngoài cộng lề trong vẫn là 12px nên icon không xê dịch.
+  3. Ô tài khoản bo tròn hẳn, thành hình tròn khi thanh thu gọn.
+  4. Tách kiểu của ô tài khoản sang `side-nav-account.css`, vì `side-nav-bar.css` đang 542 dòng, quá mức 500.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 88/88 ở bảy tệp liên quan, gồm 1 ca mới trong `e2e/side-nav-hover.spec.ts`, trượt trên kiểu cũ. Xem ảnh chụp thanh bên lúc thu gọn và lúc mở, ở giao diện sáng và tối.
+- Ranh giới: Chỉ web. Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa merge vào `main`.
