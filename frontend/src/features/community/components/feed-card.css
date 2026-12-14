@@ -121,6 +121,9 @@
 /* ── Body ───────────────────────────────────────────────── */
 
 .feed-card__title-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
   padding: 0;
   border: none;
   background: none;

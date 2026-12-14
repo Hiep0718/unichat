@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  backToFeedState,
   isPostUnavailable,
   notificationIcon,
   notificationPath,
@@ -70,22 +69,6 @@ describe('isPostUnavailable', () => {
 
   it('never applies to notifications that are not about a post', () => {
     expect(isPostUnavailable(notification({ type: 'DOCUMENT_APPROVED', discussionId: null }))).toBe(false);
-  });
-});
-
-describe('backToFeedState', () => {
-  it('remembers the feed with its filters', () => {
-    expect(backToFeedState({ pathname: '/feed', search: '?sort=MINE', state: null })).toEqual({ fromFeed: '/feed?sort=MINE' });
-  });
-
-  it('passes on what a post opened from the feed remembers', () => {
-    const state = { fromFeed: '/feed?sort=MINE' };
-    expect(backToFeedState({ pathname: '/feed/posts/1', search: '', state })).toEqual(state);
-    expect(backToFeedState({ pathname: '/feed/posts/1', search: '', state: null })).toBeUndefined();
-  });
-
-  it('remembers nothing from other pages', () => {
-    expect(backToFeedState({ pathname: '/workspaces', search: '', state: { fromFeed: '/feed' } })).toBeUndefined();
   });
 });
 

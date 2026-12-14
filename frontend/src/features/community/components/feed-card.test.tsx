@@ -81,28 +81,52 @@ describe('FeedCard assistant marker', () => {
     expect(screen.queryByText(STRIP)).toBeNull();
   });
 
-  it('should open the thread in place rather than navigating away', async () => {
-    // Arrange: the assistant's answer is one of the replies, so "Xem" belongs
-    // to the card's own comments and must not cost the reader their place.
+  it('should open the post to read the answer', async () => {
+    // Arrange
     const onOpen = vi.fn();
-    const onNavigate = vi.fn();
-    vi.spyOn(communityApi, 'fetchReplies').mockResolvedValue([]);
-    render(
-      <FeedCard
-        post={{ ...basePost, hasAiAnswer: true }}
-        onOpen={onOpen}
-        onNavigate={onNavigate}
-        hideGroup
-      />,
-    );
+    render(<FeedCard post={{ ...basePost, hasAiAnswer: true }} onOpen={onOpen} onNavigate={vi.fn()} hideGroup />);
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Xem' }));
 
     // Assert
-    expect(onOpen).not.toHaveBeenCalled();
-    expect(onNavigate).not.toHaveBeenCalled();
-    expect(communityApi.fetchReplies).toHaveBeenCalledWith('w1', 'p1');
+    expect(onOpen).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('FeedCard way into the post', () => {
+  it.each([
+    ['the title', () => screen.getByRole('button', { name: 'Cho tôi đề mẫu' }), false],
+    ['the text under the title', () => screen.getByText(/chưa giải quyết được thắc mắc/), false],
+    ['the comments, ready to write one', () => screen.getByRole('button', { name: /1 bình luận/ }), true],
+  ])('should open the post from %s', async (_name, target, commenting) => {
+    // Arrange: a feed of twenty cards must not ask for twenty threads.
+    const onOpen = vi.fn();
+    const fetchReplies = vi.spyOn(communityApi, 'fetchReplies');
+    render(<FeedCard post={basePost} onOpen={onOpen} onNavigate={vi.fn()} />);
+
+    // Act
+    await userEvent.click(target());
+
+    // Assert
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(commenting);
+    expect(fetchReplies).not.toHaveBeenCalled();
+  });
+
+  it('should follow the post when it changes in the dialog over it', () => {
+    // Arrange
+    const card = (post: FeedPostResponse) => <FeedCard post={post} onOpen={vi.fn()} onNavigate={vi.fn()} />;
+    const { rerender } = render(card(basePost));
+    expect(screen.getByText('Đang thảo luận')).toBeInTheDocument();
+
+    // Act
+    rerender(card({ ...basePost, replyCount: 2, acceptedReplyId: 'r9',
+      reactions: { counts: { LIKE: 1 }, total: 1, myReaction: 'LIKE' } }));
+
+    // Assert
+    expect(screen.getByText('2 bình luận')).toBeInTheDocument();
+    expect(screen.getByText('Đã có lời giải')).toBeInTheDocument();
+    expect(screen.getByTitle('Thích: 1')).toBeInTheDocument();
   });
 });
 
@@ -123,5 +147,51 @@ describe('FeedCard post kind', () => {
     // Assert
     expect(screen.getByText('Câu hỏi')).toBeTruthy();
     expect(screen.getByText('Đã có lời giải')).toBeTruthy();
+  });
+});
+
+describe('FeedCard inside a group', () => {
+  it('should not repeat the group name inside that group', () => {
+    // Arrange and Act: every card there belongs to the group the reader is
+    // already looking at.
+    render(
+      <FeedCard post={basePost} onOpen={() => {}} onNavigate={() => {}} hideGroup />,
+    );
+
+    // Assert
+    expect(screen.queryByText('Mongodb')).not.toBeInTheDocument();
+  });
+
+  it('should show a coloured post on its colour there too', () => {
+    // Arrange and Act
+    const { container } = render(
+      <FeedCard
+        post={{ ...basePost, backgroundKey: 'ocean' }}
+        onOpen={() => {}}
+        onNavigate={() => {}}
+        hideGroup
+      />,
+    );
+
+    // Assert
+    expect(container.querySelector('.post-bg')).toBeInTheDocument();
+  });
+
+  it('should hide the bookmark button where there is no bookmark list', () => {
+    // Arrange and Act: passing no handler is how a caller says so.
+    render(<FeedCard post={basePost} onOpen={() => {}} onNavigate={() => {}} hideGroup />);
+
+    // Assert
+    expect(screen.queryByLabelText(/lưu bài viết/i)).not.toBeInTheDocument();
+  });
+
+  it('should mark a pinned post as pinned', () => {
+    // Arrange and Act
+    render(
+      <FeedCard post={basePost} onOpen={() => {}} onNavigate={() => {}} hideGroup pinned />,
+    );
+
+    // Assert
+    expect(screen.getByText('Đã ghim')).toBeInTheDocument();
   });
 });

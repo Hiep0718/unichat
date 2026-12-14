@@ -3,12 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../../../components/icon';
 import { formatRelativeTime } from '../../../lib/format-time';
 import {
-  backToFeedState,
   isPostUnavailable,
   notificationIcon,
   notificationPath,
   notificationSentence,
 } from '../notification-presentation';
+import { postLinkState } from '../post-link';
 
 import type { NotificationResponse } from '../community-api';
 
@@ -70,7 +70,7 @@ export function NotificationItem({ notification, onRead, onOpen }: NotificationI
     onOpen();
   };
   return (
-    <Link to={path} state={backToFeedState(location)} className={className} onClick={open}>
+    <Link to={path} state={postLinkState(location)} className={className} onClick={open}>
       <NotificationContent notification={notification} />
     </Link>
   );

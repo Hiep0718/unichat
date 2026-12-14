@@ -11,7 +11,7 @@ interface FeedListProps {
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly view: FeedSort;
-  readonly onOpen: (workspaceId: string, postId: string) => void;
+  readonly onOpen: (workspaceId: string, postId: string, commenting: boolean) => void;
   readonly onNavigate: (path: string) => void;
   readonly onBookmark: (id: string) => void;
   readonly onAsk: () => void;
@@ -83,7 +83,7 @@ export function FeedList({
         <FeedCard
           key={post.id}
           post={post}
-          onOpen={() => onOpen(post.workspaceId, post.id)}
+          onOpen={(commenting) => onOpen(post.workspaceId, post.id, commenting)}
           onNavigate={onNavigate}
           onBookmark={onBookmark}
         />

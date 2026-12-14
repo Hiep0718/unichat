@@ -2,6 +2,8 @@
  * How a notification reads and where it leads. Pure functions shared by the
  * desktop panel and the phone sheet.
  */
+import { postPath } from './post-link';
+
 import type { NotificationResponse } from './community-api';
 
 /** A notification's sentence, in the parts the panel styles apart. */
@@ -66,7 +68,7 @@ export function notificationSentence(notification: NotificationResponse): Notifi
 export function notificationPath(notification: NotificationResponse): string | null {
   const { discussionId, workspaceId } = notification;
   if (!discussionId || !workspaceId) return null;
-  return `/feed/posts/${encodeURIComponent(discussionId)}?workspaceId=${encodeURIComponent(workspaceId)}`;
+  return postPath(workspaceId, discussionId);
 }
 
 /**
@@ -75,21 +77,4 @@ export function notificationPath(notification: NotificationResponse): string | n
  */
 export function isPostUnavailable(notification: NotificationResponse): boolean {
   return ABOUT_A_POST.has(notification.type) && notification.discussionId === null;
-}
-
-interface CurrentLocation {
-  readonly pathname: string;
-  readonly search: string;
-  readonly state: unknown;
-}
-
-/**
- * Router state that lets the post page return to the feed as it was filtered:
- * from the feed itself, or through a post opened from it.
- */
-export function backToFeedState(location: CurrentLocation): { fromFeed: string } | undefined {
-  if (location.pathname === '/feed') return { fromFeed: `${location.pathname}${location.search}` };
-  if (!location.pathname.startsWith('/feed/posts/')) return undefined;
-  const fromFeed = (location.state as { fromFeed?: unknown } | null)?.fromFeed;
-  return typeof fromFeed === 'string' ? { fromFeed } : undefined;
 }

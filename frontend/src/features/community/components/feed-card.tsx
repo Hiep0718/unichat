@@ -6,23 +6,24 @@
  * it still need help?" before the title. The state used to sit in a 44px rail
  * down the left, which cost a column of width to show one number.
  */
-import { useState } from 'react';
+import { useId } from 'react';
 
 import { Icon } from '../../../components/icon';
 import { formatRelativeTime } from '../../../lib/format-time';
 import type { FeedPostResponse } from '../feed-api';
+import { publishPostChange } from '../post-changes';
 import { hasResolutionState, resolveAnswerStatus } from './answer-status';
 import { toPlainPreview } from './plain-preview';
 import { ReactionBar } from './reaction-bar';
 import { PostAttachments } from './post-attachments';
 import { PostBackgroundPanel } from './post-background-panel';
-import { InlineComments } from './inline-comments';
 import { GroupMark } from '../../workspaces/components/group-mark';
 import './feed-card.css';
 
 interface FeedCardProps {
   readonly post: FeedPostResponse;
-  readonly onOpen: () => void;
+  /** Opens the post; `commenting` puts the caret in its comment box. */
+  readonly onOpen: (commenting: boolean) => void;
   readonly onNavigate: (path: string) => void;
   /** Omitted inside a group, where there is no bookmark list to add to. */
   readonly onBookmark?: ((id: string) => void) | undefined;
@@ -48,12 +49,8 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 /**
- * Says the assistant has answered this post, and opens the thread to read it.
- *
- * "Xem" opens the card's own comments rather than navigating away, because the
- * assistant's answer is one of the replies living there: sending the reader to
- * another page to see a reply this card can already show would lose their place
- * in the list for nothing.
+ * Says the assistant has answered this post, and opens the post to read it:
+ * the answer is one of its comments.
  */
 function AssistantAnsweredStrip({ onView }: { readonly onView: () => void }) {
   return (
@@ -77,16 +74,10 @@ export function FeedCard({
   hideGroup = false,
   pinned = false,
 }: FeedCardProps) {
-  const [showComments, setShowComments] = useState(false);
-  // Held locally so accepting an answer updates the card's status chip without
-  // refetching the feed, which would lose the reader's scroll position.
-  const [acceptedReplyId, setAcceptedReplyId] = useState(post.acceptedReplyId);
-  // Held locally so posting a comment updates the count without refetching the
-  // whole feed, which would also lose the reader's scroll position.
-  const [replyCount, setReplyCount] = useState(post.replyCount);
+  const titleId = useId();
   const preview = toPlainPreview(post.body);
   const isQuestion = hasResolutionState(post.label);
-  const status = resolveAnswerStatus(post.replyCount, acceptedReplyId !== null);
+  const status = resolveAnswerStatus(post.replyCount, post.acceptedReplyId !== null);
 
   return (
     <article className={`feed-card ${pinned ? 'feed-card--pinned' : ''}`}>
@@ -141,20 +132,30 @@ export function FeedCard({
         )}
       </header>
 
-      <button type="button" className="feed-card__title-btn" onClick={onOpen}>
-        <h3 className="feed-card__title">{post.title}</h3>
+      {/* The text under the title opens the post too: it is the larger target,
+          and the one people press. Named by the title alone, so a screen reader
+          does not read the preview out as the button's name. */}
+      <button
+        type="button"
+        className="feed-card__title-btn"
+        aria-labelledby={titleId}
+        aria-haspopup="dialog"
+        onClick={() => onOpen(false)}
+      >
+        <h3 id={titleId} className="feed-card__title">{post.title}</h3>
+        {!post.backgroundKey && preview && (
+          <span className="feed-card__preview">{preview}</span>
+        )}
       </button>
 
       {/* On a coloured post the body IS the panel, so the grey preview line
-          below would just repeat it. */}
-      {post.backgroundKey ? (
+          above would just repeat it. */}
+      {post.backgroundKey && (
         <PostBackgroundPanel backgroundKey={post.backgroundKey} body={post.body} compact />
-      ) : (
-        preview && <p className="feed-card__preview">{preview}</p>
       )}
 
       {post.hasAiAnswer && (
-        <AssistantAnsweredStrip onView={() => setShowComments(true)} />
+        <AssistantAnsweredStrip onView={() => onOpen(false)} />
       )}
 
       {post.attachments?.length > 0 && (
@@ -171,16 +172,17 @@ export function FeedCard({
           targetType="DISCUSSION"
           targetId={post.id}
           summary={post.reactions}
+          onChange={(reactions) => publishPostChange({ postId: post.id, patch: { reactions } })}
           compact
         />
         <button
           type="button"
-          className={`feed-card__replies ${showComments ? 'feed-card__replies--on' : ''}`}
-          onClick={() => setShowComments((open) => !open)}
-          aria-expanded={showComments}
+          className="feed-card__replies"
+          aria-haspopup="dialog"
+          onClick={() => onOpen(true)}
         >
           <Icon name="chat_bubble_outline" size={16} />
-          {replyCount} bình luận
+          {post.replyCount} bình luận
         </button>
         {onBookmark && (
           <button
@@ -194,19 +196,6 @@ export function FeedCard({
           </button>
         )}
       </footer>
-
-      {/* Mounted only once opened, so a feed of twenty cards fetches no
-          replies until someone asks for a thread. */}
-      {showComments && (
-        <InlineComments
-          workspaceId={post.workspaceId}
-          discussionId={post.id}
-          postAuthorId={post.authorId}
-          acceptedReplyId={acceptedReplyId}
-          onReplyCountChange={setReplyCount}
-          onAcceptedReplyChange={setAcceptedReplyId}
-        />
-      )}
     </article>
   );
 }

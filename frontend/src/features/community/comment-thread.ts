@@ -52,14 +52,3 @@ export function orderRoots(
   if (!accepted) return roots;
   return [accepted, ...roots.filter((reply) => reply !== accepted)];
 }
-
-/** How many replies a thread holds, counting its root and every descendant. */
-export function threadSize(replyId: string, byParent: RepliesByParent): number {
-  const children = byParent.get(replyId) ?? [];
-  return 1 + children.reduce((sum, child) => sum + threadSize(child.id, byParent), 0);
-}
-
-/** How many replies the collapsed view leaves out, across the hidden threads. */
-export function hiddenCount(hidden: readonly ReplyResponse[], byParent: RepliesByParent): number {
-  return hidden.reduce((sum, root) => sum + threadSize(root.id, byParent), 0);
-}

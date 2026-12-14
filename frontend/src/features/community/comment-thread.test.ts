@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupByParent, hiddenCount, isAssistantFallback, orderRoots, threadSize } from './comment-thread';
+import { groupByParent, isAssistantFallback, orderRoots } from './comment-thread';
 
 import type { ReplyResponse } from './community-api';
 
@@ -38,22 +38,6 @@ describe('orderRoots', () => {
   });
 });
 
-describe('threadSize and hiddenCount', () => {
-  const byParent = groupByParent([
-    reply('a'), reply('b'), reply('b1', 'b'), reply('b1x', 'b1'), reply('c'),
-  ]);
-
-  it('should count a thread with every reply beneath it', () => {
-    expect(threadSize('b', byParent)).toBe(3);
-    expect(threadSize('a', byParent)).toBe(1);
-  });
-
-  it('should total what the collapsed view leaves out', () => {
-    expect(hiddenCount([reply('b'), reply('c')], byParent)).toBe(4);
-    expect(hiddenCount([], byParent)).toBe(0);
-  });
-});
-
 describe('isAssistantFallback', () => {
   it('should recognise the sentence the server posts when the assistant fails', () => {
     const failed = reply('x', null, {
@@ -67,5 +51,14 @@ describe('isAssistantFallback', () => {
   it('should not mistake a real answer, or a person quoting the sentence, for it', () => {
     expect(isAssistantFallback(reply('y', null, { isAiAnswer: true, body: 'Index tốn bộ nhớ.' }))).toBe(false);
     expect(isAssistantFallback(reply('z', null, { body: 'Trợ lý chưa trả lời được lúc này.' }))).toBe(false);
+  });
+});
+
+describe('groupByParent', () => {
+  it('gathers replies under the one they answer, in the order given', () => {
+    const groups = groupByParent([reply('a'), { ...reply('a1'), parentReplyId: 'a' }, reply('b'), { ...reply('a2'), parentReplyId: 'a' }]);
+
+    expect(groups.get(null)?.map((item) => item.id)).toEqual(['a', 'b']);
+    expect(groups.get('a')?.map((item) => item.id)).toEqual(['a1', 'a2']);
   });
 });

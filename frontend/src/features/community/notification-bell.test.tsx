@@ -8,6 +8,7 @@ import { NotificationBell } from './notification-bell';
 import * as communityApi from './community-api';
 
 import type { NotificationResponse } from './community-api';
+import type { PostLinkState } from './post-link';
 
 afterEach(cleanup);
 
@@ -133,13 +134,15 @@ describe('NotificationBell', () => {
     await waitFor(() => expect(bell()).toHaveAccessibleName('Thông báo'));
   });
 
-  it('lets the post return to the feed as it was filtered', async () => {
+  it('opens the post over the page the reader is on', async () => {
     const user = renderBell({ at: '/feed?sort=UNANSWERED' });
     await user.click(bell());
 
     await user.click(await screen.findByRole('link', { name: /Minh Anh/ }));
 
-    expect(screen.getByTestId('address')).toHaveAttribute('data-state', '{"fromFeed":"/feed?sort=UNANSWERED"}');
+    const state = JSON.parse(screen.getByTestId('address').getAttribute('data-state') ?? 'null') as PostLinkState;
+    expect(state.background).toMatchObject({ pathname: '/feed', search: '?sort=UNANSWERED' });
+    expect(state.commenting).toBe(false);
   });
 
   it('does not mark a read notification again when it is reopened', async () => {

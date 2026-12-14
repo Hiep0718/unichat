@@ -24,6 +24,8 @@ interface ReactionBarProps {
    * end of that line. `pill` is the bordered button used on posts.
    */
   readonly variant?: 'pill' | 'link';
+  /** Reports the new tally, so another view of the same target can follow. */
+  readonly onChange?: (summary: ReactionSummary) => void;
 }
 
 /**
@@ -88,11 +90,19 @@ export function ReactionBar({
   summary,
   compact = false,
   variant = 'pill',
+  onChange,
 }: ReactionBarProps) {
   const [current, setCurrent] = useState<ReactionSummary>(summary);
+  const [given, setGiven] = useState(summary);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  // A tally that changed elsewhere, in the post's dialog, replaces this one.
+  if (given !== summary) {
+    setGiven(summary);
+    setCurrent(summary);
+  }
 
   const apply = async (type: ReactionType) => {
     if (saving) return;
@@ -100,7 +110,9 @@ export function ReactionBar({
     setSaving(true);
     setFailed(false);
     try {
-      setCurrent(await toggleReaction({ targetType, targetId, reactionType: type }));
+      const next = await toggleReaction({ targetType, targetId, reactionType: type });
+      setCurrent(next);
+      onChange?.(next);
     } catch {
       setFailed(true);
     } finally {

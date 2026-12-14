@@ -43,6 +43,10 @@ test('should lead from a notification to its post and count it read', async ({ p
   await expect(page).toHaveURL(new RegExp(`/feed/posts/${POSTS.first}\\?workspaceId=`));
   await expect(page.getByRole('heading', { name: 'Bài thứ nhất' })).toBeVisible();
   await expect(panel).toBeHidden();
+  // Over the page the reader was on, which comes back once the post is closed.
+  await expect(page.locator('.workspace-dashboard')).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng bài viết' }).click();
+  await expect(page).toHaveURL(/\/workspaces$/);
   await expect(page.getByRole('button', { name: 'Thông báo (2 chưa đọc)' })).toBeVisible();
 });
 
@@ -63,11 +67,12 @@ for (const width of [768, 1280]) {
   });
 }
 
-test('should lead from one post straight to another', async ({ page }) => {
+test('should lead from one post to another', async ({ page }) => {
   await installNotificationScenario(page);
   const panel = await openOnDesktop(page);
   await panel.getByRole('link', { name: /Minh Anh/ }).click();
   await expect(page.getByRole('heading', { name: 'Bài thứ nhất' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng bài viết' }).click();
 
   await page.getByRole('button', { name: /^Thông báo/ }).click();
   await panel.getByRole('link', { name: /Trần Quốc Bảo/ }).click();
@@ -75,11 +80,12 @@ test('should lead from one post straight to another', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Bài thứ hai' })).toBeVisible();
 });
 
-test('should bring the new comment into the post already on screen', async ({ page }) => {
+test('should show the new comment when the post is opened again', async ({ page }) => {
   const scenario = await installNotificationScenario(page);
   const panel = await openOnDesktop(page);
   await panel.getByRole('link', { name: /Minh Anh/ }).click();
   await expect(page.getByText('Bình luận đầu tiên')).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng bài viết' }).click();
   scenario.replies.push('Bình luận vừa tới');
 
   await page.getByRole('button', { name: /^Thông báo/ }).click();

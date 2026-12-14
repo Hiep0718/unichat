@@ -1,53 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { fetchReplies, getDiscussion } from './community-api';
+import { getDiscussion } from './community-api';
+import { publishPostChange } from './post-changes';
 
-import type { DiscussionResponse, ReplyResponse } from './community-api';
+import type { DiscussionResponse } from './community-api';
+import type { PostPatch } from './post-changes';
+
+const LOAD_ERROR = 'Không thể tải bài viết. Bài có thể đã bị xóa hoặc bạn không còn quyền xem.';
 
 /**
- * Loads a post with its comments, and again on every later visit.
+ * Loads the post shown in the dialog and keeps it in step with its card.
  *
- * Opening a notification about the post already on screen changes nothing in
- * the address, yet the reader came for the comment they do not have. That
- * visit refreshes the post in place: no skeleton, so a reply being written
- * survives it, and a failure leaves what is on screen alone.
- *
- * @param workspaceId group the post belongs to
+ * @param workspaceId Workspace the post belongs to; null when the link names none
  * @param postId      post
- * @param visit       changes on every navigation, such as `location.key`
  */
-export function usePost(workspaceId: string | null, postId: string | undefined, visit: string) {
-  const [discussion, setDiscussion] = useState<DiscussionResponse | null>(null);
-  const [replies, setReplies] = useState<ReplyResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshFailed, setRefreshFailed] = useState(false);
-  const loadedPost = useRef<string | null>(null);
+export function usePost(workspaceId: string | null, postId: string) {
+  const [post, setPost] = useState<DiscussionResponse | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!postId || !workspaceId) return;
-    const refreshing = loadedPost.current === postId;
+    if (!workspaceId) return;
     let current = true;
-    setRefreshFailed(false);
-    if (!refreshing) {
-      setLoading(true);
-      setError(null);
-    }
-    Promise.all([getDiscussion(workspaceId, postId), fetchReplies(workspaceId, postId)])
-      .then(([post, comments]) => {
-        if (!current) return;
-        loadedPost.current = postId;
-        setDiscussion(post);
-        setReplies(comments);
-      })
-      .catch(() => {
-        if (!current) return;
-        if (refreshing) setRefreshFailed(true);
-        else setError('Không thể tải bài viết. Vui lòng thử lại.');
-      })
-      .finally(() => { if (current) setLoading(false); });
+    getDiscussion(workspaceId, postId)
+      .then((loaded) => { if (current) setPost(loaded); })
+      .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [postId, workspaceId, visit]);
+  }, [postId, workspaceId]);
 
-  return { discussion, setDiscussion, replies, setReplies, loading, error, setError, refreshFailed };
+  /** Applies a change the server accepted, here and in the list behind. */
+  const change = useCallback((patch: PostPatch) => {
+    setPost((shown) => (shown ? { ...shown, ...patch } : shown));
+    publishPostChange({ postId, patch });
+  }, [postId]);
+
+  return { post, error: failed || !workspaceId ? LOAD_ERROR : null, change };
 }

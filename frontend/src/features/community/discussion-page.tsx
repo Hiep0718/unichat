@@ -13,6 +13,8 @@ import { GroupRail } from '../workspaces/components/group-rail';
 import { fetchDiscussions, DiscussionResponse } from './community-api';
 import type { FeedPostResponse } from './feed-api';
 import type { WorkspaceFace } from '../workspaces/workspace-schema';
+import { applyPostChange, usePostChanges } from './post-changes';
+import { useOpenPost } from './post-link';
 import { FeedCard } from './components/feed-card';
 import { DiscussionControls } from './components/discussion-controls';
 import { NewDiscussionModal } from './components/new-discussion-modal';
@@ -107,9 +109,13 @@ const DiscussionPage: React.FC = () => {
   });
 
 
-  const navigateToPost = (discussionId: string) => {
-    navigate(`/feed/posts/${discussionId}?workspaceId=${workspaceId}`);
-  };
+  const openPost = useOpenPost();
+  usePostChanges((change) => {
+    const lists = { queryKey: ['workspaces', workspaceId, 'discussions'] };
+    queryClient.setQueriesData<DiscussionResponse[]>(lists, (shown) => shown && applyPostChange(shown, change));
+    // A pin moves the post in the list, an order only the server knows.
+    if (change.patch?.pinned !== undefined) void queryClient.invalidateQueries(lists);
+  });
 
   return (
     <div className="disc-list">
@@ -134,7 +140,7 @@ const DiscussionPage: React.FC = () => {
               <FeedCard
                 key={d.id}
                 post={toFeedPost(d)}
-                onOpen={() => navigateToPost(d.id)}
+                onOpen={(commenting) => openPost(workspaceId, d.id, commenting)}
                 onNavigate={navigate}
                 hideGroup
                 pinned={d.pinned}

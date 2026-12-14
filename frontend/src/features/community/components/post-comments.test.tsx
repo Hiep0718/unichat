@@ -1,0 +1,227 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PostComments } from './post-comments';
+import * as communityApi from '../community-api';
+import * as authContext from '../../auth/auth-context';
+import * as feedApi from '../feed-api';
+
+import type { ComponentProps } from 'react';
+import type { ReactionSummary, ReplyResponse } from '../community-api';
+
+// The comment box's own face reads /users/me through TanStack Query; these
+// tests are about the thread, so it is drawn as nothing.
+vi.mock('./my-avatar', () => ({ MyAvatar: () => null }));
+
+/** Nobody has reacted yet — the shape the API returns for a fresh post. */
+const noReactions: ReactionSummary = { counts: {}, total: 0, myReaction: null };
+
+// Vitest `globals` is disabled project-wide, so RTL auto-cleanup is not installed.
+afterEach(cleanup);
+afterEach(() => vi.restoreAllMocks());
+
+/** Signed in as someone who is not the post's author, unless a test says so. */
+function signedInAs(userId: string) {
+  vi.spyOn(authContext, 'useAuth').mockReturnValue({
+    user: { id: userId },
+  } as ReturnType<typeof authContext.useAuth>);
+}
+
+beforeEach(() => signedInAs('someone-else'));
+
+const reply: ReplyResponse = {
+  id: 'r1',
+  discussionId: 'p1',
+  parentReplyId: null,
+  authorId: 'u2',
+  authorName: 'An',
+  authorAvatar: null,
+  body: 'Thử EXPLAIN ANALYZE xem',
+  isAiAnswer: false,
+  voteScore: 0,
+  reactions: noReactions,
+  citations: [],
+  createdAt: new Date().toISOString(),
+};
+
+function renderThread(props: Partial<ComponentProps<typeof PostComments>> = {}) {
+  return render(
+    <PostComments workspaceId="w1" discussionId="p1" postAuthorId="u1" acceptedReplyId={null} {...props} />,
+  );
+}
+
+function serve(...replies: ReplyResponse[]) {
+  return vi.spyOn(communityApi, 'fetchReplies').mockResolvedValue(replies);
+}
+
+describe('PostComments', () => {
+  it('should say so when there is nothing to read yet', async () => {
+    serve();
+
+    renderThread();
+
+    expect(await screen.findByText(/Chưa có bình luận nào/)).toBeInTheDocument();
+  });
+
+  it('should report the count once loaded and after a comment is posted', async () => {
+    // Arrange
+    serve(reply);
+    vi.spyOn(communityApi, 'addReply').mockResolvedValue({ ...reply, id: 'r2', body: 'Mình cũng gặp' });
+    const onReplyCountChange = vi.fn();
+    // jsdom lays nothing out, so it has no scrolling to call.
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderThread({ onReplyCountChange });
+    await screen.findByText('Thử EXPLAIN ANALYZE xem');
+    expect(onReplyCountChange).toHaveBeenLastCalledWith(1);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText(/Viết bình luận/), { target: { value: 'Mình cũng gặp' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi bình luận' }));
+
+    // Assert
+    expect(await screen.findByText('Mình cũng gặp')).toBeInTheDocument();
+    expect(onReplyCountChange).toHaveBeenLastCalledWith(2);
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+  });
+
+  it('should report no count when the comments cannot be loaded', async () => {
+    // Arrange: a failure reported as zero would blank the number on the card.
+    vi.spyOn(communityApi, 'fetchReplies').mockRejectedValue(new Error('500'));
+    const onReplyCountChange = vi.fn();
+
+    // Act
+    renderThread({ onReplyCountChange });
+
+    // Assert
+    expect(await screen.findByText(/Không tải được bình luận/)).toBeInTheDocument();
+    expect(onReplyCountChange).not.toHaveBeenCalled();
+  });
+
+  it('should put the caret in the comment box when asked to', async () => {
+    serve(reply);
+
+    renderThread({ autoFocus: true });
+
+    expect(screen.getByPlaceholderText('Viết bình luận…')).toHaveFocus();
+    await screen.findByText('Thử EXPLAIN ANALYZE xem');
+  });
+});
+
+describe('accepting an answer', () => {
+  it('should offer the control to the asker', async () => {
+    signedInAs('u1');
+    serve(reply);
+
+    renderThread();
+
+    expect(await screen.findByText(/Chấp nhận/)).toBeInTheDocument();
+  });
+
+  it('should not offer it to anyone but the asker', async () => {
+    // Arrange: only the person who asked knows whether it is settled.
+    serve(reply);
+
+    // Act
+    renderThread();
+    await screen.findByText('Thử EXPLAIN ANALYZE xem');
+
+    // Assert
+    expect(screen.queryByText(/Chấp nhận/)).not.toBeInTheDocument();
+  });
+
+  it('should take the answer back when the accepted reply is chosen again', async () => {
+    // Arrange: accepting used to be one-way, so a misclick was permanent.
+    signedInAs('u1');
+    serve(reply);
+    const clear = vi.spyOn(feedApi, 'clearAcceptedReply').mockResolvedValue();
+    const onAcceptedReplyChange = vi.fn();
+    renderThread({ acceptedReplyId: reply.id, onAcceptedReplyChange });
+
+    // Act
+    fireEvent.click(await screen.findByText(/Bỏ chấp nhận/));
+
+    // Assert
+    await waitFor(() => expect(onAcceptedReplyChange).toHaveBeenCalledWith(null));
+    expect(clear).toHaveBeenCalledWith('w1', 'p1');
+  });
+});
+
+describe('PostComments layout', () => {
+  /** A top-level reply with its own id and words. */
+  const root = (id: string, body: string): ReplyResponse => ({ ...reply, id, body });
+
+  it('should put the comments before the box for writing one', async () => {
+    serve(reply);
+
+    renderThread();
+    const comment = await screen.findByText('Thử EXPLAIN ANALYZE xem');
+    const box = screen.getByPlaceholderText('Viết bình luận…');
+
+    expect(comment.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('should show the accepted answer first even when it came last', async () => {
+    serve(root('a', 'Câu trả lời sớm'), root('b', 'Lời giải đúng'));
+
+    renderThread({ acceptedReplyId: 'b' });
+    const accepted = await screen.findByText('Lời giải đúng');
+    const earlier = screen.getByText('Câu trả lời sớm');
+
+    expect(accepted.compareDocumentPosition(earlier) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Câu trả lời hay nhất')).toBeInTheDocument();
+  });
+
+  it('should show the assistant failing as a status line, not as its comment', async () => {
+    // Arrange
+    vi.spyOn(communityApi, 'fetchReplies').mockResolvedValue([
+      reply,
+      {
+        ...reply,
+        id: 'ai1',
+        parentReplyId: reply.id,
+        authorName: 'Trợ lý AI',
+        isAiAnswer: true,
+        body: 'Trợ lý chưa trả lời được: dịch vụ AI đang quá tải. Nhắc lại @AI sau ít phút để thử lại.',
+      },
+    ]);
+
+    // Act
+    renderThread();
+
+    // Assert: a status that says why, with no author line and nothing to
+    // like or reply to.
+    expect(await screen.findByRole('status')).toHaveTextContent('dịch vụ AI đang quá tải');
+    expect(screen.queryByText('Trợ lý AI')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Trả lời' })).toHaveLength(1);
+  });
+
+  it('should mark a real assistant answer as coming from the assistant', async () => {
+    // Arrange
+    vi.spyOn(communityApi, 'fetchReplies').mockResolvedValue([
+      { ...reply, id: 'ai2', authorName: 'Trợ lý AI', isAiAnswer: true, body: 'Index tốn thêm bộ nhớ.' },
+    ]);
+
+    // Act
+    renderThread();
+
+    // Assert
+    expect(await screen.findByText('Index tốn thêm bộ nhớ.')).toBeInTheDocument();
+    expect(screen.getByText('AI')).toBeInTheDocument();
+  });
+
+  it('should draw an author in the colour they chose', async () => {
+    // Arrange: the API now says which colour each author picked.
+    vi.spyOn(communityApi, 'fetchReplies').mockResolvedValue([
+      { ...reply, authorHasAvatar: false, authorAvatarColor: 'teal' },
+    ]);
+
+    // Act
+    renderThread();
+    await screen.findByText('Thử EXPLAIN ANALYZE xem');
+
+    // Assert: the teal preset (#cceef2) rather than a colour derived from "An".
+    const face = document.querySelector('.reply-node .entity-avatar') as HTMLElement;
+    expect(face.style.background || face.style.backgroundColor).toMatch(/rgb\(204, 238, 242\)|#cceef2/i);
+  });
+});

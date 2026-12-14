@@ -1,25 +1,14 @@
 /**
- * The comment thread opened in place on a feed card.
+ * The comment thread under an open post.
  *
- * Reading a two-line answer used to cost a page navigation and a trip back,
- * which loses the reader's place in the feed. This mounts only when someone
- * opens it, so a feed of twenty cards still issues no reply requests until one
- * is asked for.
- *
- * Deliberately reuses {@link ReplyThread} and {@link ReplyForm} rather than
- * restating them: nesting, citations, reactions and the assistant's answers
- * all behave here exactly as they do on the post's own page, because it is the
- * same code.
- *
- * Laid out for reading first. The comments come before the box to write one,
- * the accepted answer comes first among them, and only the first few threads
- * show until the reader asks for the rest — the full discussion is on the
- * post's own page.
+ * Laid out for reading first: the comments come before the box to write one,
+ * and the accepted answer comes first among them. The box stays at the foot of
+ * the dialog, so a long thread never has to be scrolled through to answer.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../../../components/icon';
-import { groupByParent, hiddenCount, orderRoots } from '../comment-thread';
+import { groupByParent, orderRoots } from '../comment-thread';
 import { MyAvatar } from './my-avatar';
 import { ReplyForm } from './reply-form';
 import { ReplyThread } from './reply-thread';
@@ -30,38 +19,40 @@ import { useAiReplyWatch } from '../use-ai-reply-watch';
 import { mentionsAi } from '../await-ai-reply';
 
 import type { ReplyResponse } from '../community-api';
-import './inline-comments.css';
+import './post-comments.css';
 
-interface InlineCommentsProps {
+interface PostCommentsProps {
   readonly workspaceId: string;
   readonly discussionId: string;
   /** Only the asker may settle their own question. */
   readonly postAuthorId: string;
   /** The reply already accepted, null while the question is open. */
   readonly acceptedReplyId: string | null;
-  /** Reported after each successful post so the card's count stays honest. */
+  /** Puts the caret in the comment box as soon as it is drawn. */
+  readonly autoFocus?: boolean;
+  /** Reported once loaded and after every new comment, so the count is true. */
   readonly onReplyCountChange?: (count: number) => void;
   /** Reported after accepting or taking back, so the card's chip follows. */
   readonly onAcceptedReplyChange?: (replyId: string | null) => void;
 }
 
-/** Threads shown before "Xem thêm"; enough to see whether it is worth opening. */
-const COLLAPSED_THREADS = 3;
-
-export function InlineComments({
+/** Renders the thread, and under it the box for writing a comment. */
+export function PostComments({
   workspaceId,
   discussionId,
   postAuthorId,
   acceptedReplyId,
+  autoFocus = false,
   onReplyCountChange,
   onAcceptedReplyChange,
-}: InlineCommentsProps) {
+}: PostCommentsProps) {
   const { user } = useAuth();
   const [replies, setReplies] = useState<ReplyResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const aiReply = useAiReplyWatch(workspaceId, discussionId, (answer) =>
     setReplies((prev) => (prev.some((r) => r.id === answer.id) ? prev : [...prev, answer])), replies);
@@ -70,7 +61,9 @@ export function InlineComments({
     let cancelled = false;
     fetchReplies(workspaceId, discussionId)
       .then((data) => {
-        if (!cancelled) setReplies(data);
+        if (cancelled) return;
+        setReplies(data);
+        setLoaded(true);
       })
       .catch(() => {
         if (!cancelled) setError('Không tải được bình luận');
@@ -83,6 +76,11 @@ export function InlineComments({
     };
   }, [workspaceId, discussionId]);
 
+  // Not before the thread has loaded: a failure would read as "no comments".
+  useEffect(() => {
+    if (loaded) onReplyCountChange?.(replies.length);
+  }, [loaded, replies.length, onReplyCountChange]);
+
   /** Groups replies by parent so the thread renders without re-scanning. */
   const repliesByParent = useMemo(() => groupByParent(replies), [replies]);
 
@@ -90,8 +88,6 @@ export function InlineComments({
     () => orderRoots(repliesByParent.get(null) ?? [], acceptedReplyId),
     [repliesByParent, acceptedReplyId],
   );
-  const visibleRoots = expanded ? rootReplies : rootReplies.slice(0, COLLAPSED_THREADS);
-  const hidden = hiddenCount(rootReplies.slice(visibleRoots.length), repliesByParent);
 
   const handleAddReply = async (body: string, parentId?: string) => {
     setPosting(true);
@@ -101,14 +97,11 @@ export function InlineComments({
         body,
         ...(parentId ? { parentReplyId: parentId } : {}),
       });
-      setReplies((prev) => {
-        const next = [...prev, created];
-        onReplyCountChange?.(next.length);
-        return next;
-      });
-      // A new comment lands at the end of the list; open it up so the writer
-      // sees what they just posted instead of it vanishing behind "Xem thêm".
-      setExpanded(true);
+      setReplies((prev) => [...prev, created]);
+      // A new comment lands at the end of the list, possibly out of sight.
+      if (!parentId) {
+        requestAnimationFrame(() => listRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' }));
+      }
       // The assistant answers out of band, so the wait starts only when the
       // comment actually asked it something.
       if (mentionsAi(body)) {
@@ -143,14 +136,14 @@ export function InlineComments({
   const isPostAuthor = user?.id === postAuthorId;
 
   return (
-    <section className="inline-comments" aria-label="Bình luận">
+    <section className="post-comments" aria-label="Bình luận">
       {loading ? (
-        <p className="inline-comments__state">Đang tải bình luận...</p>
+        <p className="post-comments__state">Đang tải bình luận...</p>
       ) : rootReplies.length === 0 ? (
-        <p className="inline-comments__state">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+        <p className="post-comments__state">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
       ) : (
-        <div className="inline-comments__list">
-          {visibleRoots.map((reply) => (
+        <div ref={listRef} className="post-comments__list">
+          {rootReplies.map((reply) => (
             <ReplyThread
               key={reply.id}
               reply={reply}
@@ -166,37 +159,34 @@ export function InlineComments({
         </div>
       )}
 
-      {hidden > 0 && (
-        <button type="button" className="inline-comments__more" onClick={() => setExpanded(true)}>
-          Xem thêm {hidden} bình luận
-        </button>
-      )}
-
       {aiReply.pending && (
-        <p className="inline-comments__waiting" role="status">
+        <p className="post-comments__waiting" role="status">
           <Icon name="smart_toy" size={15} /> Trợ lý đang trả lời...
         </p>
       )}
 
       {aiReply.error && (
-        <p className="inline-comments__waiting" role="status">
+        <p className="post-comments__waiting" role="status">
           <Icon name="error_outline" size={15} /> {aiReply.error}
         </p>
       )}
 
       {error && (
-        <p className="inline-comments__error" role="alert">
+        <p className="post-comments__error" role="alert">
           <Icon name="error_outline" size={15} /> {error}
         </p>
       )}
 
-      <ReplyForm
-        variant="inline"
-        loading={posting}
-        onSubmit={(body) => void handleAddReply(body)}
-        workspaceId={workspaceId}
-        avatar={<MyAvatar />}
-      />
+      <div className="post-comments__composer">
+        <ReplyForm
+          variant="inline"
+          loading={posting}
+          onSubmit={(body) => void handleAddReply(body)}
+          workspaceId={workspaceId}
+          avatar={<MyAvatar />}
+          autoFocus={autoFocus}
+        />
+      </div>
     </section>
   );
 }

@@ -16,6 +16,7 @@ import { getSessionSnapshot } from '../../lib/session-store';
 import { useWorkspace } from '../workspaces/workspace-context';
 import { loadAllWorkspaceDocuments } from '../documents/load-all-documents';
 import { CreatePostModal } from '../community/components/create-post-modal';
+import { useOpenPost } from '../community/post-link';
 import type { DocumentResponse } from '../documents/document-api';
 import type { MessageItem } from './components/chat-message-item';
 import type { CitationItem } from './chat-types';
@@ -45,6 +46,7 @@ export function ChatPage({ workspaceId: suppliedWorkspace, conversationId: suppl
 
 function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPageProps) {
   const navigate = useNavigate();
+  const openPost = useOpenPost();
   const workspace = useWorkspace();
   const chat = useChatSession(workspaceId, initialId);
   const notes = useChatNotes(workspaceId, chat.conversationId, chat.messages);
@@ -140,8 +142,8 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
     </div>
     {draft && <CreatePostModal preselectedWorkspaceId={workspaceId} initialTitle={draft.title} initialBody={draft.body}
       initialLabel="QUESTION" heading="Hỏi cộng đồng" onClose={() => setDraft(null)}
-      onCreated={(id, postId) => { setDraft(null); navigate(`/feed/posts/${postId}?workspaceId=${id}`); }}
-      onOpenExisting={(id, postId) => { setDraft(null); navigate(`/feed/posts/${postId}?workspaceId=${id}`); }} />}
+      onCreated={(id, postId) => { setDraft(null); openPost(id, postId); }}
+      onOpenExisting={(id, postId) => { setDraft(null); openPost(id, postId); }} />}
   </div>;
 }
 export default ChatPage;

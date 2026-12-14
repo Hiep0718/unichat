@@ -6,7 +6,7 @@
  * Route: /feed
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
 import {
@@ -18,6 +18,8 @@ import {
   fetchFeedStats,
   toggleBookmark,
 } from './feed-api';
+import { applyPostChange, usePostChanges } from './post-changes';
+import { useOpenPost } from './post-link';
 import { CreatePostModal } from './components/create-post-modal';
 import { FeedHeader } from './components/feed-header';
 import { FeedList } from './components/feed-list';
@@ -50,7 +52,7 @@ function parseScopeParam(raw: string | null): FeedScope {
 
 export function FeedPage() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const openPost = useOpenPost();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [posts, setPosts] = useState<FeedPostResponse[]>([]);
@@ -64,6 +66,10 @@ export function FeedPage() {
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [stats, setStats] = useState<FeedStats | null>(null);
+  // Raised when a post was written here, which the list behind it must show.
+  const [written, setWritten] = useState(0);
+
+  usePostChanges((change) => setPosts((shown) => applyPostChange(shown, change)));
 
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -114,7 +120,7 @@ export function FeedPage() {
       });
 
     return () => controller.abort();
-  }, [view, scope, query, page]);
+  }, [view, scope, query, page, written]);
 
   const loadSidebar = useCallback(() => {
     fetchFeedStats().then(setStats).catch(() => setStats(null));
@@ -136,11 +142,6 @@ export function FeedPage() {
   // A query switches the main column to unified results: posts alone would
   // hide any matching document, which is the whole point of searching here.
   const isSearching = query.trim().length >= 2;
-
-  const openPost = (workspaceId: string, postId: string) =>
-    navigate(`/feed/posts/${postId}?workspaceId=${workspaceId}`, {
-      state: { fromFeed: `${location.pathname}${location.search}` },
-    });
 
   const changeScope = (next: FeedScope) => {
     if (next === scope) return;
@@ -253,6 +254,7 @@ export function FeedPage() {
           onCreated={(wsId, postId) => {
             setShowCreate(false);
             loadSidebar();
+            setWritten((count) => count + 1);
             openPost(wsId, postId);
           }}
           onOpenExisting={(wsId, postId) => {

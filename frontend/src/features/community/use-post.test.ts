@@ -1,81 +1,67 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as communityApi from './community-api';
+import { applyPostChange, usePostChanges } from './post-changes';
 import { usePost } from './use-post';
 
-import type { DiscussionResponse, ReplyResponse } from './community-api';
+import type { DiscussionResponse } from './community-api';
 
-vi.mock('./community-api', () => ({ getDiscussion: vi.fn(), fetchReplies: vi.fn() }));
+vi.mock('./community-api', () => ({ getDiscussion: vi.fn() }));
 
 const api = vi.mocked(communityApi);
-const post = (id: string) => ({ id, title: id }) as DiscussionResponse;
-const reply = (id: string) => ({ id }) as ReplyResponse;
-
-function open(postId = 'post-1') {
-  return renderHook(({ id, visit }) => usePost('ws-1', id, visit), {
-    initialProps: { id: postId, visit: 'first' },
-  });
-}
+const post = (id: string) => ({ id, title: id, replyCount: 1 }) as DiscussionResponse;
 
 describe('usePost', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     api.getDiscussion.mockImplementation(async (_workspace, id) => post(id));
-    api.fetchReplies.mockResolvedValue([reply('r1')]);
   });
 
-  it('loads the post and its comments', async () => {
-    const { result } = open();
+  it('loads the post', async () => {
+    const { result } = renderHook(() => usePost('ws-1', 'post-1'));
 
-    expect(result.current.loading).toBe(true);
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.discussion?.id).toBe('post-1');
-    expect(result.current.replies).toHaveLength(1);
-  });
-
-  it('brings in new comments on another visit without going back to loading', async () => {
-    const { result, rerender } = open();
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    api.fetchReplies.mockResolvedValue([reply('r1'), reply('r2')]);
-
-    rerender({ id: 'post-1', visit: 'second' });
-
-    expect(result.current.loading).toBe(false);
-    await waitFor(() => expect(result.current.replies).toHaveLength(2));
-  });
-
-  it('keeps what is on screen when a refresh fails, and says so', async () => {
-    const { result, rerender } = open();
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    api.fetchReplies.mockRejectedValue(new Error('offline'));
-
-    rerender({ id: 'post-1', visit: 'second' });
-
-    await waitFor(() => expect(result.current.refreshFailed).toBe(true));
+    expect(result.current.post).toBeNull();
+    await waitFor(() => expect(result.current.post?.id).toBe('post-1'));
     expect(result.current.error).toBeNull();
-    expect(result.current.replies).toHaveLength(1);
   });
 
-  it('reports a first load that fails', async () => {
+  it('says so when the post cannot be loaded', async () => {
     api.getDiscussion.mockRejectedValue(new Error('offline'));
 
-    const { result } = open();
+    const { result } = renderHook(() => usePost('ws-1', 'post-1'));
 
-    await waitFor(() => expect(result.current.error).toBe('Không thể tải bài viết. Vui lòng thử lại.'));
-    expect(result.current.refreshFailed).toBe(false);
+    await waitFor(() => expect(result.current.error).toMatch(/Không thể tải bài viết/));
   });
 
-  it('ignores an answer for a post the reader has already left', async () => {
-    let answerFirst: (value: DiscussionResponse) => void = () => undefined;
-    api.getDiscussion.mockImplementationOnce(() => new Promise((resolve) => { answerFirst = resolve; }));
-    const { result, rerender } = open('post-1');
+  it('says so instead of waiting forever when the link names no Workspace', () => {
+    const { result } = renderHook(() => usePost(null, 'post-1'));
 
-    rerender({ id: 'post-2', visit: 'second' });
-    await waitFor(() => expect(result.current.discussion?.id).toBe('post-2'));
-    answerFirst(post('post-1'));
-    await Promise.resolve();
+    expect(result.current.error).toMatch(/Không thể tải bài viết/);
+    expect(api.getDiscussion).not.toHaveBeenCalled();
+  });
 
-    expect(result.current.discussion?.id).toBe('post-2');
+  it('tells the list behind what changed', async () => {
+    const onChange = vi.fn();
+    renderHook(() => usePostChanges(onChange));
+    const { result } = renderHook(() => usePost('ws-1', 'post-1'));
+    await waitFor(() => expect(result.current.post).not.toBeNull());
+
+    act(() => result.current.change({ replyCount: 2 }));
+
+    expect(result.current.post?.replyCount).toBe(2);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ postId: 'post-1', patch: { replyCount: 2 } });
+  });
+});
+
+describe('applyPostChange', () => {
+  const list = [post('a'), post('b')];
+
+  it('changes only the post it names', () => {
+    expect(applyPostChange(list, { postId: 'b', patch: { title: 'mới' } }).map((item) => item.title)).toEqual(['a', 'mới']);
+  });
+
+  it('takes out a post that was deleted', () => {
+    expect(applyPostChange(list, { postId: 'a', patch: null }).map((item) => item.id)).toEqual(['b']);
   });
 });

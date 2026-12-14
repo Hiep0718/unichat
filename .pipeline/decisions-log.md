@@ -5391,3 +5391,16 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. Tách kiểu của ô tài khoản sang `side-nav-account.css`, vì `side-nav-bar.css` đang 542 dòng, quá mức 500.
 - Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 88/88 ở bảy tệp liên quan, gồm 1 ca mới trong `e2e/side-nav-hover.spec.ts`, trượt trên kiểu cũ. Xem ảnh chụp thanh bên lúc thu gọn và lúc mở, ở giao diện sáng và tối.
 - Ranh giới: Chỉ web. Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa merge vào `main`.
+
+## 2026-12-14 — Web: bài viết mở trong hộp nổi thay cho trang chi tiết
+
+- Bối cảnh: Người dùng báo bấm thông báo thì sang trang chi tiết mà từ Bảng tin khó thấy đường vào; sau đó chọn bỏ trang chi tiết, muốn bấm bình luận thì bài nổi lên và hai bên mờ đi như Facebook.
+- Quyết định:
+  1. Bình luận, tiêu đề, nội dung xem trước, thông báo, kết quả tìm kiếm và bài vừa đăng đều mở `PostDialog` trên trang đang đứng. Bỏ `post-detail-page` và phần bình luận mở ngay trong thẻ.
+  2. Giữ địa chỉ `/feed/posts/:postId` để link cũ, link chia sẻ, nút Quay lại và tải lại trang vẫn chạy. `PostLayer` vẽ trang nền từ trạng thái của router; mở thẳng bằng link thì nền là Bảng tin.
+  3. Trang nền không bị gỡ ra nên giữ vị trí cuộn; nó được đặt `inert`. Không dùng `<dialog>.showModal()` vì lớp trên cùng của trình duyệt sẽ che khung cuộc gọi đến.
+  4. Thẻ phía sau cập nhật số bình luận, cảm xúc, lời giải, sửa, xóa qua `post-changes`, không tải lại danh sách.
+  5. Mở từ nút bình luận thì con trỏ vào sẵn ô viết. Bấm ra ngoài không đóng khi đang viết dở; Esc lần đầu chỉ rời ô viết.
+  6. Bỏ cột "Thông tin Workspace" và nút "Xem thêm bình luận"; trong hộp hiện đủ bình luận. Lỗi ghim, xóa, lưu bài nay được báo ra, trước đây bị ẩn.
+- Kiểm chứng: `tsc -b`, ESLint sạch; Vitest 851/851; Playwright 101/101 ở tám tệp liên quan, gồm 13 ca mới trong `e2e/post-dialog.spec.ts` (cả kiểm tra tiếp cận ở hai giao diện và bốn bề rộng 320–1440px).
+- Ranh giới: Chỉ web; mobile vẫn dùng màn chi tiết bài viết. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
