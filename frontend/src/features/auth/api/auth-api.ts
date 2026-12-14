@@ -48,10 +48,7 @@ export const authApi = {
    * Register a new user account.
    */
   register: (data: RegisterRequest): Promise<UserResponse> => {
-    return fetchJson('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return cookieRequest<UserResponse>('/auth/register', data);
   },
 
   /**

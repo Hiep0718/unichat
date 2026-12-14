@@ -25,12 +25,8 @@ export const authApi = {
    * Register a new user account with idempotent request guarantee.
    */
   register: (data: RegisterRequest): Promise<UserResponse> => {
-    return fetchJson<UserResponse>('/auth/register', {
-      method: 'POST',
-      headers: {
-        'Idempotency-Key': generateIdempotencyKey(),
-      },
-      body: JSON.stringify(data),
+    return authRequest<UserResponse>('/auth/register', data, {
+      'Idempotency-Key': generateIdempotencyKey(),
     });
   },
 

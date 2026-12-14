@@ -5390,3 +5390,20 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   3. Bổ sung unit test `MailHealthIndicatorDisabledTest` nạp trực tiếp `application.yml` xác nhận `MailHealthIndicator` bị tắt mặc định nhưng `JavaMailSenderImpl` vẫn được đăng ký.
 - **Kiểm chứng:** Đã chạy `.\mvnw.cmd -B test "-Dtest=MailHealthIndicatorDisabledTest,HealthControllerTest"` (3/3 qua, gồm 2 test mới) và `.\mvnw.cmd -B verify` tại `core-api/` (699/699 unit test qua, `BUILD SUCCESS`, JaCoCo phân tích 373 lớp); không gọi mạng thật trong test, không lưu thông tin bí mật trong mã nguồn hay nhật ký.
 - **Ranh giới:** Sửa trên nhánh `fix/disable-mail-health-indicator` và mở PR vào `main` theo ruleset của repository.
+
+## 2026-12-14 — Sửa lỗi 403 CSRF khi đăng ký tài khoản trên web và đồng bộ `authRequest` trên mobile
+
+- **Bối cảnh:** Người dùng gửi ảnh màn hình `https://unichat.id.vn/register` báo lỗi `"Bạn không có quyền thực hiện thao tác này."` (HTTP 403 từ `POST /api/v1/auth/register` trên nginx/Core API production). Đồng thời người dùng yêu cầu rà soát toàn bộ các URL/endpoint trên cả web và mobile xem có còn route nào dính lỗi tương tự không.
+- **Kết quả rà soát toàn repo:**
+  1. Trong `SecurityConfiguration`, CSRF chỉ bật ở `UNICHAT_SECURITY_PROFILE=production` cho các request thay đổi trạng thái dưới `/api/v1/auth/**` có `Origin` hoặc cookie `refresh_token`. Mọi API khác ngoài `/api/v1/auth/**` (chat AI, workspace, feed, work-chat, admin...) dùng Bearer JWT và không bị `CsrfFilter` chặn; `403` do `AccessDeniedHandler` mặc định trả về khi thiếu `X-XSRF-TOKEN`.
+  2. Trên web (`frontend/src/features/auth/api/auth-api.ts`), `login`, `logout`, `refresh`, `forgotPassword`, `resetPassword` đều đi qua `cookieRequest` (gọi `GET /api/v1/auth/csrf` trước ở production), riêng `authApi.register` vẫn gọi thẳng `fetchJson('/auth/register', ...)`.
+  3. Trên mobile (`mobile/src/features/auth/auth-api.ts`), `login`, `logout`, `refresh`, `forgotPassword`, `resetPassword` đều đi qua `authRequest` (`native-session.ts`), riêng `authApi.register` cũng gọi thẳng `fetchJson('/auth/register', ...)` — trên native vẫn qua vì không có header `Origin`, nhưng trên Expo Web production (`Platform.OS === 'web' && !__DEV__`) sẽ dính đúng lỗi 403 CSRF; đồng thời `authRequest` chưa hỗ trợ `extraHeaders` (cho `Idempotency-Key`) và chưa kiểm `if (csrf.token)` khi backend ở chế độ `local` trả `token: null`.
+- **Quyết định:**
+  1. Đổi `authApi.register` ở web sang `cookieRequest<UserResponse>('/auth/register', data)`.
+  2. Mở rộng `authRequest<T>(endpoint, body?, extraHeaders?)` trong `mobile/src/lib/native-session.ts` để giữ header bổ sung (`Idempotency-Key`), luôn xóa `X-Client-Type` khi chạy trên web, và chỉ gắn `csrf.headerName` khi `csrf.token` khác `null`; chuyển `mobile/src/features/auth/auth-api.ts` `register` sang dùng `authRequest`.
+  3. Bổ sung test đơn vị cho web (`frontend/src/features/auth/api/auth-api.test.ts`), mobile (`mobile/__tests__/features/auth/auth-api.test.ts`) và hợp đồng bảo mật trên `core-api` (`AccessSecurityChainTest#shouldRequireCsrfForBrowserRegisterButAllowNativeMobileInProduction`).
+- **Kiểm chứng:**
+  - `frontend`: `npm run lint` (`eslint . --max-warnings 0`), `npm run typecheck`, `npm test` (118 file / 846 tests qua, gồm 3 test mới trong `auth-api.test.ts`), `npm run build` thành công.
+  - `mobile`: `npm run lint:mobile`, `npm run typecheck:mobile`, `npm run test:mobile -- --runInBand` (85 suites / 631 tests qua, gồm 4 test mới trong `__tests__/features/auth/auth-api.test.ts`).
+  - `core-api`: `.\mvnw.cmd -B test "-Dtest=AccessSecurityChainTest"` (10/10 qua).
+- **Ranh giới:** Làm trên nhánh `fix/auth-register-csrf` từ `main` (`8142022`); chưa `git commit` và chưa `git push`, chờ người dùng duyệt.
