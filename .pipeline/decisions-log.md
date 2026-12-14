@@ -5249,3 +5249,9 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - Kiểm chứng: `tsc`, ESLint sạch, Vitest 817 test qua; bộ test provider ban đầu đỏ 10/14 trên code cũ. Chrome thật với WebRTC thật và server giả: 4 kịch bản qua, code cũ hỏng. Bản build đã sửa chạy với server thật: nối được, hai bên đều đóng, lịch sử ghi đúng. Chưa viết E2E Playwright trong repo, chưa thử qua hai mạng khác nhau.
 - Thấy nhưng chưa sửa: Core API chạy ở máy cá nhân dùng chung database làm `AbandonedCallSweeper` kết thúc nhầm cuộc gọi trên bản deploy; `docker-compose.yml` không truyền biến TURN vào Core API.
 - Ranh giới: Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push, chưa deploy. Chạy thử để lại vài bản ghi cuộc gọi giữa hai tài khoản thử.
+
+## 2026-12-14 — Web: khung thông báo dính vào thanh bên
+
+- **Nguyên nhân:** khoảng cách 12px được đo từ mép nút chuông, mà nút nằm trong đệm 10px của thanh bên, nên khung chỉ cách thanh bên 1px. Thanh bên luôn mở 260px khi khung mở, nên lần nào cũng dính.
+- **Quyết định:** đo từ mép thanh bên đang mở (`SIDEBAR_WIDTH + GAP`). Vị trí cố định, không chạy theo thanh bên lúc nó đang mở dần.
+- **Kiểm chứng:** E2E đo khoảng hở thật ở 768 và 1280px; test đỏ (1px) trên code cũ.

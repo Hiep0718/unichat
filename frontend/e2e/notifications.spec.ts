@@ -45,6 +45,23 @@ test('should lead from a notification to its post and count it read', async ({ p
   await expect(page.getByRole('button', { name: 'Thông báo (2 chưa đọc)' })).toBeVisible();
 });
 
+for (const width of [768, 1280]) {
+  test(`should stand clear of the open sidebar at ${width}px`, async ({ page }) => {
+    await installNotificationScenario(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const panel = await openOnDesktop(page, '/workspaces', width);
+    const sidebar = page.locator('.side-nav');
+    await expect(sidebar).toHaveCSS('width', '260px');
+
+    const edge = await sidebar.boundingBox();
+    const box = await panel.boundingBox();
+
+    expect((box?.x ?? 0) - ((edge?.x ?? 0) + (edge?.width ?? 0))).toBeGreaterThanOrEqual(12);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+    await shoot(page, `desktop-gap-${width}`);
+  });
+}
+
 test('should lead from one post straight to another', async ({ page }) => {
   await installNotificationScenario(page);
   const panel = await openOnDesktop(page);

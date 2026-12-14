@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 
 import type { CSSProperties, RefObject } from 'react';
 
-/** Width of the open sidebar: on a desktop the panel never covers it. */
+/** Width of the open sidebar, `--sidebar-width`: on a desktop the panel stands clear of it. */
 const SIDEBAR_WIDTH = 260;
 const DESKTOP_MIN_WIDTH = 768;
 const GAP = 12;
@@ -13,7 +13,7 @@ const MARGIN = 16;
 
 function positionBeside(anchor: HTMLElement): CSSProperties {
   const rect = anchor.getBoundingClientRect();
-  const minLeft = window.innerWidth >= DESKTOP_MIN_WIDTH ? SIDEBAR_WIDTH : MARGIN;
+  const minLeft = window.innerWidth >= DESKTOP_MIN_WIDTH ? SIDEBAR_WIDTH + GAP : MARGIN;
   return {
     position: 'fixed',
     left: `${Math.max(rect.right + GAP, minLeft)}px`,
