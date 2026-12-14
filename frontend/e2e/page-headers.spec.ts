@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-import { installPageHeaderScenario } from './fixtures/page-headers';
+import { WORKSPACE, installPageHeaderScenario } from './fixtures/page-headers';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -96,3 +96,65 @@ for (const width of [360, 1100, 1440]) {
     await shoot(page, `chat-found-${width}`);
   });
 }
+
+/** The parts of each post card's first lines that leave the card or cover each other. */
+function crowdedHeads(page: Page): Promise<string[]> {
+  return page.locator('.feed-card').evaluateAll((cards) => cards.flatMap((card) => {
+    const edge = card.getBoundingClientRect();
+    const parts = [...card.querySelectorAll('.group-mark, .feed-card__ws-name, .feed-card__pin, .feed-card__byline, .feed-card__status')]
+      .map((part) => ({ name: part.className, box: part.getBoundingClientRect() }));
+    const outside = parts.filter(({ box: b }) => b.width < 20 || b.left < edge.left || b.right > edge.right);
+    const covered = parts.filter(({ box: a }, index) => parts.slice(index + 1).some(({ box: b }) => (
+      a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)));
+    return [...outside, ...covered].map((part) => part.name);
+  }));
+}
+
+for (const width of [320, 360, 430, 600, 1280]) {
+  for (const [list, path] of [['feed', '/feed'], ['workspace', `/workspaces/${WORKSPACE}/discussions`]] as const) {
+    test(`should keep each ${list} card's names and status apart at ${width}px`, async ({ page }) => {
+      await open(page, path, width);
+      await expect(page.locator('.feed-card')).toHaveCount(12, { timeout: 15_000 });
+      await shoot(page, `cards-${list}-${width}`);
+
+      expect(await crowdedHeads(page)).toEqual([]);
+    });
+  }
+}
+
+for (const width of [360, 1280]) {
+  test(`should keep a Workspace's "Tạo bài viết" in reach while its posts scroll at ${width}px`, async ({ page }) => {
+    await open(page, `/workspaces/${WORKSPACE}/discussions`, width);
+    await expect(page.locator('.feed-card')).toHaveCount(12, { timeout: 15_000 });
+
+    await scrollTo(page, 900);
+    await expect.poll(() => scrolled(page)).toBeGreaterThan(600);
+    await shoot(page, `workspace-scrolled-${width}`);
+
+    await expect(page.getByRole('searchbox', { name: 'Tìm bài viết trong Workspace' })).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Tạo bài viết' }).click();
+    await expect(page.getByRole('heading', { name: /bài/i, level: 2 })).toBeVisible();
+  });
+}
+
+test('should open the Workspace menu above the pinned search row', async ({ page }) => {
+  // One column at this width, so the row runs under the menu.
+  await open(page, `/workspaces/${WORKSPACE}/discussions`, 1000);
+  await expect(page.locator('.feed-card')).toHaveCount(12, { timeout: 15_000 });
+  // Scrolled just far enough for the row to pin right under the menu button.
+  await page.locator('.disc-list__top').evaluate((row) => {
+    const main = row.closest('main');
+    const menu = document.querySelector('.group-page__menu-btn');
+    if (main && menu) main.scrollTop = menu.getBoundingClientRect().top - 4;
+  });
+
+  await page.getByRole('button', { name: 'Thêm tuỳ chọn' }).click();
+  await shoot(page, 'workspace-menu');
+
+  const topmost = await page.locator('.group-page__menu').evaluate((menu) => {
+    const { left, right, top, bottom } = menu.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].every((part) => menu.contains(
+      document.elementFromPoint((left + right) / 2, top + (bottom - top) * part)));
+  });
+  expect(topmost).toBe(true);
+});

@@ -32,6 +32,12 @@
   padding: 14px 18px 16px;
 }
 
+/* The header is its own layer, so its open menu could not rise above the post
+   tab's pinned search row (55) on its own. */
+.group-page__header--under-cover:has(.group-page__menu) {
+  z-index: 60;
+}
+
 .group-page__header--under-cover .group-page__identity {
   align-items: flex-end;
 }

@@ -216,6 +216,37 @@
   }
 }
 
+/* A phone has no room for the group, the byline and the status on one line:
+   the byline used to slide over the group's mark and push the status out of
+   the card. The group, or the pinned chip, keeps the first line with the
+   status and the byline takes the second. With neither, one line is enough
+   once the byline may wrap. */
+@media (max-width: 560px) {
+  .feed-card__head {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .feed-card__ws {
+    flex: 1;
+  }
+
+  .feed-card__byline {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .feed-card__kind {
+    white-space: nowrap;
+  }
+
+  .feed-card__ws ~ .feed-card__byline,
+  .feed-card__pin ~ .feed-card__byline {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 /* ── Pinned (group list only) ───────────────────────────── */
 
 /* No border of its own. It used to carry a 3px left border in

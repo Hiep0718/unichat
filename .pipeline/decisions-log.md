@@ -5306,3 +5306,12 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   4. Hàm bỏ dấu tiếng Việt của lịch sử trợ lý AI chuyển sang `lib/search-text.ts` để dùng chung.
 - **Kiểm chứng:** `e2e/page-headers.spec.ts` cuộn thật và bấm nút ở 360, 820, 1100 và 1440px; xem ảnh chụp ở chế độ sáng và tối.
 - **Còn lại:** 14 test E2E cũ không qua (`evidence-rail`, `font-loading`, `hive-flow`, `homepage`, `loading-flow`). Chúng chờ chữ và thành phần đã đổi từ trước, không do thay đổi này: `hive-flow` và `loading-flow` cũng hỏng trên commit `da348e2`, các file còn lại tìm nội dung không còn trong `src` của commit đó.
+
+## 2026-12-14 — Web: ghim nút tạo bài trong Workspace, thẻ bài viết trên điện thoại
+
+- **Vấn đề:** tab Bài viết của Workspace cũng làm trôi nút "Tạo bài viết" khi cuộn. Ở cỡ điện thoại, dòng đầu thẻ bài viết chật nên tên tác giả đè lên ảnh Workspace và nhãn trạng thái lòi ra ngoài thẻ. Người dùng duyệt sửa cả hai.
+- **Quyết định:**
+  1. Chỉ ghim hàng tìm kiếm và nút tạo bài; bộ lọc và sắp xếp vẫn cuộn đi để chừa chỗ đọc.
+  2. Menu "…" của Workspace được nâng lên trên hàng ghim khi đang mở, vì hai thứ chồng nhau khi trang còn một cột.
+  3. Từ 560px trở xuống, tác giả và thời gian xuống dòng riêng. Bảng tin và Workspace dùng chung thẻ này nên chỉ sửa một chỗ.
+- **Kiểm chứng:** `e2e/page-headers.spec.ts` đo thẻ ở 320, 360, 430, 600 và 1280px, cuộn và bấm nút thật; bỏ phần sửa thì các test tương ứng đỏ.

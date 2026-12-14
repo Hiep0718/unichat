@@ -26,6 +26,8 @@
 
 ### Changed
 
+- A Workspace's Bài viết tab keeps its search box and "Tạo bài viết" in view while its posts scroll, like Bảng tin.
+- Post cards fit a phone on the web. The author's name covered the Workspace's mark and the status ran out of the card; the author and time now take their own line.
 - "Tạo bài viết" and the search box stay in view while the web Bảng tin scrolls. The search box moved into the title band, over the posts it searches, and the band sticks to the top; on a phone the title scrolls away and the button shrinks to its icon. A search started halfway down shows its first result.
 - The web Tin nhắn page has no title band. The title and both "new" buttons sit above the conversation list, so the thread is taller, and a new search box there finds conversations by name or by someone in them, with or without accents. The list now loads every conversation; it used to stop at the 20 most recent.
 - Hanging up always ends the call for the other person at once. When the call had already been closed on the server, `POST /calls/{id}/end` answered 409 and told nobody, so the other side kept talking to a dead line for about 20 seconds; `/end` and `/failed` now answer 200 and tell them. Such calls were closed by a second Core API on the same database, whose sweep took people connected elsewhere for gone; it now judges only people who were connected to it during the call.
