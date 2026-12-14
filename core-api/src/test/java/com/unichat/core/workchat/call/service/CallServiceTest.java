@@ -159,6 +159,24 @@ class CallServiceTest {
         assertEquals(HIGH, sent.getValue().recipientId());
     }
 
+    @Test
+    void shouldTellTheOtherSideToStopEvenWhenTheCallWasAlreadyClosed() {
+        // Closed by a sweep neither browser heard about: the two are still
+        // talking, and one of them hangs up.
+        Call closed = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        closed.answer(java.time.Instant.now());
+        closed.finish(CallEndReason.CONNECTION_FAILED, java.time.Instant.now());
+        java.time.Instant endedAt = closed.getEndedAt();
+        when(callRepository.findById(closed.getId())).thenReturn(java.util.Optional.of(closed));
+
+        service.hangUp(HIGH, closed.getId());
+
+        verify(events).publishEvent(new CallChangedEvent(LOW, closed));
+        // What was recorded stands; only the news was missing.
+        assertEquals(CallEndReason.CONNECTION_FAILED, closed.getEndReason());
+        assertEquals(endedAt, closed.getEndedAt());
+    }
+
     @ParameterizedTest
     @EnumSource(value = CallEndReason.class, names = {"HUNG_UP", "DECLINED", "CONNECTION_FAILED"})
     void shouldTellBothTheirConversationListChangedOnceTheCallIsOver(CallEndReason reason) {

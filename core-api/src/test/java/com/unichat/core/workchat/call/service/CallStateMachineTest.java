@@ -71,11 +71,13 @@ class CallStateMachineTest {
     }
 
     @Test
-    void shouldRefuseToHangUpACallThatIsAlreadyOver() {
+    void shouldLetEitherSideHangUpACallThatIsAlreadyOverButNobodyElse() {
+        // It may have been closed without one of them hearing of it.
         Call finished = active();
         finished.finish(CallEndReason.HUNG_UP, NOW.plusSeconds(30));
 
-        assertThrows(ConflictError.class, () -> machine.requireCanHangUp(finished, CALLER));
+        assertDoesNotThrow(() -> machine.requireCanHangUp(finished, CALLER));
+        assertThrows(AuthorizationError.class, () -> machine.requireCanHangUp(finished, STRANGER));
     }
 
     @Test

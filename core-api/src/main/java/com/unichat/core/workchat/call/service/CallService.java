@@ -124,11 +124,7 @@ public class CallService {
      * already knows, and sending it back would race with their own teardown.
      */
     public Call hangUp(UUID actorId, UUID callId) {
-        Call call = require(callId);
-        stateMachine.requireCanHangUp(call, actorId);
-
-        finish(call, CallEndReason.HUNG_UP, Instant.now(), call.otherParty(actorId));
-        return call;
+        return endFor(actorId, callId, CallEndReason.HUNG_UP);
     }
 
     /**
@@ -139,11 +135,7 @@ public class CallService {
      * passes through this server.
      */
     public Call reportFailed(UUID actorId, UUID callId) {
-        Call call = require(callId);
-        stateMachine.requireCanHangUp(call, actorId);
-
-        finish(call, CallEndReason.CONNECTION_FAILED, Instant.now(), call.otherParty(actorId));
-        return call;
+        return endFor(actorId, callId, CallEndReason.CONNECTION_FAILED);
     }
 
     /** One conversation's calls, newest first, for the history panel. */
@@ -182,6 +174,27 @@ public class CallService {
     private Call require(UUID callId) {
         return callRepository.findById(callId)
                 .orElseThrow(() -> new NotFoundError("Không tìm thấy cuộc gọi"));
+    }
+
+    /**
+     * Ends a call on behalf of one side, and tells the other.
+     *
+     * <p>The other is told even when the call is already closed. A sweep can
+     * close a call without either browser hearing of it, and the two go on
+     * talking; refusing here left the one who did not hang up on a dead line
+     * until their connection timed out. What was recorded stays as it was.
+     */
+    private Call endFor(UUID actorId, UUID callId, CallEndReason reason) {
+        Call call = require(callId);
+        stateMachine.requireCanHangUp(call, actorId);
+
+        UUID other = call.otherParty(actorId);
+        if (call.getStatus().isLive()) {
+            finish(call, reason, Instant.now(), other);
+        } else {
+            publishTo(other, call);
+        }
+        return call;
     }
 
     /**

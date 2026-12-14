@@ -58,8 +58,8 @@ class AbandonedCallSweeperTest {
     @Test
     void shouldEndACallBothPeopleWalkedAwayFrom() {
         // Arrange: both closed their tabs during the call.
-        when(presence.isGoneFor(caller, GRACE)).thenReturn(true);
-        when(presence.isGoneFor(callee, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), caller, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), callee, GRACE)).thenReturn(true);
 
         // Act
         sweeper.sweep();
@@ -72,8 +72,8 @@ class AbandonedCallSweeperTest {
     @Test
     void shouldEndACallOneSideLeftAndTellTheOther() {
         // Arrange
-        when(presence.isGoneFor(caller, GRACE)).thenReturn(true);
-        when(presence.isGoneFor(callee, GRACE)).thenReturn(false);
+        when(presence.hasLeftSince(call.getStartedAt(), caller, GRACE)).thenReturn(true);
+        when(presence.hasLeftSince(call.getStartedAt(), callee, GRACE)).thenReturn(false);
 
         // Act
         sweeper.sweep();
@@ -89,7 +89,7 @@ class AbandonedCallSweeperTest {
     @Test
     void shouldLeaveACallAloneWhileBothAreStillConnected() {
         // Arrange
-        when(presence.isGoneFor(any(), eq(GRACE))).thenReturn(false);
+        when(presence.hasLeftSince(any(), any(), eq(GRACE))).thenReturn(false);
 
         // Act
         sweeper.sweep();

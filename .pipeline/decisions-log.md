@@ -5286,3 +5286,12 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - **Nguyên nhân:** mục của thanh bên đặt `overflow: hidden`, còn chấm đỏ nhô lên trên mép nút nên bị xén; viền của chấm lấy màu nền trang thay vì màu thanh bên.
 - **Quyết định:** chỉ nút chuông được để tràn, các mục khác giữ nguyên; viền lấy màu thanh bên, hoặc màu rê chuột khi đang rê. Nhãn chữ tự cắt riêng nên không bị tràn.
 - **Kiểm chứng:** E2E đo chấm "9+" không bị phần tử cha nào xén, lúc thanh bên đóng và mở; đỏ trên code cũ.
+
+## 2026-12-14 — B kết thúc mà A vẫn gọi
+
+- **Nguyên nhân:** người dùng chạy Core API local trên cùng cơ sở dữ liệu với bản deploy. `AbandonedCallSweeper` của bản deploy không thấy hai người online nên đóng cuộc gọi sau 3–4 giây. B bấm kết thúc thì nhận 409 và A không được báo. Tái hiện được trên local: cơ sở dữ liệu ghi `CONNECTION_FAILED` ở giây thứ 3, A chạy thêm khoảng 20 giây sau khi B cúp.
+- **Quyết định:**
+  1. `/end` và `/failed` trên cuộc gọi đã đóng trả 200, giữ nguyên kết quả đã ghi và báo lại cho bên kia. Vẫn chỉ hai người trong cuộc gọi mới được làm.
+  2. `PresenceTracker.hasLeftSince` thay `isGoneFor`: chỉ người đã kết nối tới tiến trình này trong lúc gọi rồi rời đi mới tính là bỏ đi. Không dùng kho presence chung vì chưa cần ở quy mô này.
+- **Kiểm chứng:** Core API 697 test qua. Dựng hai Core API trên một PostgreSQL 17 tạm, gọi bằng Chrome thật: cuộc gọi 45 giây không bị đóng nhầm, A tắt sau 0,1 giây khi B cúp, danh sách trò chuyện hai bên tự cập nhật; đóng cuộc gọi thẳng trong cơ sở dữ liệu rồi B cúp thì A cũng tắt sau 0,1 giây; B đóng hẳn trình duyệt thì A tự tắt sau khoảng 18 giây. Đã xóa môi trường tạm.
+- **Còn lại:** bản deploy vẫn chạy code cũ, nên tới khi deploy nó vẫn ghi cuộc gọi local thành lỗi kết nối. Thử nghiệm để lại một cuộc gọi trong dữ liệu dùng chung (14/12 15:31).

@@ -35,8 +35,11 @@ import com.unichat.core.workchat.ws.PresenceTracker;
  * carries on.
  *
  * <p>Relies on {@link PresenceTracker}, which sees only this instance's
- * connections. With more than one Core API instance a person connected to
- * another one would look gone here; presence would have to be shared first.
+ * connections. Two instances can share a database, such as a developer's
+ * machine and the deployed server, and one must not end the other's calls: so
+ * only someone who was connected here during the call, and left, counts as
+ * gone. The exception is a call already open when this process started, which
+ * is taken to be left over from the previous one.
  */
 @Service
 public class AbandonedCallSweeper {
@@ -69,8 +72,8 @@ public class AbandonedCallSweeper {
     @Transactional
     public void sweep() {
         List<Call> abandoned = callRepository.findActive().stream()
-                .filter(call -> presence.isGoneFor(call.getCallerId(), grace)
-                        || presence.isGoneFor(call.getCalleeId(), grace))
+                .filter(call -> call.participants().stream()
+                        .anyMatch(person -> presence.hasLeftSince(call.getStartedAt(), person, grace)))
                 .toList();
         if (abandoned.isEmpty()) return;
 

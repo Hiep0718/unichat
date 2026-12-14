@@ -308,9 +308,17 @@ lời, và cuộc gọi không nối được sau 30 giây sẽ tự kết thúc
 của người bấm đã tự biết. Frontend lại chờ server báo. Giờ trình duyệt tự đóng ngay rồi
 mới báo server; lỗi 409 nghĩa là cuộc gọi đã kết thúc sẵn nên không báo lỗi.
 
-**Lưu ý khi chạy thử:** `PresenceTracker` nằm trong RAM của từng tiến trình. Nếu một Core
-API khác (ví dụ trên máy cá nhân) dùng chung database, `AbandonedCallSweeper` của nó không
-thấy ai online và sẽ đánh dấu cuộc gọi đang chạy là `CONNECTION_FAILED`.
+**Bên kia kết thúc mà bên này vẫn gọi.** `PresenceTracker` nằm trong RAM của từng tiến
+trình. Khi hai Core API dùng chung database (bản deploy và máy cá nhân), máy này không thấy
+hai người đang gọi qua máy kia, tưởng họ đã bỏ đi và `AbandonedCallSweeper` đóng cuộc gọi
+sau vài giây. Âm thanh đi thẳng giữa hai trình duyệt nên vẫn nghe bình thường; tới khi B bấm
+Kết thúc, server trả 409 "đã kết thúc" và không báo cho A, nên A chờ tới lúc WebRTC tự đứt,
+khoảng 20 giây. Đã sửa hai chỗ:
+
+- `/end` và `/failed` luôn báo cho bên kia, kể cả khi cuộc gọi đã bị đóng trong database.
+- `AbandonedCallSweeper` chỉ đóng cuộc gọi của người **đã kết nối tới chính nó** trong lúc
+  gọi rồi rời đi. Ngoại lệ: cuộc gọi có từ trước khi tiến trình khởi động được coi là còn
+  sót lại, nên đừng khởi động thêm một Core API vào database đang có người gọi.
 
 ---
 

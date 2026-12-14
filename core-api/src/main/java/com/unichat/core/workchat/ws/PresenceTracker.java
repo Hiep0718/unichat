@@ -78,18 +78,25 @@ public class PresenceTracker {
     }
 
     /**
-     * Whether this person has had no connection for at least {@code grace}.
+     * Whether this person was connected here after {@code moment}, left, and
+     * has been away for at least {@code grace}.
+     *
+     * <p>Someone already absent at that moment is not judged: whatever they
+     * have been doing since, they do it through another instance, and this one
+     * has nothing to say about it. Anyone this
+     * process has never seen counts as having left when it started, so a call
+     * open across a restart is still judged.
      *
      * <p>A grace period rather than "offline right now": the signalling socket
      * can drop for a few seconds while a call's audio, which flows directly
      * between the two browsers, carries on.
      */
-    public boolean isGoneFor(UUID userId, Duration grace) {
+    public boolean hasLeftSince(Instant moment, UUID userId, Duration grace) {
         if (isOnline(userId)) {
             return false;
         }
         Instant since = offlineSince.getOrDefault(userId, startedAt);
-        return !since.plus(grace).isAfter(Instant.now(clock));
+        return !since.isBefore(moment) && !since.plus(grace).isAfter(Instant.now(clock));
     }
 
     /** Whether this person has at least one live connection. */

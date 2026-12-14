@@ -26,6 +26,7 @@
 
 ### Changed
 
+- Hanging up always ends the call for the other person at once. When the call had already been closed on the server, `POST /calls/{id}/end` answered 409 and told nobody, so the other side kept talking to a dead line for about 20 seconds; `/end` and `/failed` now answer 200 and tell them. Such calls were closed by a second Core API on the same database, whose sweep took people connected elsewhere for gone; it now judges only people who were connected to it during the call.
 - The unread number on the web sidebar's bell is shown whole. The bell button cut off its top edge, and its ring was page-white on the dark sidebar.
 - Calls count as activity in the Tin nhắn list on the web and the mobile app. A conversation moves to the top when a call in it ends, and its row shows the call ("Cuộc gọi nhỡ") and its time until someone writes again. Only messages counted before, so a row could show a message from weeks ago after a call made today. Conversation rows gained `lastCall`; both sides of a call are told to reload the list through `/user/queue/conversations`. No migration.
 - Calls in a web conversation show the day as well as the time ("Hôm nay, 14:28", "Hôm qua, 23:55", "30/10/2026, 23:55"). They showed only the time, so calls from different days could not be told apart.
