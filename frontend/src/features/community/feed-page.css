@@ -7,7 +7,9 @@
   /* Shared with the title band, which spans the gutter and the same columns. */
   --feed-gutter: 24px;
   --feed-header-pad: 28px;
-  --feed-columns: 212px minmax(0, 1fr) 292px;
+  /* The side columns take most of what a wide screen adds, so a line of a
+     post stays short enough to read. Below about 1400px they are as before. */
+  --feed-columns: clamp(212px, 14vw, 240px) minmax(0, 1fr) clamp(292px, 21vw, 360px);
   /* What the stuck band covers: 12px, its 44px row, 16px. */
   --feed-header-height: 72px;
 

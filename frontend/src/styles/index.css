@@ -367,10 +367,14 @@
   --font-page-title: 700 24px/32px var(--font-family);
   --letter-spacing-page-title: -0.01em;
 
-  /* Khung chung của các trang cấp một (Bảng tin, Tin nhắn, Tài khoản): rộng
-     tối đa bấy nhiêu, căn giữa, nội dung bám mép trái của khung. Nhờ vậy
-     tiêu đề đứng yên một chỗ khi chuyển tab. */
-  --page-max: 1360px;
+  /* Khung chung của các trang cấp một (Bảng tin, Workspace, Tin nhắn, Tài
+     khoản): rộng tối đa bấy nhiêu, căn giữa, nội dung bám mép trái của khung.
+     Nhờ vậy mép nội dung đứng yên một chỗ khi chuyển tab.
+
+     1520px để màn 1700px chỉ còn trống khoảng 50px mỗi bên. Không tràn hết
+     màn hình: chữ dài quá thì mắt lạc khi xuống dòng, nên phần rộng thêm dành
+     cho cột bên, khung chat và thẻ, không dành cho dòng chữ. */
+  --page-max: 1520px;
 
   /* ---------- Nút: một quy ước cho cả ứng dụng ----------
      Trước đây mỗi màn tự đặt nút chính: nửa số nút tô màu nhấn, nửa còn

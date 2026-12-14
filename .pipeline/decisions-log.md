@@ -5325,3 +5325,16 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   3. Khám phá lọc ở máy chủ bằng `?topic=`, một hàng cuộn ngang thay cho nút "Thêm" của web. Danh sách Khám phá chuyển sang React Query.
   4. Sửa chủ đề của Workspace có sẵn vẫn chỉ làm trên web, vì mobile chưa có màn cài đặt Workspace.
 - **Kiểm chứng:** mobile Jest 627 test qua, `tsc` và ESLint sạch; xem bản dựng web của app ở 320 và 390px với dữ liệu giả. Chưa chạy trên điện thoại thật.
+
+## 2026-12-14 — Web: mở rộng bốn trang trên màn hình rộng
+
+- Bối cảnh: Người dùng thấy Bảng tin, Tin nhắn và Workspace trống nhiều ở hai bên, duyệt bảng: ba trang chính lên 1520px, bên trong Workspace lên 1280px. Xem bản 1280px xong, người dùng thấy bên trong Workspace vẫn chưa giãn và thẻ "Truy cập nhanh" hơi to, nên sửa tiếp.
+- Quyết định:
+  1. Đổi `--page-max` từ 1360px thành 1520px và cho danh sách Workspace cùng các tab bên trong Workspace dùng khung này. Giữ nguyên `--container-max` (1280px) vì trang giới thiệu, chân trang và thanh trên cùng cũng dùng nó.
+  2. Lề hai bên của danh sách Workspace là 24px từ 861px trở lên, để mép nội dung trùng với Bảng tin và Tin nhắn.
+  3. Hai cột bên của Bảng tin, cột phải của tab Bài viết và tab Giới thiệu giãn theo bề rộng màn hình (tối đa 360px). Dòng chữ trong thẻ bài viết và phần Mô tả không dài quá 860px. Ảnh bìa cao tối đa 256px để không bị cắt thành dải mỏng.
+  4. "Truy cập nhanh" cố định ba cột từ 1100px vì luôn có tối đa ba thẻ, và cao 240px (trước đó tới 340px trên màn rộng); "Tất cả Workspace" giữ bốn cột theo mockup; Khám phá lên bốn cột từ 1600px.
+  5. Dòng "N bài tuần này" trên ảnh dùng màu mới `--tren-anh-tot`, vì `--ws-ok-ink` là xanh đậm ở giao diện sáng, không đọc được trên ảnh tối. Dạng danh sách (nền sáng) vẫn dùng màu cũ.
+  6. Trang Tài khoản giữ bề rộng 1080px, mép trái dịch theo khung chung. Trang chi tiết bài viết và lịch sử hỏi đáp không nằm trong bảng nên không đổi.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 837/837; Playwright 76/76 ở bảy tệp liên quan, gồm 15 ca mới trong `e2e/page-widths.spec.ts` (mép bốn trang trùng nhau, hàng thẻ kín, dòng chữ không quá 860px, thẻ truy cập nhanh không cao hơn thẻ thường, màu dòng hoạt động, không tràn ngang ở 1280, 1440, 1700, 1920px). Đã xem ảnh chụp giao diện sáng và tối bằng dữ liệu giả.
+- Ranh giới: Chỉ CSS, test và tài liệu. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.

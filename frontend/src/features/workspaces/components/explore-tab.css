@@ -38,6 +38,13 @@
   }
 }
 
+/* As many as the "Của tôi" grid, so a card keeps its size between the tabs. */
+@media (min-width: 1600px) {
+  .explore-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 .explore-grid--list {
   grid-template-columns: 1fr !important;
 }

@@ -144,6 +144,8 @@
 .feed-card__preview {
   display: -webkit-box;
   overflow: hidden;
+  /* The card may be wider than a line of text should be. */
+  max-width: 860px;
   margin: 0;
   color: var(--ws-ink-soft);
   font: var(--font-body-md);

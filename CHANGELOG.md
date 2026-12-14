@@ -26,6 +26,7 @@
 
 ### Changed
 
+- The main web pages use more of a wide screen. Bảng tin, Tin nhắn, the Workspace list and the tabs inside a Workspace share one 1520px frame (they were 1360px, 1280px and 1100px), so their edges line up. Side columns, the chat thread and cards take most of the room, and text in a card stays under 860px a line. Khám phá shows four cards a row from 1600px, and the quick-access cards are 240px tall so the full list stays in view.
 - The mobile app shows what a Workspace is about, as the web does. Cards carry up to two topic chips, the Giới thiệu tab names topics in Vietnamese instead of by their stored code ("DATABASE"), and Khám phá has a row of topics to filter by. A failed Khám phá request is now reported; it used to look like there were no public Workspaces.
 - The mobile sign-in email field reads "Nhập địa chỉ email", the web's wording.
 - A Workspace's Bài viết tab keeps its search box and "Tạo bài viết" in view while its posts scroll, like Bảng tin.

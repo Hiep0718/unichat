@@ -3,7 +3,8 @@
    is read, and 168px gave it less height than the identity row below it. */
 .cover-banner {
   position: relative;
-  height: 220px;
+  /* Grows on wide screens, where 220px would crop the picture to a strip. */
+  height: clamp(220px, 15vw, 256px);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   overflow: hidden;
 }

@@ -3,7 +3,9 @@
    ========================================================================== */
 
 .group-page {
-  max-width: 1100px;
+  /* The shared page frame plus this page's own padding, so opening a Workspace
+     from the list keeps the same edges. */
+  max-width: calc(var(--page-max) + 48px);
   margin: 0 auto;
   padding: 20px 24px 40px;
 }

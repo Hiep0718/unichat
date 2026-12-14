@@ -12,6 +12,17 @@ const WORKSPACE_DETAILS: WorkspaceDto = {
   faces: [], hasCover: false, topics: [], createdAt: '', updatedAt: '',
 };
 
+/** Enough cards to fill two rows of the widest grid. */
+const WORKSPACES = {
+  content: ['Cơ sở dữ liệu', 'Nhập môn công nghệ phần mềm và quản lý dự án', 'Mạng máy tính', 'Hệ điều hành',
+    'Trí tuệ nhân tạo', 'Giải tích 1', 'Xác suất thống kê', 'Triết học'].map((name, index) => ({
+    ...WORKSPACE_DETAILS, name, id: `44444444-4444-4444-8444-44444444444${index}`,
+    description: 'Tài liệu và câu hỏi ôn tập của lớp.', documentCount: index,
+    createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+  })),
+  number: 0, size: 100, totalElements: 8, totalPages: 1,
+};
+
 /** The third post has the long names that crowd a narrow card; the first is pinned. */
 function feedPost(index: number): Record<string, unknown> {
   return {
@@ -49,6 +60,8 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   '/notifications': [],
   '/notifications/unread-count': { unreadCount: 0 },
   '/feed': POSTS,
+  '/workspaces': WORKSPACES,
+  '/workspaces/explore': WORKSPACES,
   [`/workspaces/${WORKSPACE}`]: WORKSPACE_DETAILS,
   [`/workspaces/${WORKSPACE}/discussions`]: POSTS,
   '/workspaces/topics': [],
