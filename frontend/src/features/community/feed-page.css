@@ -6,12 +6,13 @@
 .feed-page {
   /* Shared with the title band, which spans the gutter and the same columns. */
   --feed-gutter: 24px;
-  --feed-header-pad: 28px;
+  --feed-header-pad: 20px;
   /* The side columns take most of what a wide screen adds, so a line of a
      post stays short enough to read. Below about 1400px they are as before. */
   --feed-columns: clamp(212px, 14vw, 240px) minmax(0, 1fr) clamp(292px, 21vw, 360px);
-  /* What the stuck band covers: 12px, its 44px row, 16px. */
-  --feed-header-height: 72px;
+  /* The band: its top padding, the 44px row, 16px. The side columns stick at
+     exactly this, where they also rest, so nothing up there moves on scroll. */
+  --feed-header-height: 80px;
 
   min-height: 100%;
   padding: 0 var(--feed-gutter) 48px;
@@ -270,6 +271,7 @@
   .feed-page {
     --feed-gutter: 14px;
     --feed-header-pad: 16px;
+    /* What is left of the band once the title has scrolled away. */
     --feed-header-height: 68px;
     --feed-columns: minmax(0, 1fr);
 

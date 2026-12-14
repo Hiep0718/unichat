@@ -3,8 +3,9 @@
 
 .feed-header {
   position: sticky;
-  /* The resting top padding scrolls away; 12px of it stays. */
-  top: calc(12px - var(--feed-header-pad));
+  /* Stuck where it rests. It used to give up 16px of padding first, and that
+     read as a twitch at the start and the end of every scroll. */
+  top: 0;
   /* Above the menus a post card opens (50), below every dialog. */
   z-index: 55;
   margin: 0 calc(-1 * var(--feed-gutter));

@@ -54,8 +54,10 @@
   margin-top: 8px;
 }
 
+/* One height from the placeholder to the loaded picture. Without it the card
+   collapsed and grew again as it was scrolled to, moving the posts below. */
 .post-attachments__preview .post-attachments__image {
-  max-height: 220px;
+  height: 220px;
 }
 
 .post-attachments__more {

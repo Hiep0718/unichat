@@ -5364,3 +5364,18 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   2. Hook mới `use-thread-scroll.ts`: mở là ở cuối và giữ ở cuối khi cuộc gọi, ảnh về sau; người đọc đã cuộn lên thì tin của người khác không kéo họ xuống; tin do chính họ gửi thì có; tải tin cũ hơn giữ nguyên chỗ đang đọc. Dùng lại `isNearBottom` của Trợ lý AI.
 - Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843 (6 ca mới); Playwright 89/89 ở chín tệp liên quan, gồm 2 ca mới trong `e2e/work-chat-thread.spec.ts`; cả hai trượt trên mã cũ (khung nhập 818px trong ô 1164px).
 - Ranh giới: Chỉ web. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: Bảng tin cuộn bị khựng
+
+- Bối cảnh: Người dùng báo kéo cuộn Bảng tin hơi khựng, rồi nói rõ là dải tiêu đề cùng hai cột bên nhích lên nhích xuống.
+- Nguyên nhân người dùng thấy: dải tiêu đề chỉ dính lại sau khi bỏ bớt 16px lề trên, và hai cột bên dính theo cùng mốc, nên cả ba dịch 16px ở đầu và cuối mỗi lượt cuộn.
+- Hai nguyên nhân khác tìm được khi đo bằng trace (cuộn 4000px ở 1700px):
+  - Viền thẻ bài viết mờ dần khi rê chuột (`transition: box-shadow`). Cuộn thì thẻ nào cũng lướt qua con trỏ, nên trình duyệt vẽ lại cả cột ở gần như mọi khung hình (khoảng 320 lần vẽ; tắt phản ứng với chuột thì còn 0).
+  - Ảnh xem trước dùng `loading="lazy"` mà không có chiều cao: ô chờ 200px, ảnh về thì co lại, cuộn tới gần mới bung ra. Trang dài thêm 218px mỗi ảnh ngay lúc đang cuộn.
+- Quyết định:
+  1. Viền thẻ hiện ngay, không chuyển động.
+  2. Ảnh xem trước cao cố định 220px từ ô chờ tới ảnh thật; bỏ `lazy` (dữ liệu đã tải sẵn dưới dạng blob nên không tiết kiệm gì) và thêm `decoding="async"`.
+  3. Dải tiêu đề dính ngay tại chỗ nó nằm (`top: 0`), lề trên 20px thay vì 28px, cao 80px; hai cột bên dính đúng ở 80px. Từ 860px trở xuống giữ như cũ: tiêu đề vẫn cuộn đi để nhường chỗ.
+- Đã thử và không đổi vì không có tác dụng: nền đặc cho vùng cuộn, `will-change`, bỏ các khối dính (`sticky`).
+- Kiểm chứng: cùng phép đo, số lần vẽ còn 46 và chiều cao trang không đổi. `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 87/87 ở bảy tệp liên quan, gồm 5 ca mới trong `e2e/feed-scroll.spec.ts`, cả năm trượt trên mã cũ. Đo với dữ liệu giả, chưa đo trên Bảng tin thật của người dùng.
+- Ranh giới: Chỉ web. Commit, push lên `feat/knowledge-gap-escalation` và mở pull request vào `main` theo yêu cầu người dùng; chưa merge.

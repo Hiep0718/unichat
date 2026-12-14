@@ -55,6 +55,8 @@
 
 ### Fixed
 
+- The title band and side columns of the web Bảng tin stay put while the posts scroll. They used to move 16px before sticking, a twitch at the start and end of every scroll.
+- The web Bảng tin and a Workspace's posts scroll smoothly. The ring around a card faded in as the pointer passed over it, repainting the whole column on each frame, and a post's picture had no size until it was scrolled to, so the page grew under the reader. The ring now appears at once and the picture keeps its 220px from the start.
 - A conversation in the web Tin nhắn opens on its newest message or call. It used to open at the top of the loaded messages. It stays at the end while calls and pictures finish loading; scrolling up holds the reader's place when messages arrive or older ones load, and sending a message returns to the end.
 - The message box in the web Tin nhắn fills the thread after a visit to Trợ lý AI. Both question boxes used the same CSS class, so the assistant's 820px limit and card border carried over. The history page's list classes were renamed for the same reason.
 - On a web post card narrowed by the open sidebar, a long author name no longer covers the Workspace's mark or pushes the status out of the card.
