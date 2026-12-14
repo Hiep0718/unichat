@@ -5428,3 +5428,9 @@ Người dùng báo: bấm bình luận ở Bảng tin thì hộp bài tải lâ
 - Không đổi máy chủ.
 
 Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-14 — Web: ô tạo Workspace ở dạng danh sách
+
+Ô "Tạo Workspace mới" giữ tỉ lệ 16:11 của thẻ dạng lưới, nên ở dạng danh sách nó rộng hết hàng và cao hơn 1000px. Ở dạng danh sách ô này giờ là một hàng 66px, bằng hàng Workspace, dấu cộng và chữ nằm ngang. Dạng lưới giữ nguyên.
+
+Người dùng đã duyệt commit và push nhánh.

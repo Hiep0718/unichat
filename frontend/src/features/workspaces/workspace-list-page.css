@@ -469,6 +469,19 @@
   background: var(--nhan-nhat);
 }
 
+/* Dạng danh sách: một hàng cao bằng hàng nhóm. Giữ tỉ lệ 16:11 ở đây thì ô
+   rộng hết trang sẽ cao hơn cả màn hình. */
+.workspace-grid--list .workspace-new-tile {
+  flex-direction: row;
+  aspect-ratio: auto;
+  height: 66px;
+}
+
+.workspace-grid--list .workspace-new-tile__plus {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-new-tile {
     transition: none;

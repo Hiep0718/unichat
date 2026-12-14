@@ -59,6 +59,7 @@
 
 ### Fixed
 
+- "Tạo Workspace mới" is a row like the others in the web Workspace list. It kept the proportions of a grid card there, which at full width made it taller than the screen.
 - A comment sent before the others had finished loading no longer disappears from the open post.
 - Answering or declining a call stops it in the same person's other tabs and devices. `/user/queue/calls` told only the caller, so the others went on showing the incoming call.
 - The title band and side columns of the web Bảng tin stay put while the posts scroll. They used to move 16px before sticking, a twitch at the start and end of every scroll.
