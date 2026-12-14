@@ -5255,3 +5255,13 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
 - **Nguyên nhân:** khoảng cách 12px được đo từ mép nút chuông, mà nút nằm trong đệm 10px của thanh bên, nên khung chỉ cách thanh bên 1px. Thanh bên luôn mở 260px khi khung mở, nên lần nào cũng dính.
 - **Quyết định:** đo từ mép thanh bên đang mở (`SIDEBAR_WIDTH + GAP`). Vị trí cố định, không chạy theo thanh bên lúc nó đang mở dần.
 - **Kiểm chứng:** E2E đo khoảng hở thật ở 768 và 1280px; test đỏ (1px) trên code cũ.
+
+## 2026-12-14 — Thông báo trích nội dung bình luận
+
+- **Bối cảnh:** tài khoản trong ảnh của người dùng có 10/11 thông báo về cùng một bài, nên nêu tên người và tên bài vẫn chưa đủ để phân biệt. Người dùng duyệt việc thêm dòng trích.
+- **Quyết định:**
+  1. Core API trả `replyExcerpt`, tra lúc đọc như các trường khác: không migration, thông báo cũ cũng có, và đi qua đúng phép kiểm quyền của tiêu đề bài. Bình luận chỉ được trích khi thuộc đúng bài đã kiểm quyền.
+  2. Bỏ cú pháp Markdown và cắt 140 ký tự ở máy chủ (`CommentExcerpt`), để web và mobile hiện giống nhau và không phải tải cả câu trả lời dài. Nội dung bình luận không ghi vào log.
+  3. Web và mobile hiện tối đa hai dòng, là văn bản thuần, không dựng Markdown hay HTML. Máy chủ cũ không gửi trường này thì bỏ qua dòng trích.
+- **Kiểm chứng:** Core API 683 test qua; `NotificationPostgresIT` chưa chạy bằng Testcontainers vì Docker tắt, bản sao tạm của nó qua 6/6 trên PostgreSQL 17 dùng một lần với đủ migration rồi đã xóa. Web: `tsc`, ESLint sạch, Vitest và 14 E2E thông báo qua (gồm axe hai nền). Mobile: `tsc`, ESLint sạch, Jest qua. Chưa thử trên máy điện thoại thật và chưa thử trên bản deploy.
+- **Thứ tự deploy:** web và Core API lên bên nào trước cũng được; dòng trích hiện khi cả hai đã lên.

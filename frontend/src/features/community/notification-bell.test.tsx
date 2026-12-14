@@ -30,12 +30,14 @@ const REPLY: NotificationResponse = {
   actorName: 'Minh Anh',
   discussionId: 'post-1',
   replyId: 'reply-1',
+  replyExcerpt: 'Cảm ơn bạn, mình hiểu rồi',
   discussionTitle: 'Hỏi về B-Tree',
   workspaceName: 'Cơ sở dữ liệu',
 };
 
 const GONE: NotificationResponse = {
-  ...REPLY, id: 'notif-2', actorName: null, discussionId: null, replyId: null, discussionTitle: null, workspaceName: null,
+  ...REPLY, id: 'notif-2', actorName: null, discussionId: null, replyId: null, replyExcerpt: null,
+  discussionTitle: null, workspaceName: null,
 };
 
 /** A server that remembers what was marked read. */
@@ -94,6 +96,27 @@ describe('NotificationBell', () => {
     const item = await screen.findByRole('link', { name: /Minh Anh/ });
     expect(item).toHaveTextContent('Minh Anh đã bình luận bài viết của bạn: “Hỏi về B-Tree”');
     expect(item).toHaveTextContent('Cơ sở dữ liệu · Vừa xong');
+  });
+
+  it('quotes the comment, so two on one post can be told apart', async () => {
+    serve([REPLY, { ...REPLY, id: 'notif-3', replyExcerpt: '<b>Index</b> là gì?' }]);
+    const user = renderBell();
+
+    await user.click(bell());
+
+    expect(await screen.findByRole('link', { name: /Cảm ơn bạn, mình hiểu rồi/ })).toBeInTheDocument();
+    // Shown as written: what a member typed is never markup here.
+    expect(screen.getByText('<b>Index</b> là gì?')).toBeInTheDocument();
+  });
+
+  it('leaves the quote out when there is no comment to show', async () => {
+    serve([{ ...REPLY, replyExcerpt: null }]);
+    const user = renderBell();
+
+    await user.click(bell());
+
+    const item = await screen.findByRole('link', { name: /Minh Anh/ });
+    expect(item.querySelector('.notification-item__excerpt')).toBeNull();
   });
 
   it('opens the post, marks the notification read and gets out of the way', async () => {

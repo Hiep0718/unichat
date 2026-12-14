@@ -21,19 +21,21 @@ function notification(id: string, overrides: Partial<NotificationResponse>): Not
     id, type: 'DISCUSSION_REPLY', workspaceId: WORKSPACE, payload: '{}', isRead: false,
     createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
     actorName: 'Minh Anh', discussionId: POSTS.first, replyId: 'reply-1',
+    replyExcerpt: 'Cảm ơn bạn, mình hiểu rồi. B-Tree giữ khóa theo thứ tự nên truy vấn theo khoảng nhanh hơn, còn Hash chỉ hợp với so sánh bằng, đúng không…',
     discussionTitle: 'Khi nào nên dùng B-Tree thay vì Hash index?', workspaceName: 'Cơ sở dữ liệu', ...overrides,
   };
 }
 
-const UNAVAILABLE = { actorName: null, discussionId: null, replyId: null, discussionTitle: null, workspaceName: null };
+const UNAVAILABLE = { actorName: null, discussionId: null, replyId: null, replyExcerpt: null,
+  discussionTitle: null, workspaceName: null };
 
 function storedNotifications(): NotificationResponse[] {
   return [
     notification('n1', {}),
-    notification('n2', { type: 'MENTION', replyId: null, discussionId: POSTS.second, actorName: 'Trần Quốc Bảo',
+    notification('n2', { type: 'MENTION', replyId: null, replyExcerpt: null, discussionId: POSTS.second, actorName: 'Trần Quốc Bảo',
       discussionTitle: 'Lịch ôn tập cuối kỳ và phân công thuyết trình cho từng nhóm nhỏ trong lớp' }),
     notification('n3', UNAVAILABLE),
-    notification('n4', { isRead: true, actorName: 'Lê Thu', createdAt: '2026-11-20T00:00:00Z' }),
+    notification('n4', { isRead: true, actorName: 'Lê Thu', replyExcerpt: '@AI Index là gì', createdAt: '2026-11-20T00:00:00Z' }),
   ];
 }
 

@@ -35,6 +35,7 @@ test('should lead from a notification to its post and count it read', async ({ p
   await installNotificationScenario(page);
   const panel = await openOnDesktop(page);
   await expect(panel).toContainText('Minh Anh đã bình luận bài viết của bạn: “Khi nào nên dùng B-Tree thay vì Hash index?”');
+  await expect(panel).toContainText('Cảm ơn bạn, mình hiểu rồi.');
   await shoot(page, 'desktop-panel');
 
   await panel.getByRole('link', { name: /Minh Anh/ }).click();

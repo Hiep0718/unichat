@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 
 import com.unichat.core.communitychat.api.NotificationDetails;
 import com.unichat.core.communitychat.domain.Discussion;
+import com.unichat.core.communitychat.domain.DiscussionReply;
+import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
 import com.unichat.core.communitychat.domain.Notification;
 import com.unichat.core.user.domain.User;
@@ -29,11 +31,11 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Says who and what a page of notifications is about.
  *
- * <p>Names and titles are looked up when the list is read rather than stored
+ * <p>Names, titles and comments are looked up when the list is read rather than stored
  * with the notification, so they are current and, above all, checked against
  * today's access. A notification outlives the membership it was sent under:
- * someone who left a private Workspace must not keep reading its post titles
- * in their bell. The rule is the one opening the post applies, so every
+ * someone who left a private Workspace must not keep reading its posts and
+ * comments in their bell. The rule is the one opening the post applies, so every
  * notification that names a post leads to one that opens.
  */
 @Component
@@ -42,6 +44,7 @@ public class NotificationDetailsLoader {
     private static final String DELETED = "DELETED";
 
     private final DiscussionRepository discussionRepository;
+    private final DiscussionReplyRepository replyRepository;
     private final WorkspaceMemberRepository memberRepository;
     private final WorkspaceRepository workspaceRepository;
     private final UserRepository userRepository;
@@ -49,17 +52,20 @@ public class NotificationDetailsLoader {
 
     /**
      * @param discussionRepository posts, for titles
+     * @param replyRepository      comments, for their opening words
      * @param memberRepository     memberships, for what the reader may open
      * @param workspaceRepository  Workspaces, for names
      * @param userRepository       accounts, for names
      * @param mapper               reads the stored payloads
      */
     public NotificationDetailsLoader(DiscussionRepository discussionRepository,
+                                     DiscussionReplyRepository replyRepository,
                                      WorkspaceMemberRepository memberRepository,
                                      WorkspaceRepository workspaceRepository,
                                      UserRepository userRepository,
                                      ObjectMapper mapper) {
         this.discussionRepository = discussionRepository;
+        this.replyRepository = replyRepository;
         this.memberRepository = memberRepository;
         this.workspaceRepository = workspaceRepository;
         this.userRepository = userRepository;
@@ -67,8 +73,8 @@ public class NotificationDetailsLoader {
     }
 
     /**
-     * Loads details for a page of notifications, in four queries however many
-     * there are.
+     * Loads details for a page of notifications, in at most
+     * five queries however many there are.
      *
      * @param userId        owner of the notifications
      * @param notifications their notifications
@@ -87,11 +93,13 @@ public class NotificationDetailsLoader {
 
         Map<UUID, String> workspaceNames = workspaceNames(posts.values());
         Map<UUID, String> actorNames = actorNames(payloads);
+        Map<UUID, DiscussionReply> replies = replies(payloads);
         Map<UUID, NotificationDetails> details = new HashMap<>();
         payloads.forEach((id, payload) -> {
             Discussion post = posts.get(payload.discussionId());
             details.put(id, new NotificationDetails(actorNames.get(payload.actorId()), post.getId(),
-                    payload.replyId(), post.getTitle(), workspaceNames.get(post.getWorkspaceId())));
+                    payload.replyId(), excerpt(replies.get(payload.replyId()), post),
+                    post.getTitle(), workspaceNames.get(post.getWorkspaceId())));
         });
         return details;
     }
@@ -109,6 +117,23 @@ public class NotificationDetailsLoader {
                 .filter(post -> !DELETED.equals(post.getStatus()))
                 .forEach(post -> readable.put(post.getId(), post));
         return readable;
+    }
+
+    private Map<UUID, DiscussionReply> replies(Map<UUID, NotificationPayload> payloads) {
+        Map<UUID, DiscussionReply> replies = new HashMap<>();
+        Set<UUID> ids = distinct(payloads, NotificationPayload::replyId);
+        if (!ids.isEmpty()) {
+            replyRepository.findAllById(ids).forEach(reply -> replies.put(reply.getId(), reply));
+        }
+        return replies;
+    }
+
+    /** A comment is quoted only under the post whose access was checked. */
+    private static String excerpt(DiscussionReply reply, Discussion post) {
+        if (reply == null || !post.getId().equals(reply.getDiscussionId())) {
+            return null;
+        }
+        return CommentExcerpt.of(reply.getBody());
     }
 
     private Map<UUID, String> workspaceNames(Collection<Discussion> posts) {

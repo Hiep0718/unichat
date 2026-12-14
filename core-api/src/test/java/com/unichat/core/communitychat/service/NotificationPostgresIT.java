@@ -25,6 +25,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.unichat.core.communitychat.api.NotificationResponse;
+import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
 import com.unichat.core.communitychat.domain.MentionEvent;
 import com.unichat.core.communitychat.domain.NewReplyEvent;
@@ -78,6 +79,7 @@ class NotificationPostgresIT {
         listener = new NotificationEventListener(notifications);
         service = new NotificationService(notifications, new NotificationDetailsLoader(
                 repositories.getRepository(DiscussionRepository.class),
+                repositories.getRepository(DiscussionReplyRepository.class),
                 repositories.getRepository(WorkspaceMemberRepository.class),
                 repositories.getRepository(WorkspaceRepository.class),
                 repositories.getRepository(UserRepository.class),
@@ -109,6 +111,8 @@ class NotificationPostgresIT {
                                         view_count, reply_count, vote_score, created_at, updated_at)
                 VALUES (?, ?, ?, 'Hỏi về B-Tree', 'Nội dung', 'QUESTION', false, 'OPEN', 0, 0, 0, now(), now())
                 """, post, workspace, author);
+        database.update("INSERT INTO discussion_replies(id, discussion_id, author_id, body) "
+                + "VALUES (?, ?, ?, 'Cảm ơn **bạn**')", reply, post, commenter);
     }
 
     private static UUID insertUser(String name) {
@@ -140,6 +144,7 @@ class NotificationPostgresIT {
         assertEquals("Minh Anh", read.actorName());
         assertEquals(post, read.discussionId());
         assertEquals(reply, read.replyId());
+        assertEquals("Cảm ơn bạn", read.replyExcerpt());
         assertEquals("Hỏi về B-Tree", read.discussionTitle());
         assertEquals("Cơ sở dữ liệu", read.workspaceName());
     }
@@ -165,6 +170,7 @@ class NotificationPostgresIT {
 
         assertNull(read.discussionId());
         assertNull(read.discussionTitle());
+        assertNull(read.replyExcerpt());
         assertNull(read.workspaceName());
         assertNull(read.actorName());
     }

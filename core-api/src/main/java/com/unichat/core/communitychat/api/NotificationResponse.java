@@ -20,6 +20,7 @@ import com.unichat.core.communitychat.domain.Notification;
  * @param actorName       who caused it
  * @param discussionId    post to open
  * @param replyId         comment it is about, or null when it is about the post
+ * @param replyExcerpt    that comment's opening words as plain text, or null when there are none to show
  * @param discussionTitle that post's current title
  * @param workspaceName   that Workspace's current name
  */
@@ -33,6 +34,7 @@ public record NotificationResponse(
         String actorName,
         UUID discussionId,
         UUID replyId,
+        String replyExcerpt,
         String discussionTitle,
         String workspaceName
 ) {
@@ -54,6 +56,7 @@ public record NotificationResponse(
                 details.actorName(),
                 details.discussionId(),
                 details.replyId(),
+                details.replyExcerpt(),
                 details.discussionTitle(),
                 details.workspaceName()
         );

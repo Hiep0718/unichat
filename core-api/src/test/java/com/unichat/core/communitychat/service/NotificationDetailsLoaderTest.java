@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 
 import com.unichat.core.communitychat.api.NotificationDetails;
 import com.unichat.core.communitychat.domain.Discussion;
+import com.unichat.core.communitychat.domain.DiscussionReply;
+import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
 import com.unichat.core.communitychat.domain.Notification;
 import com.unichat.core.user.domain.SystemRole;
@@ -46,11 +48,12 @@ class NotificationDetailsLoaderTest {
     private static final Instant NOW = Instant.parse("2026-12-01T10:00:00Z");
 
     private final DiscussionRepository discussions = mock(DiscussionRepository.class);
+    private final DiscussionReplyRepository replies = mock(DiscussionReplyRepository.class);
     private final WorkspaceMemberRepository members = mock(WorkspaceMemberRepository.class);
     private final WorkspaceRepository workspaces = mock(WorkspaceRepository.class);
     private final UserRepository users = mock(UserRepository.class);
     private final NotificationDetailsLoader loader =
-            new NotificationDetailsLoader(discussions, members, workspaces, users, new ObjectMapper());
+            new NotificationDetailsLoader(discussions, replies, members, workspaces, users, new ObjectMapper());
 
     private Discussion post;
 
@@ -62,10 +65,15 @@ class NotificationDetailsLoaderTest {
         when(membership.getWorkspaceId()).thenReturn(WORKSPACE);
         when(members.findByUserIdAndStatus(READER, WorkspaceMemberStatus.ACTIVE)).thenReturn(List.of(membership));
         when(discussions.findAllById(anyIterable())).thenReturn(List.of(post));
+        when(replies.findAllById(anyIterable())).thenReturn(List.of(comment(POST)));
         when(workspaces.findAllById(anyIterable())).thenReturn(List.of(
                 new Workspace(WORKSPACE, READER, "Cơ sở dữ liệu", "", WorkspaceVisibility.PRIVATE, false, NOW)));
         when(users.findAllById(anyIterable())).thenReturn(List.of(
                 new User(ACTOR, "minh.anh@example.test", "hash", SystemRole.USER, UserStatus.ACTIVE, NOW)));
+    }
+
+    private static DiscussionReply comment(UUID postId) {
+        return new DiscussionReply(REPLY, postId, ACTOR, "**Cảm ơn** bạn", null, false, NOW);
     }
 
     private static Notification notification(String type, String payload) {
@@ -83,12 +91,13 @@ class NotificationDetailsLoaderTest {
     }
 
     @Test
-    void shouldNameTheCommenterThePostAndTheWorkspace() {
+    void shouldNameTheCommenterTheCommentThePostAndTheWorkspace() {
         Notification reply = reply();
 
         var details = loader.load(READER, List.of(reply));
 
-        assertEquals(new NotificationDetails("minh.anh", POST, REPLY, "Hỏi về B-Tree", "Cơ sở dữ liệu"),
+        assertEquals(new NotificationDetails("minh.anh", POST, REPLY, "Cảm ơn bạn", "Hỏi về B-Tree",
+                        "Cơ sở dữ liệu"),
                 details.get(reply.getId()));
     }
 
@@ -100,6 +109,28 @@ class NotificationDetailsLoaderTest {
 
         assertEquals("minh.anh", details.actorName());
         assertNull(details.replyId());
+        assertNull(details.replyExcerpt());
+        verifyNoInteractions(replies);
+    }
+
+    @Test
+    void shouldStillNameThePostWhenTheCommentIsGone() {
+        when(replies.findAllById(anyIterable())).thenReturn(List.of());
+        Notification reply = reply();
+
+        NotificationDetails details = loader.load(READER, List.of(reply)).get(reply.getId());
+
+        assertNull(details.replyExcerpt());
+        assertEquals("Hỏi về B-Tree", details.discussionTitle());
+    }
+
+    @Test
+    void shouldNotQuoteACommentFromAnotherPost() {
+        // Access was checked for the post in the payload, not for any other.
+        when(replies.findAllById(anyIterable())).thenReturn(List.of(comment(UUID.randomUUID())));
+        Notification reply = reply();
+
+        assertNull(loader.load(READER, List.of(reply)).get(reply.getId()).replyExcerpt());
     }
 
     @Test
@@ -107,7 +138,7 @@ class NotificationDetailsLoaderTest {
         when(members.findByUserIdAndStatus(READER, WorkspaceMemberStatus.ACTIVE)).thenReturn(List.of());
 
         assertTrue(loader.load(READER, List.of(reply())).isEmpty());
-        verifyNoInteractions(workspaces, users);
+        verifyNoInteractions(replies, workspaces, users);
     }
 
     @Test
@@ -115,6 +146,7 @@ class NotificationDetailsLoaderTest {
         post.markDeleted(NOW);
 
         assertTrue(loader.load(READER, List.of(reply())).isEmpty());
+        verifyNoInteractions(replies);
     }
 
     @Test
@@ -149,6 +181,7 @@ class NotificationDetailsLoaderTest {
 
         verify(members, times(1)).findByUserIdAndStatus(READER, WorkspaceMemberStatus.ACTIVE);
         verify(discussions, times(1)).findAllById(anyIterable());
+        verify(replies, times(1)).findAllById(anyIterable());
         verify(workspaces, times(1)).findAllById(anyIterable());
         verify(users, times(1)).findAllById(anyIterable());
     }
@@ -158,6 +191,6 @@ class NotificationDetailsLoaderTest {
         assertTrue(loader.load(READER, List.of()).isEmpty());
 
         verify(members, times(0)).findByUserIdAndStatus(any(), any());
-        verifyNoInteractions(discussions, workspaces, users);
+        verifyNoInteractions(discussions, replies, workspaces, users);
     }
 }

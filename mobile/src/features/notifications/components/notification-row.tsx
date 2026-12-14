@@ -19,7 +19,7 @@ interface NotificationRowProps {
   readonly onPress: (notification: NotificationItem) => void;
 }
 
-/** Một dòng thông báo: ai làm gì, ở bài nào, trong Workspace nào, lúc nào. */
+/** Một dòng thông báo: ai làm gì, ở bài nào, bình luận gì, trong Workspace nào, lúc nào. */
 export function NotificationRow({ notification, onPress }: NotificationRowProps) {
   const sentence = notificationSentence(notification);
   const meta = [notification.workspaceName, formatRelativeTime(notification.createdAt)].filter(Boolean).join(' · ');
@@ -39,6 +39,12 @@ export function NotificationRow({ notification, onPress }: NotificationRowProps)
           {sentence.action}
           {sentence.title ? <Text style={styles.strong}>{` “${sentence.title}”`}</Text> : null}
         </Text>
+        {notification.replyExcerpt ? (
+          <View style={styles.excerpt}>
+            <UCIcon name="chat-bubble" size={13} color={workplace.inkMuted} />
+            <Text style={styles.quote} numberOfLines={2}>{notification.replyExcerpt}</Text>
+          </View>
+        ) : null}
         <Text style={styles.meta}>{meta}</Text>
         {isPostUnavailable(notification) ? <Text style={styles.meta}>{POST_UNAVAILABLE_TEXT}</Text> : null}
       </View>
@@ -71,6 +77,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0, gap: 2 },
   text: { color: workplace.ink, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
   strong: { fontFamily: fonts.semibold },
+  excerpt: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingTop: 2 },
+  quote: { flex: 1, color: workplace.ink, fontSize: 13, lineHeight: 18, fontFamily: fonts.regular },
   meta: { color: workplace.inkMuted, fontSize: 12.5, lineHeight: 17, fontFamily: fonts.regular },
   dot: { width: 9, height: 9, marginTop: 6, borderRadius: 5, backgroundColor: workplace.accent },
 });

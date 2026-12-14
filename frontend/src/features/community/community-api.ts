@@ -156,6 +156,8 @@ export interface NotificationResponse {
   discussionId?: string | null;
   /** The comment it is about, or null when it is about the post itself. */
   replyId?: string | null;
+  /** That comment's opening words as plain text; null when there are none to show. */
+  replyExcerpt?: string | null;
   discussionTitle?: string | null;
   workspaceName?: string | null;
 }

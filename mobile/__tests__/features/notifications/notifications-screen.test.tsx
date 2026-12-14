@@ -27,10 +27,12 @@ const POST = '323e4567-e89b-12d3-a456-426614174000';
 
 const REPLY: NotificationItem = {
   id: ID, type: 'DISCUSSION_REPLY', workspaceId: WS, isRead: false, createdAt: new Date().toISOString(),
-  actorName: 'Minh Anh', discussionId: POST, replyId: 'r1', discussionTitle: 'Hỏi về B-Tree', workspaceName: 'Cơ sở dữ liệu',
+  actorName: 'Minh Anh', discussionId: POST, replyId: 'r1', replyExcerpt: 'Cảm ơn bạn',
+  discussionTitle: 'Hỏi về B-Tree', workspaceName: 'Cơ sở dữ liệu',
 };
 const GONE: NotificationItem = {
-  ...REPLY, actorName: null, discussionId: null, replyId: null, discussionTitle: null, workspaceName: null,
+  ...REPLY, actorName: null, discussionId: null, replyId: null, replyExcerpt: null,
+  discussionTitle: null, workspaceName: null,
 };
 
 /** Máy chủ nhớ những gì đã đánh dấu; `fail` là đầu đường dẫn sẽ lỗi. */
@@ -68,6 +70,14 @@ describe('NotificationsScreen', () => {
 
     expect(row).toHaveTextContent(/Minh Anh đã bình luận bài viết của bạn: “Hỏi về B-Tree”/);
     expect(row).toHaveTextContent(/Cơ sở dữ liệu · Vừa xong/);
+  });
+
+  it('quotes the comment, and nothing when there is none', async () => {
+    serve([REPLY, { ...REPLY, id: WS, replyExcerpt: null }]);
+    const { view } = await renderScreen();
+
+    expect(await view.findByTestId(`notification-${ID}`)).toHaveTextContent(/Cảm ơn bạn/);
+    expect(view.getAllByText('Cảm ơn bạn')).toHaveLength(1);
   });
 
   it('opens the post with its comments fetched again, and marks the notification read', async () => {

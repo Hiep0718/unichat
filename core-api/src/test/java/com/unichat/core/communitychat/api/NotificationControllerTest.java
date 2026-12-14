@@ -74,13 +74,14 @@ class NotificationControllerTest {
     @Test
     void shouldSayWhoAndWhatANotificationIsAbout() throws Exception {
         when(service.getRecentNotifications(CALLER, 20)).thenReturn(List.of(response(
-                new NotificationDetails("Minh Anh", POST_ID, null, "Hỏi về B-Tree", "Cơ sở dữ liệu"))));
+                new NotificationDetails("Minh Anh", POST_ID, UUID.randomUUID(), "Cảm ơn bạn", "Hỏi về B-Tree", "Cơ sở dữ liệu"))));
 
         mockMvc.perform(get("/api/v1/notifications"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].isRead").value(false))
                 .andExpect(jsonPath("$[0].actorName").value("Minh Anh"))
                 .andExpect(jsonPath("$[0].discussionId").value(POST_ID.toString()))
+                .andExpect(jsonPath("$[0].replyExcerpt").value("Cảm ơn bạn"))
                 .andExpect(jsonPath("$[0].discussionTitle").value("Hỏi về B-Tree"))
                 .andExpect(jsonPath("$[0].workspaceName").value("Cơ sở dữ liệu"));
     }

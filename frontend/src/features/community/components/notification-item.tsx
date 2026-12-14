@@ -34,6 +34,12 @@ function NotificationContent({ notification }: Pick<NotificationItemProps, 'noti
           {sentence.action}
           {sentence.title && <span className="notification-item__title"> “{sentence.title}”</span>}
         </span>
+        {notification.replyExcerpt && (
+          <span className="notification-item__excerpt">
+            <Icon name="chat_bubble" size={14} />
+            <span className="notification-item__quote">{notification.replyExcerpt}</span>
+          </span>
+        )}
         <span className="notification-item__meta">{meta.join(' · ')}</span>
         {isPostUnavailable(notification) && (
           <span className="notification-item__meta">Bài viết đã bị xóa hoặc bạn không còn quyền xem.</span>

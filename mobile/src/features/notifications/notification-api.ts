@@ -19,6 +19,8 @@ export interface NotificationItem {
   readonly discussionId?: string | null;
   /** Bình luận được nói tới; null khi nói tới chính bài viết. */
   readonly replyId?: string | null;
+  /** Mấy chữ đầu của bình luận đó, văn bản thuần; null khi không có gì để hiện. */
+  readonly replyExcerpt?: string | null;
   readonly discussionTitle?: string | null;
   readonly workspaceName?: string | null;
 }
