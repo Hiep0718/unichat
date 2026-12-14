@@ -92,3 +92,14 @@ test('should keep the quick-access cards no taller than the cards of the full li
   expect(heights[0]).toBeGreaterThan(0);
   expect(heights[0]).toBeLessThanOrEqual(heights[1] ?? 0);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`should write a card's weekly activity in light green over its picture in the ${colorScheme} theme`, async ({ page }) => {
+    await installPageHeaderScenario(page);
+    await page.emulateMedia({ colorScheme });
+    await open(page, 'workspaces', 1440);
+
+    // Dark green here could not be read: the picture is dark in both themes.
+    await expect(page.locator('.workspace-card__live').first()).toHaveCSS('color', 'rgb(134, 239, 172)');
+  });
+}

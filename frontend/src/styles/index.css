@@ -395,6 +395,9 @@
      nền phía sau chúng không đổi theo chế độ, nên màu chữ cũng không. */
   --tren-anh: #ffffff;
   --tren-anh-nhat: rgb(255 255 255 / 78%);
+  /* Xanh "đang hoạt động" trên ảnh: ảnh tối ở cả hai giao diện, nên không
+     dùng --ws-ok-ink, vốn là xanh đậm ở giao diện sáng. */
+  --tren-anh-tot: #86efac;
   --tren-anh-nen: rgb(10 13 20 / 45%);
   --tren-anh-vien: rgb(255 255 255 / 38%);
 

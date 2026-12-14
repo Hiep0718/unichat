@@ -54,6 +54,7 @@
 
 ### Fixed
 
+- "N bài tuần này" on a web Workspace card can be read in the light theme. It was dark green over a dark picture.
 - Voice calls on the web stayed on "Đang kết nối…" for good when the callee answered quickly. The caller's offer is sent only after its microphone opens, and an offer that arrived after the pickup was dropped; it is now answered when it comes. A call that has not connected after 30 seconds, or whose microphone was refused, ends with the reason instead of waiting.
 - "Kết thúc" and "Từ chối" did not close the call panel. The Core API tells only the other side, while the web waited to be told. The panel now closes at once, a call hung up while it was being set up no longer opens the microphone afterwards, and the call history is read again only once the server has recorded the end.
 - A notification list that failed to load, or was still loading, said "Chưa có thông báo nào". It now says which, with a "Thử lại" button, and a failed "đánh dấu đã đọc" restores the unread mark and says so. `GET /notifications` with a limit of zero or less is held to 1 instead of failing.
