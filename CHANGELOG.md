@@ -55,6 +55,7 @@
 
 ### Fixed
 
+- Disabled Spring Boot's `MailHealthIndicator` (`management.health.mail.enabled: false`) in Core API so Docker `/actuator/health` checks stop authenticating to Gmail SMTP every 15 seconds and SMTP credential expiry cannot take down the Core API container and frontend proxy.
 - The title band and side columns of the web Bảng tin stay put while the posts scroll. They used to move 16px before sticking, a twitch at the start and end of every scroll.
 - The web Bảng tin and a Workspace's posts scroll smoothly. The ring around a card faded in as the pointer passed over it, repainting the whole column on each frame, and a post's picture had no size until it was scrolled to, so the page grew under the reader. The ring now appears at once and the picture keeps its 220px from the start.
 - A conversation in the web Tin nhắn opens on its newest message or call. It used to open at the top of the loaded messages. It stays at the end while calls and pictures finish loading; scrolling up holds the reader's place when messages arrive or older ones load, and sending a message returns to the end.
