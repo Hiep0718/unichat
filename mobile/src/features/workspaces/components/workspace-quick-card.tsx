@@ -6,6 +6,7 @@ import { typography } from '../../../design/typography';
 import { UCIcon } from '../../../components/uc-icon';
 import { visibilityOption } from '../workspace-visibility';
 import { CoverScrim } from './cover-scrim';
+import { TopicChips } from './topic-chips';
 import { COVER_ASPECT, WorkspaceCover } from './workspace-cover';
 
 import type { WorkspaceItem } from '../workspace-types';
@@ -99,6 +100,7 @@ export function WorkspaceQuickCard({
       </View>
 
       <View style={styles.foot}>
+        <TopicChips topics={workspace.topics} onCover />
         <Text style={styles.name} numberOfLines={2}>
           {workspace.name}
         </Text>
@@ -139,11 +141,10 @@ const styles = StyleSheet.create({
   },
   chipText: { ...typography.labelSm, color: palette.trenAnh, fontWeight: '700' },
 
-  foot: {},
+  foot: { gap: 4 },
   name: { ...typography.bodyLg, color: palette.trenAnh, fontWeight: '700' },
   meta: {
     ...typography.labelSm,
-    marginTop: 3,
     color: 'rgba(255, 255, 255, 0.82)',
   },
 });

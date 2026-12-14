@@ -7,6 +7,7 @@ import { WorkspaceCard } from '../../../src/features/workspaces/components/works
 import { COVER_ASPECT, WorkspaceCover } from '../../../src/features/workspaces/components/workspace-cover';
 import { WorkspaceQuickCard, quickCardWidth } from '../../../src/features/workspaces/components/workspace-quick-card';
 import { loadWorkspaceCover } from '../../../src/features/workspaces/workspace-cover-cache';
+import { WithTopics } from '../../support/topics';
 
 import type { WorkspaceDetail } from '../../../src/features/workspaces/workspace-types';
 
@@ -92,8 +93,8 @@ describe('covers are not cropped', () => {
   beforeEach(() => load.mockResolvedValue(URI));
 
   it('gives list and quick cards the shape of the picture', async () => {
-    const card = await render(<WorkspaceCard workspace={group()} mode="mine" />);
-    const quick = await render(<WorkspaceQuickCard workspace={group()} onPress={jest.fn()} />);
+    const card = await render(<WorkspaceCard workspace={group()} mode="mine" />, { wrapper: WithTopics });
+    const quick = await render(<WorkspaceQuickCard workspace={group()} onPress={jest.fn()} />, { wrapper: WithTopics });
 
     const quickStyle = StyleSheet.flatten(quick.getByLabelText('Mở Workspace Mongodb').props.style);
     expect(quickStyle.height).toBeUndefined();
@@ -103,8 +104,8 @@ describe('covers are not cropped', () => {
 
   it('shows uploaded pictures on both kinds of card', async () => {
     const workspace = group({ hasCover: true, updatedAt: 'v1' });
-    const card = await render(<WorkspaceCard workspace={workspace} mode="explore" />);
-    const quick = await render(<WorkspaceQuickCard workspace={workspace} onPress={jest.fn()} />);
+    const card = await render(<WorkspaceCard workspace={workspace} mode="explore" />, { wrapper: WithTopics });
+    const quick = await render(<WorkspaceQuickCard workspace={workspace} onPress={jest.fn()} />, { wrapper: WithTopics });
 
     await waitFor(() => expect(sourceOf(images(card.toJSON())[0])).toBe(URI));
     await waitFor(() => expect(sourceOf(images(quick.toJSON())[0])).toBe(URI));

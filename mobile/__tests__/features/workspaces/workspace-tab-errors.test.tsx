@@ -3,6 +3,7 @@ import { render, waitFor } from '@testing-library/react-native';
 import { ToastProvider } from '../../../src/lib/toast-context';
 import { workspaceApi } from '../../../src/features/workspaces/workspace-api';
 import { ApiError } from '../../../src/lib/api-error';
+import { WithTopics } from '../../support/topics';
 import WorkspaceTabScreen from '../../../app/(tabs)/index';
 
 jest.mock('../../../src/features/workspaces/workspace-api');
@@ -18,7 +19,8 @@ async function renderScreen() {
   return await render(
     <ToastProvider>
       <WorkspaceTabScreen />
-    </ToastProvider>
+    </ToastProvider>,
+    { wrapper: WithTopics },
   );
 }
 

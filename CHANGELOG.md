@@ -26,6 +26,8 @@
 
 ### Changed
 
+- The mobile app shows what a Workspace is about, as the web does. Cards carry up to two topic chips, the Giới thiệu tab names topics in Vietnamese instead of by their stored code ("DATABASE"), and Khám phá has a row of topics to filter by. A failed Khám phá request is now reported; it used to look like there were no public Workspaces.
+- The mobile sign-in email field reads "Nhập địa chỉ email", the web's wording.
 - A Workspace's Bài viết tab keeps its search box and "Tạo bài viết" in view while its posts scroll, like Bảng tin.
 - Post cards fit a phone on the web. The author's name covered the Workspace's mark and the status ran out of the card; the author and time now take their own line.
 - "Tạo bài viết" and the search box stay in view while the web Bảng tin scrolls. The search box moved into the title band, over the posts it searches, and the band sticks to the top; on a phone the title scrolls away and the button shrinks to its icon. A search started halfway down shows its first result.

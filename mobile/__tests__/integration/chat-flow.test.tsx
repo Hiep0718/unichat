@@ -2,6 +2,7 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ToastProvider } from '../../src/lib/toast-context';
 import { workspaceApi } from '../../src/features/workspaces/workspace-api';
+import { WithTopics } from '../support/topics';
 import WorkspaceTabScreen from '../../app/(tabs)/index';
 
 jest.mock('../../src/features/workspaces/workspace-api');
@@ -45,7 +46,8 @@ describe('Integration Flow: Workspace to Chat Experience', () => {
     const { getByText, getAllByText, getByTestId } = await render(
       <ToastProvider>
         <WorkspaceTabScreen />
-      </ToastProvider>
+      </ToastProvider>,
+      { wrapper: WithTopics },
     );
 
     // Initial render and data fetch

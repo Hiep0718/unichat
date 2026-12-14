@@ -5315,3 +5315,13 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   2. Menu "…" của Workspace được nâng lên trên hàng ghim khi đang mở, vì hai thứ chồng nhau khi trang còn một cột.
   3. Từ 560px trở xuống, tác giả và thời gian xuống dòng riêng. Bảng tin và Workspace dùng chung thẻ này nên chỉ sửa một chỗ.
 - **Kiểm chứng:** `e2e/page-headers.spec.ts` đo thẻ ở 320, 360, 430, 600 và 1280px, cuộn và bấm nút thật; bỏ phần sửa thì các test tương ứng đỏ.
+
+## 2026-12-14 — Mobile: chủ đề Workspace và ô email đăng nhập
+
+- **Vấn đề:** mobile nhận `topics` từ API nhưng chỉ dùng để chọn ảnh bìa. Thẻ Workspace không có nhãn chủ đề, tab Giới thiệu in mã nội bộ, Khám phá không lọc theo chủ đề như web. Người dùng yêu cầu bổ sung, và đổi gợi ý ô email đăng nhập cho giống web.
+- **Quyết định:**
+  1. Nhãn lấy từ `GET /workspaces/topics` sẵn có, theo thứ tự máy chủ gửi; tên lạ bị bỏ qua như web. Không đổi API.
+  2. Trên thẻ tối đa hai nhãn và một hàng, nhãn dài tự rút gọn, vì thẻ cao đúng bằng ảnh. Tab Giới thiệu hiện đủ.
+  3. Khám phá lọc ở máy chủ bằng `?topic=`, một hàng cuộn ngang thay cho nút "Thêm" của web. Danh sách Khám phá chuyển sang React Query.
+  4. Sửa chủ đề của Workspace có sẵn vẫn chỉ làm trên web, vì mobile chưa có màn cài đặt Workspace.
+- **Kiểm chứng:** mobile Jest 627 test qua, `tsc` và ESLint sạch; xem bản dựng web của app ở 320 và 390px với dữ liệu giả. Chưa chạy trên điện thoại thật.

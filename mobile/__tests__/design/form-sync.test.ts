@@ -78,6 +78,15 @@ describe('topic icons', () => {
   });
 });
 
+describe('login', () => {
+  it('asks for the email in the same words as the web', () => {
+    const placeholder = 'placeholder="Nhập địa chỉ email"';
+
+    expect(web('auth/components/login-form.tsx')).toContain(placeholder);
+    expect(read('mobile', 'app', '(auth)', 'login.tsx')).toContain(placeholder);
+  });
+});
+
 describe('wording', () => {
   const workspaceForm = flat(web('workspaces/components/workspace-form.tsx'));
   const topicPicker = flat(web('workspaces/components/topic-picker.tsx'));

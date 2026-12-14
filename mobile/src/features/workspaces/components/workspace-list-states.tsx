@@ -130,14 +130,17 @@ interface ListEmptyProps {
   readonly tab: WorkspaceTab;
   readonly searching: boolean;
   readonly onCreate: () => void;
+  /** Có khi đang lọc theo một chủ đề: bỏ lọc để thấy lại mọi Workspace. */
+  readonly onClearTopic?: (() => void) | undefined;
 }
 
 /** Không có nhóm nào để hiện, theo chữ của web. */
-export function WorkspaceListEmpty({ tab, searching, onCreate }: ListEmptyProps) {
+export function WorkspaceListEmpty({ tab, searching, onCreate, onClearTopic }: ListEmptyProps) {
   const title = searching ? 'Không tìm thấy Workspace' : tab === 'mine' ? 'Chưa có Workspace nào' : 'Chưa có Workspace công khai';
   const body = searching
     ? 'Thử thay đổi từ khóa tìm kiếm.'
-    : tab === 'mine' ? 'Tạo Workspace đầu tiên để bắt đầu tổ chức tài liệu của bạn.' : null;
+    : tab === 'mine' ? 'Tạo Workspace đầu tiên để bắt đầu tổ chức tài liệu của bạn.'
+      : onClearTopic ? 'Chưa có Workspace công khai nào thuộc chủ đề này.' : null;
   return (
     <View style={styles.empty}>
       <UCIcon name={searching ? 'search-off' : 'school'} size={34} color={colors.primary} />
@@ -147,6 +150,11 @@ export function WorkspaceListEmpty({ tab, searching, onCreate }: ListEmptyProps)
         <Pressable style={({ pressed }) => [styles.primary, pressed && styles.pressed]} onPress={onCreate} accessibilityRole="button">
           <Text style={styles.primaryText}>Tạo Workspace</Text>
           <UCIcon name="add" size={16} color={button.primaryInk} />
+        </Pressable>
+      ) : null}
+      {tab === 'explore' && onClearTopic ? (
+        <Pressable style={({ pressed }) => [styles.primary, pressed && styles.pressed]} onPress={onClearTopic} accessibilityRole="button">
+          <Text style={styles.primaryText}>Xem tất cả chủ đề</Text>
         </Pressable>
       ) : null}
     </View>
