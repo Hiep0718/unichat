@@ -141,6 +141,15 @@ export interface ReplyResponse {
   authorAvatarColor?: AvatarColorKey | null;
   /** Empty for a human reply. */
   citations: ReplyCitation[];
+  /** When the writer last changed the text; null or absent while never edited. */
+  editedAt?: string | null;
+  /** Whether the reader may change the text: they wrote it, and it is not the assistant's. */
+  canEdit?: boolean;
+  /**
+   * Whether the reader may delete this comment: they wrote it, or they own or
+   * edit the group. Absent from older servers, which read as "no".
+   */
+  canDelete?: boolean;
 }
 
 export interface NotificationResponse {
@@ -323,6 +332,26 @@ export async function addReply(
   return fetchJson<ReplyResponse>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies`, {
     method: 'POST',
     body: JSON.stringify(data),
+  });
+}
+
+/** Changes a comment's text. Its writer only; the answer is the comment as it now stands. */
+export async function editReply(
+  workspaceId: string,
+  discussionId: string,
+  replyId: string,
+  body: string,
+): Promise<ReplyResponse> {
+  return fetchJson<ReplyResponse>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies/${replyId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ body }),
+  });
+}
+
+/** Deletes a comment and every reply under it. Its author, or an owner or editor. */
+export async function deleteReply(workspaceId: string, discussionId: string, replyId: string): Promise<void> {
+  await fetchJson<void>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies/${replyId}`, {
+    method: 'DELETE',
   });
 }
 

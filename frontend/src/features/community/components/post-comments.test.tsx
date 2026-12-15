@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { invalidateSession } from '../../../lib/session-store';
@@ -265,5 +265,178 @@ describe('PostComments layout', () => {
     // Assert: the teal preset (#cceef2) rather than a colour derived from "An".
     const face = document.querySelector('.reply-node .entity-avatar') as HTMLElement;
     expect(face.style.background || face.style.backgroundColor).toMatch(/rgb\(204, 238, 242\)|#cceef2/i);
+  });
+});
+
+describe('deleting a comment', () => {
+  const mine: ReplyResponse = { ...reply, id: 'mine', body: 'Bình luận của mình', canDelete: true };
+  const answer: ReplyResponse = { ...reply, id: 'answer', parentReplyId: 'mine', body: 'Trả lời bên dưới' };
+  const theirs: ReplyResponse = { ...reply, id: 'theirs', body: 'Bình luận của người khác', canDelete: false };
+
+  /** The action line of the comment holding this text. */
+  function actionsOf(text: string): HTMLElement {
+    return screen.getByText(text).closest('.reply-node') as HTMLElement;
+  }
+
+  it('should offer delete only on comments the server says the reader may delete', async () => {
+    serve(mine, theirs);
+
+    renderThread();
+    await screen.findByText('Bình luận của người khác');
+
+    expect(within(actionsOf('Bình luận của mình')).getByRole('button', { name: 'Xoá' })).toBeInTheDocument();
+    expect(within(actionsOf('Bình luận của người khác')).queryByRole('button', { name: 'Xoá' })).not.toBeInTheDocument();
+  });
+
+  it('should ask first, and do nothing when the reader changes their mind', async () => {
+    // Arrange
+    serve(mine);
+    const remove = vi.spyOn(communityApi, 'deleteReply').mockResolvedValue();
+    renderThread();
+    const node = await screen.findByText('Bình luận của mình').then(() => actionsOf('Bình luận của mình'));
+
+    // Act
+    fireEvent.click(within(node).getByRole('button', { name: 'Xoá' }));
+    fireEvent.click(within(node).getByRole('button', { name: 'Huỷ' }));
+
+    // Assert
+    expect(remove).not.toHaveBeenCalled();
+    expect(screen.getByText('Bình luận của mình')).toBeInTheDocument();
+  });
+
+  it('should remove the comment with the replies under it once confirmed', async () => {
+    // Arrange
+    serve(mine, answer, theirs);
+    const remove = vi.spyOn(communityApi, 'deleteReply').mockResolvedValue();
+    const onReplyCountChange = vi.fn();
+    renderThread({ onReplyCountChange });
+    const node = await screen.findByText('Bình luận của mình').then(() => actionsOf('Bình luận của mình'));
+
+    // Act
+    fireEvent.click(within(node).getByRole('button', { name: 'Xoá' }));
+    expect(within(node).getByText('Xoá bình luận và 1 trả lời?')).toBeInTheDocument();
+    fireEvent.click(within(within(node).getByRole('group')).getByRole('button', { name: 'Xoá' }));
+
+    // Assert
+    await waitFor(() => expect(screen.queryByText('Bình luận của mình')).not.toBeInTheDocument());
+    expect(screen.queryByText('Trả lời bên dưới')).not.toBeInTheDocument();
+    expect(screen.getByText('Bình luận của người khác')).toBeInTheDocument();
+    expect(remove).toHaveBeenCalledWith('w1', 'p1', 'mine');
+    await waitFor(() => expect(onReplyCountChange).toHaveBeenLastCalledWith(1));
+  });
+
+  it('should reopen the question when its accepted answer goes with the comment', async () => {
+    serve(mine, answer);
+    vi.spyOn(communityApi, 'deleteReply').mockResolvedValue();
+    const onAcceptedReplyChange = vi.fn();
+    renderThread({ acceptedReplyId: 'answer', onAcceptedReplyChange });
+    const node = await screen.findByText('Bình luận của mình').then(() => actionsOf('Bình luận của mình'));
+
+    fireEvent.click(within(node).getByRole('button', { name: 'Xoá' }));
+    fireEvent.click(within(within(node).getByRole('group')).getByRole('button', { name: 'Xoá' }));
+
+    await waitFor(() => expect(onAcceptedReplyChange).toHaveBeenCalledWith(null));
+  });
+
+  it('should keep the comment and say so when the server refuses', async () => {
+    // Arrange
+    serve(mine);
+    vi.spyOn(communityApi, 'deleteReply').mockRejectedValue(new Error('403'));
+    renderThread();
+    const node = await screen.findByText('Bình luận của mình').then(() => actionsOf('Bình luận của mình'));
+
+    // Act
+    fireEvent.click(within(node).getByRole('button', { name: 'Xoá' }));
+    fireEvent.click(within(within(node).getByRole('group')).getByRole('button', { name: 'Xoá' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không xoá được bình luận');
+    expect(screen.getByText('Bình luận của mình')).toBeInTheDocument();
+  });
+});
+
+describe('editing a comment', () => {
+  const mine: ReplyResponse = { ...reply, id: 'mine', body: 'Bản cũ', canEdit: true, canDelete: true };
+  const theirs: ReplyResponse = { ...reply, id: 'theirs', body: 'Của người khác', canEdit: false };
+
+  function nodeOf(text: string): HTMLElement {
+    return screen.getByText(text).closest('.reply-node') as HTMLElement;
+  }
+
+  async function openEditor(): Promise<HTMLTextAreaElement> {
+    await screen.findByText('Bản cũ');
+    fireEvent.click(within(nodeOf('Bản cũ')).getByRole('button', { name: 'Sửa' }));
+    const form = screen.getByRole('form', { name: 'Sửa bình luận' });
+    return within(form).getByRole('textbox') as HTMLTextAreaElement;
+  }
+
+  it('should offer edit only on comments the reader wrote', async () => {
+    serve(mine, theirs);
+
+    renderThread();
+    await screen.findByText('Của người khác');
+
+    expect(within(nodeOf('Bản cũ')).getByRole('button', { name: 'Sửa' })).toBeInTheDocument();
+    expect(within(nodeOf('Của người khác')).queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
+  });
+
+  it('should open holding the current text, and not save it unchanged', async () => {
+    serve(mine);
+    renderThread();
+
+    const field = await openEditor();
+
+    expect(field).toHaveValue('Bản cũ');
+    expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();
+  });
+
+  it('should save the new text and show it marked as edited', async () => {
+    // Arrange
+    serve(mine);
+    const save = vi.spyOn(communityApi, 'editReply').mockResolvedValue({
+      ...mine, body: 'Bản mới', editedAt: '2026-12-15T09:00:00Z',
+    });
+    renderThread();
+    const field = await openEditor();
+
+    // Act
+    fireEvent.change(field, { target: { value: 'Bản mới' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+
+    // Assert: the editor closes first, so the text found is the comment's own.
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Sửa bình luận' })).not.toBeInTheDocument());
+    expect(screen.getByText('Bản mới')).toBeInTheDocument();
+    expect(screen.getByText('đã chỉnh sửa')).toBeInTheDocument();
+    expect(save).toHaveBeenCalledWith('w1', 'p1', 'mine', 'Bản mới');
+  });
+
+  it('should put the comment back as it was on Escape', async () => {
+    serve(mine);
+    const save = vi.spyOn(communityApi, 'editReply');
+    renderThread();
+    const field = await openEditor();
+
+    fireEvent.change(field, { target: { value: 'Bỏ dở' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+
+    expect(screen.getByText('Bản cũ')).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Sửa bình luận' })).not.toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('should keep what was typed and say so when saving fails', async () => {
+    // Arrange
+    serve(mine);
+    vi.spyOn(communityApi, 'editReply').mockRejectedValue(new Error('500'));
+    renderThread();
+    const field = await openEditor();
+
+    // Act
+    fireEvent.change(field, { target: { value: 'Đừng mất chữ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không sửa được bình luận');
+    expect(within(screen.getByRole('form', { name: 'Sửa bình luận' })).getByRole('textbox')).toHaveValue('Đừng mất chữ');
   });
 });

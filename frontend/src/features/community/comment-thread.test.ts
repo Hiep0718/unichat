@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupByParent, isAssistantFallback, orderRoots } from './comment-thread';
+import { branchIds, countBelow, groupByParent, isAssistantFallback, orderRoots } from './comment-thread';
 
 import type { ReplyResponse } from './community-api';
 
@@ -60,5 +60,26 @@ describe('groupByParent', () => {
 
     expect(groups.get(null)?.map((item) => item.id)).toEqual(['a', 'b']);
     expect(groups.get('a')?.map((item) => item.id)).toEqual(['a1', 'a2']);
+  });
+});
+
+describe('branchIds', () => {
+  const thread = [reply('a'), reply('a1', 'a'), reply('a1x', 'a1'), reply('b'), reply('b1', 'b')];
+
+  it('should take a comment with its replies at every depth, and nothing beside it', () => {
+    expect([...branchIds(thread, 'a')].sort()).toEqual(['a', 'a1', 'a1x']);
+  });
+
+  it('should take only the reply itself when nothing answers it', () => {
+    expect([...branchIds(thread, 'a1x')]).toEqual(['a1x']);
+  });
+});
+
+describe('countBelow', () => {
+  it('should count replies at every depth beneath a comment', () => {
+    const groups = groupByParent([reply('a'), reply('a1', 'a'), reply('a1x', 'a1'), reply('a2', 'a')]);
+
+    expect(countBelow(groups, 'a')).toBe(3);
+    expect(countBelow(groups, 'a1x')).toBe(0);
   });
 });

@@ -329,3 +329,32 @@ Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người g�
 Mỗi thông báo gồm `{id, type, workspaceId, payload, isRead, createdAt, actorName, discussionId, replyId, replyExcerpt, discussionTitle, workspaceName}`. Sáu trường cuối được tra lúc đọc danh sách chứ không lưu cùng thông báo. Cả sáu đều `null` khi bài đã xóa, Workspace không còn ACTIVE, hoặc người nhận không còn là thành viên ACTIVE: thông báo sống lâu hơn quyền truy cập, nên không được giữ lại tiêu đề hay bình luận của bài trong Workspace riêng tư. `replyId` là `null` khi thông báo nói về chính bài viết; `replyExcerpt` là mấy chữ đầu của bình luận, văn bản thuần một dòng, tối đa 140 ký tự (kết thúc bằng `…` khi bị cắt), `null` khi bình luận không còn hoặc không có chữ; `actorName` là `null` khi tài khoản không còn.
 
 Backend hiện chỉ tạo hai loại: `DISCUSSION_REPLY` (gửi tác giả bài) và `MENTION`.
+
+## 16. Sửa và xoá bình luận
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| PUT | /workspaces/{workspaceId}/discussions/{discussionId}/replies/{replyId} | Chỉ người viết bình luận; không ai sửa được câu trả lời của trợ lý AI | Body `{body}`, không được rỗng. Trả **200** với `ReplyResponse` đã sửa |
+| DELETE | /workspaces/{workspaceId}/discussions/{discussionId}/replies/{replyId} | Người viết bình luận, hoặc OWNER/EDITOR của nhóm | Trả **204**. Xoá luôn mọi trả lời bên dưới, ở mọi tầng |
+
+### Sửa
+
+Chỉ đổi nội dung; vị trí trong luồng bình luận giữ nguyên. OWNER/EDITOR gỡ được bình luận của người khác nhưng không sửa được, để không ai bị gán lời mình không viết. Bình luận đã sửa có `editedAt` (cột `discussion_replies.edited_at`, migration V51) và web hiện "đã chỉnh sửa". Gửi lại đúng nội dung cũ thì không đổi gì và không đánh dấu đã sửa.
+
+Bản sửa chỉ gửi thông báo nhắc tên cho người **mới** được nhắc; người đã được nhắc từ trước không bị báo lại. Thêm `@AI` khi sửa **không** hỏi trợ lý.
+
+Mã lỗi: không phải thành viên ACTIVE, không phải người viết, hoặc là câu trả lời của trợ lý: **403**. Nội dung rỗng: **422**. Bài đã đóng (`CLOSED`/`ARCHIVED`): **409**. Bài hoặc bình luận không có, đã xoá hoặc ở nơi khác: **404**.
+
+### Xoá
+
+Bình luận bị xoá hẳn khỏi cơ sở dữ liệu, không chỉ ẩn đi. Cùng lúc đó máy chủ:
+
+- xoá cảm xúc trên các bình luận bị xoá;
+- gỡ lời giải đã chấp nhận nếu lời giải nằm trong nhánh bị xoá, câu hỏi trở lại "chưa giải đáp";
+- trừ `replyCount` của bài đúng số bình luận đã xoá, không xuống dưới 0.
+
+Thông báo cũ trỏ tới bình luận đã xoá vẫn còn, nhưng `replyExcerpt` thành `null`. Trợ lý AI chưa kịp trả lời một bình luận đã xoá thì bỏ câu trả lời.
+
+Mã lỗi: người không phải thành viên ACTIVE, hoặc VIEWER xoá bình luận của người khác, nhận **403**. Bài không tồn tại, đã xoá hoặc thuộc nhóm khác, và bình luận không tồn tại hoặc thuộc bài khác, đều nhận **404**. ID sai định dạng nhận **422**.
+
+`ReplyResponse` có thêm `editedAt`, `canEdit` và `canDelete`. Hai cờ cho biết người đang đọc có được sửa, xoá bình luận này không, tính bằng đúng quy tắc trên. Web chỉ hiện nút "Sửa", "Xoá" khi cờ là `true`; máy chủ vẫn kiểm tra lại khi nhận lệnh. Máy chủ cũ không trả các trường này thì client coi là `false`.

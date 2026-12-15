@@ -24,6 +24,7 @@ import com.unichat.core.communitychat.api.DiscussionResponse;
 import com.unichat.core.communitychat.api.MentionableMember;
 import com.unichat.core.communitychat.api.PostAttachmentResponse;
 import com.unichat.core.communitychat.api.ReactionSummary;
+import com.unichat.core.communitychat.api.ReplyActions;
 import com.unichat.core.communitychat.api.UpdateDiscussionRequest;
 import com.unichat.core.communitychat.api.ReplyAuthor;
 import com.unichat.core.communitychat.api.ReplyResponse;
@@ -230,7 +231,7 @@ public class DiscussionService {
     }
 
     public List<ReplyResponse> getReplies(UUID workspaceId, UUID discussionId, UUID userId) {
-        verifyMembership(workspaceId, userId);
+        WorkspaceRole role = verifyMembership(workspaceId, userId).getRole();
         
         Discussion discussion = discussionRepository.findById(discussionId)
                 .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
@@ -254,7 +255,8 @@ public class DiscussionService {
                 .map(r -> ReplyResponse.from(
                         r,
                         authors.getOrDefault(r.getAuthorId(), ReplyAuthor.UNKNOWN),
-                        reactions.getOrDefault(r.getId(), ReactionSummary.empty())))
+                        reactions.getOrDefault(r.getId(), ReactionSummary.empty()),
+                        ReplyPermissions.actionsFor(role, userId, r)))
                 .collect(Collectors.toList());
     }
 
@@ -311,7 +313,8 @@ public class DiscussionService {
         }
 
         ReplyAuthor author = userRepository.findById(userId).map(ReplyAuthor::of).orElse(ReplyAuthor.UNKNOWN);
-        return ReplyResponse.from(reply, author, ReactionSummary.empty());
+        // The caller just wrote it, so they may always take it back.
+        return ReplyResponse.from(reply, author, ReactionSummary.empty(), ReplyActions.AUTHOR);
     }
 
     /**

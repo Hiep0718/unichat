@@ -133,6 +133,15 @@ public class Discussion {
     
     public void incrementViewCount() { this.viewCount++; }
     public void incrementReplyCount() { this.replyCount++; }
+
+    /**
+     * Takes removed comments off the count, never below zero.
+     *
+     * @param removed how many comments were deleted together
+     */
+    public void decrementReplyCount(int removed) {
+        this.replyCount = Math.max(0, this.replyCount - removed);
+    }
     public int getVoteScore() { return voteScore; }
     public void adjustVoteScore(int delta) { this.voteScore += delta; }
 

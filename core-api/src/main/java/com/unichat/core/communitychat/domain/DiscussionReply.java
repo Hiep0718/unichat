@@ -45,6 +45,10 @@ public class DiscussionReply {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** When the author last changed the text; null while never edited. */
+    @Column(name = "edited_at")
+    private Instant editedAt;
+
     /** Links an AI reply back to the retrieval run that produced it. */
     @Column(name = "retrieval_trace_id")
     private UUID retrievalTraceId;
@@ -84,6 +88,19 @@ public class DiscussionReply {
     public int getVoteScore() { return voteScore; }
     
     public void setBody(String body) { this.body = body; }
+
+    public Instant getEditedAt() { return editedAt; }
+
+    /**
+     * Replaces the text and records when, so readers can be told it changed.
+     *
+     * @param newBody the new text
+     * @param now     when the edit happened
+     */
+    public void applyEdit(String newBody, Instant now) {
+        this.body = newBody;
+        this.editedAt = now;
+    }
     public void adjustVoteScore(int delta) { this.voteScore += delta; }
 
     public UUID getRetrievalTraceId() { return retrievalTraceId; }

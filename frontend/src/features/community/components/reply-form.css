@@ -87,6 +87,39 @@
   outline-offset: 1px;
 }
 
+.reply-edit {
+  align-self: stretch;
+}
+
+.reply-edit__hint {
+  margin: 4px 0 0 14px;
+  font: var(--font-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.reply-edit__save {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--btn-radius);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font: var(--font-label-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reply-edit__save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.reply-edit__save:focus-visible {
+  outline: 2px solid var(--nhan);
+  outline-offset: 2px;
+}
+
 .reply-form__cancel-link {
   flex-shrink: 0;
   align-self: center;

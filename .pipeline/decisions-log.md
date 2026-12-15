@@ -5476,6 +5476,35 @@ Người dùng đã duyệt commit và push nhánh.
 
 Người dùng đã duyệt commit và push nhánh.
 
+## 2026-12-15 — Xoá bình luận
+
+- Bối cảnh: Khi rà quyền thành viên, phát hiện không ai sửa hoặc xoá được bình luận. Backend chỉ có API xem và thêm bình luận, nên chủ nhóm không gỡ được bình luận vi phạm, dù gỡ được bài viết. Người dùng chọn sửa phần xoá trước.
+- Quyết định:
+  1. **Quyền** giống xoá bài viết: người viết xoá được bình luận của mình, OWNER và EDITOR xoá được mọi bình luận trong nhóm. Câu trả lời của trợ lý AI không có người viết, nên chỉ OWNER/EDITOR xoá được trực tiếp; người hỏi xoá câu hỏi của mình thì câu trả lời đi theo. Quy tắc nằm ở một chỗ (`ReplyPermissions`), dùng cho cả lệnh xoá lẫn trường `canDelete` trả về cho từng người đọc.
+  2. **Xoá hẳn, không ẩn.** Bài viết chỉ đánh dấu xoá vì bookmark và thông báo trỏ tới nó. Những thứ trỏ tới bình luận (trả lời con, lời giải đã chấp nhận, cảm xúc, thông báo, câu trả lời AI đang chờ) đều đã xử lý được trường hợp bình luận không còn. Nếu chỉ ẩn thì phải thêm bộ lọc vào mọi danh sách, bộ đếm, tìm kiếm và trích dẫn; sót một chỗ là bình luận đã xoá lại hiện ra. Không cần migration.
+  3. **Trả lời con bị xoá theo**, ở mọi tầng, như trên Facebook. Lời giải đã chấp nhận nằm trong nhánh thì bị gỡ; `replyCount` trừ đúng số đã xoá. Các bình luận bị xoá bằng một câu lệnh để PostgreSQL kiểm khoá ngoại `parent_reply_id` sau khi xoá xong cả nhánh. Bài viết được ghi xuống trước đó vì `accepted_reply_id` cũng là khoá ngoại.
+  4. **Service riêng** `ReplyDeletionService`, vì `DiscussionService` đã vượt 300 dòng.
+  5. **Web:** chữ "Xoá" ở dòng thao tác, bấm vào thì hỏi lại ngay tại chỗ, có nói số trả lời sẽ mất theo. Danh sách chỉ bỏ bình luận sau khi máy chủ đồng ý, để lệnh bị từ chối không làm bình luận biến mất rồi hiện lại.
+  6. **Chưa làm trên mobile.**
+- Kiểm chứng: `./mvnw test` 726 test qua; `npm run typecheck` qua; `npx vitest run` 893 test qua; ESLint thư mục community không lỗi; Playwright `comment-delete.spec.ts` (2 test mới) và `post-dialog.spec.ts` (21 test) qua.
+- Chưa chạy: `ReplyDeletionPostgresIT` (3 test với PostgreSQL thật, kiểm khoá ngoại khi xoá cả nhánh) vì Docker trên máy không chạy. (Sau đó đổi tên thành `ReplyPostgresIT`, xem mục sửa bình luận.)
+- Ranh giới: chưa commit.
+
+## 2026-12-15 — Sửa bình luận
+
+- Bối cảnh: Sau khi thêm xoá bình luận, người dùng hỏi tới việc sửa bình luận của chính mình. Trước đó không có API hay nút sửa.
+- Quyết định:
+  1. **Chỉ người viết sửa được.** OWNER/EDITOR gỡ được bình luận của người khác nhưng không sửa, để không ai bị gán lời mình không viết. Câu trả lời của trợ lý AI không sửa được, vì nội dung phải khớp với tài liệu đã trích dẫn. Cùng quy tắc với bài viết.
+  2. **Hiện "đã chỉnh sửa".** Thêm cột `discussion_replies.edited_at` (migration V51, cột cho phép null, không đổi dữ liệu cũ). Người đã trả lời, thả cảm xúc hoặc chấp nhận lời giải cần biết nội dung đã khác lúc họ đọc. Gửi lại đúng nội dung cũ thì không đánh dấu.
+  3. **Nhắc tên:** chỉ báo cho người mới được nhắc trong bản sửa, không báo lại người cũ. Bài viết hiện báo lại tất cả mỗi lần sửa; bình luận làm chặt hơn vì sửa lỗi chính tả là chuyện thường. Thêm `@AI` khi sửa không hỏi trợ lý.
+  4. **Bài đã đóng** trả 409 khi sửa. Thêm bình luận vào bài đã đóng hiện trả 403; không đổi chỗ đó.
+  5. **Cấu trúc:** sửa và xoá dùng chung `ReplyLookup` (thành viên, bài còn sống, bình luận thuộc bài). Hai endpoint chuyển sang `ReplyController` vì thêm vào `DiscussionController` thì file vượt 300 dòng. `ReplyResponse` nhận `ReplyActions(canEdit, canDelete)` thay vì hai tham số boolean đứng cạnh nhau.
+  6. **Web:** "Sửa" biến bình luận thành ô nhập ngay tại chỗ; nút "Lưu" tắt khi nội dung rỗng hoặc chưa đổi; Esc hoặc "Huỷ" trả lại như cũ; lưu lỗi thì giữ nguyên chữ đã gõ.
+  7. **Chưa làm trên mobile.**
+- Kiểm chứng: `./mvnw test` 742 test qua; `npm run typecheck` qua; `npx vitest run` 898 test qua; ESLint thư mục community không lỗi; Playwright `comment-actions.spec.ts` (3 test, đổi tên từ `comment-delete.spec.ts`) và `post-dialog.spec.ts` (21 test) qua.
+- Chưa chạy: `ReplyPostgresIT` (5 test với PostgreSQL thật, gồm migration V51) vì Docker trên máy không chạy.
+- Ranh giới: chưa commit. Migration V51 mới chỉ là file, chưa chạy vào cơ sở dữ liệu nào.
+
 ## 2026-12-15 — Xoá tài liệu: giữ cho riêng chủ sở hữu, sửa nút trên web
 
 - Bối cảnh: Người dùng cân nhắc có cho Biên tập xoá tài liệu không. Xoá một tài liệu đã vào kho làm AI mất nguồn với mọi thành viên, xoá đoạn trích khỏi câu trả lời cũ và xoá file gốc, không khôi phục được.

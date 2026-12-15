@@ -26,7 +26,16 @@ public record ReplyResponse(
         /** Counts per reaction type plus the caller's own choice. */
         ReactionSummary reactions,
         /** Sources behind an AI answer; empty for a human reply. */
-        List<ReplyCitation> citations
+        List<ReplyCitation> citations,
+        /** When the author last changed the text; null while never edited. */
+        Instant editedAt,
+        /** Whether the caller may change the text: they wrote it, and it is not the assistant's. */
+        boolean canEdit,
+        /**
+         * Whether the caller may delete this comment: they wrote it, or they are
+         * an owner or editor of the group. The server checks again on delete.
+         */
+        boolean canDelete
 ) {
     /**
      * Builds the response for one reply.
@@ -34,16 +43,21 @@ public record ReplyResponse(
      * @param r         the stored reply
      * @param author    who wrote it, as a reader should see them
      * @param reactions counts and the caller's own reaction; null means none
+     * @param actions   what the caller may do to it
      * @return the reply as the API returns it
      */
-    public static ReplyResponse from(DiscussionReply r, ReplyAuthor author, ReactionSummary reactions) {
+    public static ReplyResponse from(DiscussionReply r, ReplyAuthor author, ReactionSummary reactions,
+                                     ReplyActions actions) {
         return new ReplyResponse(
                 r.getId(), r.getDiscussionId(), r.getAuthorId(), r.getBody(),
                 r.getParentReplyId(), r.isAiAnswer(), r.getCreatedAt(),
                 r.getVoteScore(),
                 author.name(), null, author.hasAvatar(), author.avatarColor(),
                 reactions == null ? ReactionSummary.empty() : reactions,
-                r.getCitations()
+                r.getCitations(),
+                r.getEditedAt(),
+                actions.canEdit(),
+                actions.canDelete()
         );
     }
 }

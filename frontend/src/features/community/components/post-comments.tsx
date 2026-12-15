@@ -8,11 +8,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../../../components/icon';
-import { groupByParent, orderRoots } from '../comment-thread';
 import { MyAvatar } from './my-avatar';
+import { branchIds, groupByParent, orderRoots } from '../comment-thread';
 import { ReplyForm } from './reply-form';
 import { ReplyThread } from './reply-thread';
-import { addReply } from '../community-api';
+import { addReply, deleteReply, editReply } from '../community-api';
 import { acceptReply, clearAcceptedReply } from '../feed-api';
 import { useAuth } from '../../auth/auth-context';
 import { useAiReplyWatch } from '../use-ai-reply-watch';
@@ -152,6 +152,42 @@ export function PostComments({
     }
   };
 
+  /**
+   * Saves a comment's new text and shows it in place. Rethrows on failure so
+   * the editor stays open with what was typed.
+   */
+  const handleEditReply = async (replyId: string, body: string) => {
+    setError(null);
+    try {
+      const saved = await editReply(workspaceId, discussionId, replyId, body);
+      setReplies((prev) => prev.map((reply) => (reply.id === saved.id ? { ...reply, ...saved } : reply)));
+    } catch (failure) {
+      setError('Không sửa được bình luận');
+      throw failure;
+    }
+  };
+
+  /**
+   * Deletes a comment, then drops it and its replies from the thread. Waits
+   * for the server rather than removing first: a refused delete would
+   * otherwise make the comment vanish and come back.
+   */
+  const handleDeleteReply = async (replyId: string) => {
+    setError(null);
+    try {
+      await deleteReply(workspaceId, discussionId, replyId);
+      // Walked again on the latest thread: an answer may have arrived under
+      // the comment while the delete was on its way, and it went too.
+      setReplies((prev) => {
+        const removed = branchIds(prev, replyId);
+        return prev.filter((reply) => !removed.has(reply.id));
+      });
+      if (acceptedReplyId && branchIds(replies, replyId).has(acceptedReplyId)) onAcceptedReplyChange?.(null);
+    } catch {
+      setError('Không xoá được bình luận');
+    }
+  };
+
   const isPostAuthor = user?.id === postAuthorId;
 
   return (
@@ -170,6 +206,8 @@ export function PostComments({
               onAddReply={handleAddReply}
               replyLoading={posting}
               onAcceptReply={isPostAuthor ? (id) => void handleAcceptReply(id) : undefined}
+              onEditReply={handleEditReply}
+              onDeleteReply={(id) => void handleDeleteReply(id)}
               acceptedReplyId={acceptedReplyId}
               isPostAuthor={isPostAuthor}
               workspaceId={workspaceId}
