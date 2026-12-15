@@ -451,8 +451,8 @@
 }
 
 .chat-msg--user .chat-msg__avatar {
-  background: var(--nhan-nhat);
-  color: var(--nhan);
+  /* The asker's own face fills the slot, so no tile behind it. */
+  background: transparent;
   box-shadow: none;
   order: 2;
 }

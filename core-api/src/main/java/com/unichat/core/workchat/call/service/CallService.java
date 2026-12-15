@@ -98,22 +98,29 @@ public class CallService {
         return call;
     }
 
-    /** The callee picked up. */
+    /**
+     * The callee picked up.
+     *
+     * <p>Both are told: the callee may have UniChat open in another tab or on
+     * another device, which is ringing too and has to stop.
+     */
     public Call answer(UUID calleeId, UUID callId) {
         Call call = require(callId);
         stateMachine.requireCanAnswer(call, calleeId);
 
         call.answer(Instant.now());
         publishTo(call.getCallerId(), call);
+        publishTo(calleeId, call);
         return call;
     }
 
-    /** The callee refused. */
+    /** The callee refused. Both are told, for the reason {@link #answer} gives. */
     public Call decline(UUID calleeId, UUID callId) {
         Call call = require(callId);
         stateMachine.requireCanDecline(call, calleeId);
 
         finish(call, CallEndReason.DECLINED, Instant.now(), call.getCallerId());
+        publishTo(calleeId, call);
         return call;
     }
 

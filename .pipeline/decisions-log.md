@@ -5420,3 +5420,115 @@ xoá test của component đã chết). Vẫn phải chạy `--maxWorkers=2` vì
   - `docker-compose.yml`: kiểm tra cú pháp YAML có `GEMINI_SECONDARY_MODEL` (`compose ok`).
   - `ai-service`: `ruff check app` (`All checks passed!`), `mypy app` (`Success: no issues found in 126 source files`), `pytest --cov=app --cov-report=term-missing --cov-fail-under=80` (**447 passed**, tổng coverage **80.40%**).
 - **Ranh giới:** Sửa trên nhánh `feat/gemini-secondary-model` từ `main` (`8523e81`); chưa `git commit`, chưa `git push`, và chưa sửa `.env` trên EC2/local, chờ người dùng xác nhận.
+
+## 2026-12-14 — Web: thanh bên bo góc mềm hơn
+
+- Bối cảnh: Người dùng thấy thanh bên hơi vuông, duyệt sửa cả ba chỗ được đề xuất.
+- Nguyên nhân: các mục đã bo viên thuốc nhưng khung bao quanh thì chưa; mục đang chọn rộng bằng khung "Workspace đang mở" (bo 12px) nên che mất góc khung.
+- Quyết định:
+  1. Thanh bên bo 20px ở hai góc phải, vẫn dính mép cửa sổ. Không tách thành khối nổi vì tốn bề ngang.
+  2. Khung "Workspace đang mở" bo 20px, các mục lùi vào 4px mỗi bên và cách đáy 4px. Lề ngoài cộng lề trong vẫn là 12px nên icon không xê dịch.
+  3. Ô tài khoản bo tròn hẳn, thành hình tròn khi thanh thu gọn.
+  4. Tách kiểu của ô tài khoản sang `side-nav-account.css`, vì `side-nav-bar.css` đang 542 dòng, quá mức 500.
+- Kiểm chứng: `tsc -b` và ESLint sạch; Vitest 843/843; Playwright 88/88 ở bảy tệp liên quan, gồm 1 ca mới trong `e2e/side-nav-hover.spec.ts`, trượt trên kiểu cũ. Xem ảnh chụp thanh bên lúc thu gọn và lúc mở, ở giao diện sáng và tối.
+- Ranh giới: Chỉ web. Commit và push lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa merge vào `main`.
+
+## 2026-12-14 — Web: bài viết mở trong hộp nổi thay cho trang chi tiết
+
+- Bối cảnh: Người dùng báo bấm thông báo thì sang trang chi tiết mà từ Bảng tin khó thấy đường vào; sau đó chọn bỏ trang chi tiết, muốn bấm bình luận thì bài nổi lên và hai bên mờ đi như Facebook.
+- Quyết định:
+  1. Bình luận, tiêu đề, nội dung xem trước, thông báo, kết quả tìm kiếm và bài vừa đăng đều mở `PostDialog` trên trang đang đứng. Bỏ `post-detail-page` và phần bình luận mở ngay trong thẻ.
+  2. Giữ địa chỉ `/feed/posts/:postId` để link cũ, link chia sẻ, nút Quay lại và tải lại trang vẫn chạy. `PostLayer` vẽ trang nền từ trạng thái của router; mở thẳng bằng link thì nền là Bảng tin.
+  3. Trang nền không bị gỡ ra nên giữ vị trí cuộn; nó được đặt `inert`. Không dùng `<dialog>.showModal()` vì lớp trên cùng của trình duyệt sẽ che khung cuộc gọi đến.
+  4. Thẻ phía sau cập nhật số bình luận, cảm xúc, lời giải, sửa, xóa qua `post-changes`, không tải lại danh sách.
+  5. Mở từ nút bình luận thì con trỏ vào sẵn ô viết. Bấm ra ngoài không đóng khi đang viết dở; Esc lần đầu chỉ rời ô viết.
+  6. Bỏ cột "Thông tin Workspace" và nút "Xem thêm bình luận"; trong hộp hiện đủ bình luận. Lỗi ghim, xóa, lưu bài nay được báo ra, trước đây bị ẩn.
+- Kiểm chứng: `tsc -b`, ESLint sạch; Vitest 851/851; Playwright 101/101 ở tám tệp liên quan, gồm 13 ca mới trong `e2e/post-dialog.spec.ts` (cả kiểm tra tiếp cận ở hai giao diện và bốn bề rộng 320–1440px).
+- Ranh giới: Chỉ web; mobile vẫn dùng màn chi tiết bài viết. Commit lên `feat/knowledge-gap-escalation` theo yêu cầu người dùng; chưa push.
+
+## 2026-12-14 — Web: cuộc gọi đổ chuông
+
+- Bối cảnh: Người dùng yêu cầu thêm chuông cho cuộc gọi. App mobile chưa có gọi thoại nên chỉ làm trên web.
+- Quyết định:
+  1. Người được gọi nghe chuông; người gọi nghe tiếng chờ 425 Hz, kêu 1 giây nghỉ 4 giây như đường dây Việt Nam. Ngừng khi nghe, từ chối, cúp hoặc hết giờ.
+  2. Âm thanh tạo bằng Web Audio API, không thêm tệp hay gói, không vướng bản quyền. Nhịp chuông nằm trong một đoạn âm lặp lại, vì bộ hẹn giờ bị làm chậm khi tab chạy nền.
+  3. Trình duyệt chặn âm thanh khi người dùng chưa bấm gì vào trang; khi đó chuông kêu từ lần bấm hoặc gõ phím đầu tiên.
+  4. Core API báo `/user/queue/calls` cho cả người được gọi khi nghe hoặc từ chối. Trước đây chỉ báo người gọi nên tab hoặc thiết bị khác của họ vẫn hiện cuộc gọi đến, có chuông thì sẽ reo suốt cuộc nói chuyện. Chuông cũng tự ngừng sau 60 giây, lâu hơn giờ chờ của server.
+- Kiểm chứng: Core API `mvnw verify` 698 test đạt (chưa chạy `*PostgresIT`); `tsc -b`, ESLint sạch; Vitest 864/864; Playwright 65/65 ở sáu tệp liên quan, gồm 3 ca mới trong `e2e/call-ringtone.spec.ts` đo âm thanh thật trong Chromium. Chưa thử cuộc gọi thật giữa hai tài khoản.
+- Ranh giới: Không migration, không gói mới. Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-14 — Web: hộp bài viết mở ngay và khít cột bài
+
+Người dùng báo: bấm bình luận ở Bảng tin thì hộp bài tải lâu, và hộp lệch so với bài viết phía sau.
+
+- **Nguyên nhân chậm:** hộp tải bài xong mới bắt đầu tải bình luận, trong lúc đó không hiện gì. Đo được khoảng 55 ms cho mỗi lượt tới cơ sở dữ liệu; đọc code đếm được chừng 10 lượt cho bài và 6 lượt cho bình luận. Chưa đo thời gian thật khi đã đăng nhập.
+- **Cách sửa:** hộp lấy nội dung sẵn có trên thẻ để hiện ngay rồi cập nhật bằng bản của máy chủ (`post-preload.ts`, `use-post.ts`). Bình luận được hỏi khi con trỏ dừng 80 ms trên nút, dùng một lần, quá 15 giây thì bỏ. Mở từ thông báo hoặc đường link (không có thẻ) thì bài và bình luận tải song song. Mã của hộp được tải sẵn 2 giây sau khi đăng nhập.
+- **Quyền xem:** nội dung từ thẻ chỉ giữ trong bộ nhớ, chỉ một bài, và bỏ khi đổi phiên đăng nhập. Máy chủ trả 403 hoặc 404 thì bài bị gỡ khỏi hộp. Không tải trước chính bài viết vì việc đó làm tăng lượt xem.
+- **Căn vị trí:** hai cột bên không bằng nhau nên giữa màn hình không phải giữa cột bài. Hộp nằm khít cột bài và rộng bằng thẻ, theo cả khi đổi cỡ cửa sổ. Thử giới hạn 880px trước nhưng trong Workspace hộp bị thụt hai bên nên bỏ; chữ của bài vẫn tối đa 860px một dòng.
+- **Sửa kèm:** gửi bình luận khi danh sách chưa tải xong thì bình luận đó bị danh sách ghi đè.
+- Không đổi máy chủ.
+
+Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-14 — Web: ô tạo Workspace ở dạng danh sách
+
+Ô "Tạo Workspace mới" giữ tỉ lệ 16:11 của thẻ dạng lưới, nên ở dạng danh sách nó rộng hết hàng và cao hơn 1000px. Ở dạng danh sách ô này giờ là một hàng 66px, bằng hàng Workspace, dấu cộng và chữ nằm ngang. Dạng lưới giữ nguyên.
+
+Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-15 — Xoá bình luận
+
+- Bối cảnh: Khi rà quyền thành viên, phát hiện không ai sửa hoặc xoá được bình luận. Backend chỉ có API xem và thêm bình luận, nên chủ nhóm không gỡ được bình luận vi phạm, dù gỡ được bài viết. Người dùng chọn sửa phần xoá trước.
+- Quyết định:
+  1. **Quyền** giống xoá bài viết: người viết xoá được bình luận của mình, OWNER và EDITOR xoá được mọi bình luận trong nhóm. Câu trả lời của trợ lý AI không có người viết, nên chỉ OWNER/EDITOR xoá được trực tiếp; người hỏi xoá câu hỏi của mình thì câu trả lời đi theo. Quy tắc nằm ở một chỗ (`ReplyPermissions`), dùng cho cả lệnh xoá lẫn trường `canDelete` trả về cho từng người đọc.
+  2. **Xoá hẳn, không ẩn.** Bài viết chỉ đánh dấu xoá vì bookmark và thông báo trỏ tới nó. Những thứ trỏ tới bình luận (trả lời con, lời giải đã chấp nhận, cảm xúc, thông báo, câu trả lời AI đang chờ) đều đã xử lý được trường hợp bình luận không còn. Nếu chỉ ẩn thì phải thêm bộ lọc vào mọi danh sách, bộ đếm, tìm kiếm và trích dẫn; sót một chỗ là bình luận đã xoá lại hiện ra. Không cần migration.
+  3. **Trả lời con bị xoá theo**, ở mọi tầng, như trên Facebook. Lời giải đã chấp nhận nằm trong nhánh thì bị gỡ; `replyCount` trừ đúng số đã xoá. Các bình luận bị xoá bằng một câu lệnh để PostgreSQL kiểm khoá ngoại `parent_reply_id` sau khi xoá xong cả nhánh. Bài viết được ghi xuống trước đó vì `accepted_reply_id` cũng là khoá ngoại.
+  4. **Service riêng** `ReplyDeletionService`, vì `DiscussionService` đã vượt 300 dòng.
+  5. **Web:** chữ "Xoá" ở dòng thao tác, bấm vào thì hỏi lại ngay tại chỗ, có nói số trả lời sẽ mất theo. Danh sách chỉ bỏ bình luận sau khi máy chủ đồng ý, để lệnh bị từ chối không làm bình luận biến mất rồi hiện lại.
+  6. **Chưa làm trên mobile.**
+- Kiểm chứng: `./mvnw test` 726 test qua; `npm run typecheck` qua; `npx vitest run` 893 test qua; ESLint thư mục community không lỗi; Playwright `comment-delete.spec.ts` (2 test mới) và `post-dialog.spec.ts` (21 test) qua.
+- Chưa chạy: `ReplyDeletionPostgresIT` (3 test với PostgreSQL thật, kiểm khoá ngoại khi xoá cả nhánh) vì Docker trên máy không chạy. (Sau đó đổi tên thành `ReplyPostgresIT`, xem mục sửa bình luận.)
+- Ranh giới: chưa commit.
+
+## 2026-12-15 — Sửa bình luận
+
+- Bối cảnh: Sau khi thêm xoá bình luận, người dùng hỏi tới việc sửa bình luận của chính mình. Trước đó không có API hay nút sửa.
+- Quyết định:
+  1. **Chỉ người viết sửa được.** OWNER/EDITOR gỡ được bình luận của người khác nhưng không sửa, để không ai bị gán lời mình không viết. Câu trả lời của trợ lý AI không sửa được, vì nội dung phải khớp với tài liệu đã trích dẫn. Cùng quy tắc với bài viết.
+  2. **Hiện "đã chỉnh sửa".** Thêm cột `discussion_replies.edited_at` (migration V51, cột cho phép null, không đổi dữ liệu cũ). Người đã trả lời, thả cảm xúc hoặc chấp nhận lời giải cần biết nội dung đã khác lúc họ đọc. Gửi lại đúng nội dung cũ thì không đánh dấu.
+  3. **Nhắc tên:** chỉ báo cho người mới được nhắc trong bản sửa, không báo lại người cũ. Bài viết hiện báo lại tất cả mỗi lần sửa; bình luận làm chặt hơn vì sửa lỗi chính tả là chuyện thường. Thêm `@AI` khi sửa không hỏi trợ lý.
+  4. **Bài đã đóng** trả 409 khi sửa. Thêm bình luận vào bài đã đóng hiện trả 403; không đổi chỗ đó.
+  5. **Cấu trúc:** sửa và xoá dùng chung `ReplyLookup` (thành viên, bài còn sống, bình luận thuộc bài). Hai endpoint chuyển sang `ReplyController` vì thêm vào `DiscussionController` thì file vượt 300 dòng. `ReplyResponse` nhận `ReplyActions(canEdit, canDelete)` thay vì hai tham số boolean đứng cạnh nhau.
+  6. **Web:** "Sửa" biến bình luận thành ô nhập ngay tại chỗ; nút "Lưu" tắt khi nội dung rỗng hoặc chưa đổi; Esc hoặc "Huỷ" trả lại như cũ; lưu lỗi thì giữ nguyên chữ đã gõ.
+  7. **Chưa làm trên mobile.**
+- Kiểm chứng: `./mvnw test` 742 test qua; `npm run typecheck` qua; `npx vitest run` 898 test qua; ESLint thư mục community không lỗi; Playwright `comment-actions.spec.ts` (3 test, đổi tên từ `comment-delete.spec.ts`) và `post-dialog.spec.ts` (21 test) qua.
+- Chưa chạy: `ReplyPostgresIT` (5 test với PostgreSQL thật, gồm migration V51) vì Docker trên máy không chạy.
+- Ranh giới: chưa commit. Migration V51 mới chỉ là file, chưa chạy vào cơ sở dữ liệu nào.
+
+## 2026-12-15 — Xoá tài liệu: giữ cho riêng chủ sở hữu, sửa nút trên web
+
+- Bối cảnh: Người dùng cân nhắc có cho Biên tập xoá tài liệu không. Xoá một tài liệu đã vào kho làm AI mất nguồn với mọi thành viên, xoá đoạn trích khỏi câu trả lời cũ và xoá file gốc, không khôi phục được.
+- Quyết định (người dùng chọn): giữ quyền xoá tài liệu cho riêng OWNER như backend hiện có. Biên tập vẫn tải lên và duyệt được. Phương án cho Biên tập xoá tệp `FAILED`/`REJECTED` (không ảnh hưởng AI) để lại làm hướng phát triển.
+- Lỗi tìm thấy khi rà: web hiện nút xoá tài liệu cho cả EDITOR vì bảng dùng `canEdit`, nên Biên tập gõ tên tệp xác nhận xong thì nhận 403. Sửa: `DocumentTable` có thêm `canDelete` (mặc định `false`), trang Tệp truyền `isOwner`; `DocumentRows` đổi `canEdit` thành `canDelete`. Mobile vốn đã truyền `isOwner`, chỉ đổi tên prop và chú thích sai.
+- Kiểm chứng: web `npm run typecheck` qua, `npx vitest run` 899 test qua, ESLint thư mục documents không lỗi; mobile `tsc --noEmit` qua, `npx jest` 631 test qua. Không đổi backend. Chưa thử trên app đang chạy bằng tài khoản Biên tập.
+- Ranh giới: chưa commit.
+
+## 2026-12-15 — Web: ảnh đại diện của chính mình đồng bộ khắp nơi
+
+- Bối cảnh: Người dùng gửi ảnh chụp màn hình. Trang cài đặt hiện ảnh thật, nhưng thẻ tài khoản ở góc dưới thanh điều hướng hiện chữ "H", còn tin nhắn của người hỏi trong Trợ lý AI hiện biểu tượng người chung chung.
+- Nguyên nhân: thanh điều hướng chỉ dùng thông tin trong phiên đăng nhập (không có `hasAvatar` hay màu đã chọn); chat AI dùng biểu tượng cố định. Thêm hai lỗi làm việc đồng bộ tệ hơn: (1) `EntityAvatar` chỉ tải lại ảnh khi `userId`/`hasAvatar` đổi, nên đổi ảnh xong thì các ảnh đang hiện vẫn là ảnh cũ; (2) gỡ ảnh xong thì ảnh đã nạp vẫn còn hiện.
+- Quyết định:
+  1. Chuyển `MyAvatar` (đọc `/users/me`, cùng khoá `userProfile` với trang cài đặt) từ `features/community` ra `components/` để dùng chung; thanh điều hướng dùng nó.
+  2. `ChatMessageItem` nhận ảnh người hỏi qua prop `askerAvatar` thay vì tự gọi `MyAvatar`, vì component này còn được render độc lập (trang xem trước trong E2E) không có React Query hay phiên đăng nhập; trang chat truyền `MyAvatar` vào.
+  3. Bộ nhớ đệm ảnh đánh số phiên bản cho từng người; `forgetAvatar` tăng số và báo cho các ảnh đang hiện (qua `useSyncExternalStore`). Ảnh chỉ hiện khi khớp đúng người, đúng phiên bản và `hasAvatar` còn đúng.
+- Kiểm chứng: `npm run typecheck` qua; `npx eslint src` không lỗi; `npx vitest run` 903 test qua (thêm `entity-avatar.test.tsx`: thay ảnh đang hiện, gỡ ảnh). Playwright chạy tuần tự: `page-headers`, `side-nav-hover`, `comment-actions` 35 test qua; `post-dialog`, `notifications` 36 test qua.
+- Lỗi E2E có sẵn, không do thay đổi này: `chat-composer.spec.ts` (bị đẩy về trang đăng nhập), `evidence-rail.spec.ts` (thành phần `.evidence-rail` đã bị bỏ từ đợt thiết kế lại chat 24/11) và `chat-message-style.spec.ts` (kiểu nút đã đổi). Đã đối chứng bằng cách chạy chúng trên worktree tạm ở HEAD: cùng lỗi. Chạy song song 4 worker trên máy này làm nhiều test khác lỗi ngẫu nhiên; chạy tuần tự thì qua.
+- Ranh giới: chưa commit; chưa thử trên app đang chạy.
+
+## 2026-12-15 — Web: ảnh đại diện bị mất khi thanh bên thu gọn
+
+- Hiện tượng: khi thanh bên đang thu gọn (68 px), ô tài khoản chỉ còn một vòng tròn tối, không có ảnh. Lúc trước nó hiện chữ cái nên không ai thấy.
+- Nguyên nhân (đo bằng Playwright): khi thu gọn, phần chứa ảnh và tên bị ép còn 0 px. Luật chung `img { max-width: 100% }` trong `styles/index.css` ép thẻ `<img>` của ảnh đại diện xuống 0 px theo. Chữ cái dùng thẻ `<div>` nên không bị ảnh hưởng.
+- Quyết định: thêm `max-width: none` cho `img.entity-avatar` trong `entity-avatar.css`, không sửa riêng CSS của thanh bên. Lý do: ảnh đại diện luôn có cỡ cố định, nên luật này không được làm co nó ở bất kỳ chỗ hẹp nào khác.
+- Kiểm chứng: test mới trong `e2e/side-nav-hover.spec.ts` ("should show the account picture in the resting rail…") hỏng khi bỏ dòng sửa và qua khi có nó. `npm run typecheck` qua; `npx eslint src` không lỗi; `npx vitest run` 903 test qua. Playwright chạy tuần tự: `side-nav-hover` 7 test qua; `page-headers`, `comment-actions`, `post-dialog`, `notifications` 65 test qua.
+- Ranh giới: chưa commit. Trang unichat.id.vn chỉ có bản sửa này sau khi thay đổi được commit và triển khai.

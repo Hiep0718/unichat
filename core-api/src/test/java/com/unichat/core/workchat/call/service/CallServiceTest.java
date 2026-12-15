@@ -213,15 +213,26 @@ class CallServiceTest {
     }
 
     @Test
-    void shouldTellTheCallerWhenTheCalleeAnswers() {
+    void shouldTellTheCallerAndTheCalleesOtherDevicesWhenTheCalleeAnswers() {
         Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
         when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
 
         Call answered = service.answer(HIGH, ringing.getId());
 
         assertEquals(CallStatus.ACTIVE, answered.getStatus());
-        ArgumentCaptor<CallChangedEvent> sent = ArgumentCaptor.forClass(CallChangedEvent.class);
-        verify(events).publishEvent(sent.capture());
-        assertEquals(LOW, sent.getValue().recipientId());
+        verify(events).publishEvent(new CallChangedEvent(LOW, answered));
+        verify(events).publishEvent(new CallChangedEvent(HIGH, answered));
+    }
+
+    @Test
+    void shouldStopTheCalleesOtherDevicesRingingWhenTheCalleeDeclines() {
+        Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+
+        Call declined = service.decline(HIGH, ringing.getId());
+
+        assertEquals(CallStatus.DECLINED, declined.getStatus());
+        verify(events).publishEvent(new CallChangedEvent(LOW, declined));
+        verify(events).publishEvent(new CallChangedEvent(HIGH, declined));
     }
 }

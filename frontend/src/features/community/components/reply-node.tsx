@@ -14,7 +14,9 @@ import { CollapsibleBody } from './collapsible-body';
 import { MentionText } from './mention-text';
 import { ReactionBar } from './reaction-bar';
 import { ReplyCitations } from './reply-citations';
+import { ReplyDeleteAction } from './reply-delete-action';
 
+import type { ReactNode } from 'react';
 import type { ReplyResponse } from '../community-api';
 
 import './reply-node.css';
@@ -25,6 +27,14 @@ interface ReplyNodeProps {
   /** Present only for the asker, who alone may settle the question. */
   readonly onAccept?: (() => void) | undefined;
   readonly onReply: () => void;
+  /** Present only when the server says the reader may edit this comment. */
+  readonly onEdit?: (() => void) | undefined;
+  /** Drawn in place of the bubble while the comment is being edited. */
+  readonly editor?: ReactNode;
+  /** Present only when the server says the reader may delete this comment. */
+  readonly onDelete?: (() => void) | undefined;
+  /** Replies beneath this comment, which a delete takes with it. */
+  readonly replyCount?: number;
   /** Smaller face for replies inside a thread. */
   readonly nested: boolean;
 }
@@ -53,7 +63,9 @@ function ReplyAvatar({ reply, size }: { readonly reply: ReplyResponse; readonly 
   );
 }
 
-export function ReplyNode({ reply, isAccepted, onAccept, onReply, nested }: ReplyNodeProps) {
+export function ReplyNode({
+  reply, isAccepted, onAccept, onReply, onEdit, editor, onDelete, replyCount = 0, nested,
+}: ReplyNodeProps) {
   const classes = [
     'reply-node',
     reply.isAiAnswer ? 'reply-node--ai' : '',
@@ -69,7 +81,7 @@ export function ReplyNode({ reply, isAccepted, onAccept, onReply, nested }: Repl
             <Icon name="check_circle" size={14} /> Câu trả lời hay nhất
           </span>
         )}
-        <div className="reply-node__bubble">
+        {editor ?? <div className="reply-node__bubble">
           <span className="reply-node__author">
             {reply.authorName}
             {reply.isAiAnswer && <span className="reply-node__ai-tag">AI</span>}
@@ -83,9 +95,10 @@ export function ReplyNode({ reply, isAccepted, onAccept, onReply, nested }: Repl
               the answer, and evidence behind a click is evidence nobody
               checks. */}
           <ReplyCitations citations={reply.citations ?? []} />
-        </div>
-        <div className="reply-node__meta">
+        </div>}
+        {!editor && <div className="reply-node__meta">
           <time dateTime={reply.createdAt}>{formatRelativeTime(reply.createdAt)}</time>
+          {reply.editedAt && <em className="reply-node__edited">đã chỉnh sửa</em>}
           <ReactionBar
             targetType="DISCUSSION_REPLY"
             targetId={reply.id}
@@ -109,7 +122,13 @@ export function ReplyNode({ reply, isAccepted, onAccept, onReply, nested }: Repl
               {isAccepted ? 'Bỏ chấp nhận' : 'Chấp nhận'}
             </button>
           )}
-        </div>
+          {onEdit && (
+            <button type="button" className="reply-node__link" onClick={onEdit}>
+              Sửa
+            </button>
+          )}
+          {onDelete && <ReplyDeleteAction replyCount={replyCount} onDelete={onDelete} />}
+        </div>}
       </div>
     </div>
   );

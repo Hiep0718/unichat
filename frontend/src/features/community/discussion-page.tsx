@@ -13,6 +13,9 @@ import { GroupRail } from '../workspaces/components/group-rail';
 import { fetchDiscussions, DiscussionResponse } from './community-api';
 import type { FeedPostResponse } from './feed-api';
 import type { WorkspaceFace } from '../workspaces/workspace-schema';
+import { applyPostChange, usePostChanges } from './post-changes';
+import { useOpenPost } from './post-link';
+import { POST_COLUMN } from './use-post-column';
 import { FeedCard } from './components/feed-card';
 import { DiscussionControls } from './components/discussion-controls';
 import { NewDiscussionModal } from './components/new-discussion-modal';
@@ -42,8 +45,7 @@ function toFeedPost(d: DiscussionResponse): FeedPostResponse {
     reactions: d.reactions,
     backgroundKey: d.backgroundKey,
     acceptedReplyId: d.acceptedReplyId,
-    // Bookmarks are a feed concept; the group list neither shows nor sets them.
-    isBookmarked: false,
+    isBookmarked: d.isBookmarked,
     createdAt: d.createdAt,
     attachments: d.attachments ?? [],
     hasAiAnswer: d.hasAiAnswer,
@@ -107,15 +109,19 @@ const DiscussionPage: React.FC = () => {
   });
 
 
-  const navigateToPost = (discussionId: string) => {
-    navigate(`/feed/posts/${discussionId}?workspaceId=${workspaceId}`);
-  };
+  const openPost = useOpenPost();
+  usePostChanges((change) => {
+    const lists = { queryKey: ['workspaces', workspaceId, 'discussions'] };
+    queryClient.setQueriesData<DiscussionResponse[]>(lists, (shown) => shown && applyPostChange(shown, change));
+    // A pin moves the post in the list, an order only the server knows.
+    if (change.patch?.pinned !== undefined) void queryClient.invalidateQueries(lists);
+  });
 
   return (
     <div className="disc-list">
       {/* Rendered as the "Bài viết" tab of the group page, which already carries
           the group name, so only the controls remain here. */}
-      <div className="disc-list__main" ref={mainRef}>
+      <div className="disc-list__main" ref={mainRef} {...POST_COLUMN}>
         <DiscussionControls
           searchInput={searchInput}
           onSearch={setSearchInput}
@@ -134,7 +140,7 @@ const DiscussionPage: React.FC = () => {
               <FeedCard
                 key={d.id}
                 post={toFeedPost(d)}
-                onOpen={() => navigateToPost(d.id)}
+                onOpen={(commenting) => openPost(workspaceId, d.id, commenting)}
                 onNavigate={navigate}
                 hideGroup
                 pinned={d.pinned}

@@ -1,5 +1,10 @@
 /* Application Shell Layout */
 
+/* Only marks the page inert while a post is open over it; it has no box. */
+.page-layer {
+  display: contents;
+}
+
 .app-shell {
   display: flex;
   height: 100vh;

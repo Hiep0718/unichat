@@ -20,6 +20,9 @@ vi.mock('../../auth/api/auth-api', () => ({
 vi.mock('../../../components/avatar-image-cache', () => ({
   loadAvatar: vi.fn(async () => null),
   forgetAvatar: vi.fn(),
+  // Faces follow picture changes; these tests never change one.
+  avatarVersion: () => 0,
+  subscribeToAvatarChanges: () => () => undefined,
 }));
 
 const PROFILE = {

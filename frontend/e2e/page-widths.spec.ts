@@ -92,6 +92,25 @@ test('should keep the quick-access cards near 16:9 on a wide screen', async ({ p
   expect(card?.height).toBeLessThanOrEqual(280);
 });
 
+for (const width of [390, 1280, 1920]) {
+  test(`should end the list view with a row to create a Workspace, as tall as the others, at ${width}px`, async ({ page }) => {
+    await installPageHeaderScenario(page);
+    await open(page, 'workspaces', width);
+    const tile = page.getByRole('button', { name: 'Tạo Workspace mới' }).last();
+    const card = page.locator('.workspace-grid .workspace-card').last();
+    const grid = [await card.boundingBox(), await tile.boundingBox()];
+    expect(grid[1]?.height).toBeCloseTo(grid[0]?.height ?? 0, 0);
+
+    await page.getByRole('button', { name: 'Xem dạng danh sách' }).click();
+
+    const list = [await card.boundingBox(), await tile.boundingBox()];
+    expect(list[1]?.height).toBe(list[0]?.height);
+    expect(list[1]?.width).toBe(list[0]?.width);
+    await tile.scrollIntoViewIfNeeded();
+    if (SCREENSHOTS) await page.screenshot({ path: `${SCREENSHOTS}/list-${width}.png` });
+  });
+}
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`should write a card's weekly activity in light green over its picture in the ${colorScheme} theme`, async ({ page }) => {
     await installPageHeaderScenario(page);

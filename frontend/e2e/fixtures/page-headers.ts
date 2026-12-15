@@ -33,7 +33,25 @@ function feedPost(index: number): Record<string, unknown> {
     title: `Câu hỏi số ${index}`, body: 'Khi nào nên dùng B-Tree thay vì Hash index?', label: 'QUESTION',
     voteScore: 0, replyCount: 2, reactions: { counts: {}, total: 0, myReaction: null }, backgroundKey: null,
     acceptedReplyId: null, isBookmarked: false, createdAt: '2026-12-01T00:00:00Z', attachments: [],
+    viewCount: 8, status: 'OPEN', updatedAt: '2026-12-01T00:00:00Z', editedAt: null, hasAiAnswer: false,
   };
+}
+
+function replyTo(discussionId: string, index: number, body: string): unknown {
+  return {
+    id: `r${index}`, discussionId, parentReplyId: null, authorId: 'u3', authorName: 'Trần Đức', authorAvatar: null,
+    body, isAiAnswer: false, voteScore: 0, citations: [], createdAt: '2026-12-02T00:00:00Z',
+    reactions: { counts: {}, total: 0, myReaction: null },
+  };
+}
+
+/** Core's answer about one post, its comments, or the comment just sent; undefined for other paths. */
+function postAnswer(path: string, sent: { body?: string } | null): unknown {
+  const [, id, replies] = /\/discussions\/([0-9a-f-]{36})(\/replies)?$/.exec(path) ?? [];
+  if (!id) return undefined;
+  if (!replies) return POSTS.content.find((post) => post.id === id);
+  // Enough comments to scroll through.
+  return sent ? replyTo(id, 99, sent.body ?? '') : Array.from({ length: 12 }, (_, index) => replyTo(id, index, `Bình luận số ${index + 1}`));
 }
 
 function conversation(index: number, name: string): unknown {
@@ -85,7 +103,7 @@ export async function installPageHeaderScenario(page: Page): Promise<void> {
     const address = new URL(route.request().url());
     if (address.pathname.startsWith('/api/')) {
       const path = address.pathname.replace('/api/v1', '');
-      await route.fulfill({ json: ANSWERS[path] ?? (path.startsWith('/work-chat/') ? [] : { content: [], number: 0, size: 20, totalElements: 0, totalPages: 0 }) });
+      await route.fulfill({ json: ANSWERS[path] ?? postAnswer(path, route.request().postDataJSON() as { body?: string } | null) ?? (path.startsWith('/work-chat/') ? [] : { content: [], number: 0, size: 20, totalElements: 0, totalPages: 0 }) });
       return;
     }
     if (['127.0.0.1', 'localhost'].includes(address.hostname) && address.port === '5173') { await route.continue(); return; }

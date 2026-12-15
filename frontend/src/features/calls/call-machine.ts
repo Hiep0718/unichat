@@ -85,6 +85,8 @@ export type CallAction =
    * other side, so waiting for a frame here would wait for good.
    */
   | { readonly type: 'finished'; readonly callId: string; readonly reason: CallEndReason }
+  /** Answered in another tab or on another device of the same person. */
+  | { readonly type: 'answered-elsewhere'; readonly callId: string }
   /** The ended banner was dismissed, or enough time passed. */
   | { readonly type: 'cleared' };
 
@@ -147,6 +149,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
       return isBusy(state) && state.callId === action.callId
         ? { ...state, phase: 'ended', endReason: action.reason }
         : state;
+
+    case 'answered-elsewhere':
+      return state.phase === 'incoming' && state.callId === action.callId ? IDLE : state;
 
     case 'cleared':
       return state.phase === 'ended' ? IDLE : state;

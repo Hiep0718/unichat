@@ -1,0 +1,319 @@
+/* A post raised over the dimmed page, the way a post opens on Facebook. */
+
+.post-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  /* Held at the top, so the post does not jump when its comments arrive. */
+  place-items: start center;
+  padding: max(24px, 5vh) 16px 24px;
+  background: rgb(10 13 20 / 62%);
+  animation: post-dialog-fade 0.16s ease;
+}
+
+.post-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(740px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--vien);
+  border-radius: var(--radius-2xl);
+  background: var(--ws-card);
+  box-shadow: var(--shadow-xl);
+  outline: none;
+}
+
+/* Over the column of posts behind, as wide as the card it opened from. */
+.post-dialog-backdrop--placed {
+  justify-items: start;
+  padding-right: 0;
+  padding-left: var(--post-left);
+}
+
+.post-dialog-backdrop--placed .post-dialog {
+  width: var(--post-width);
+}
+
+.post-dialog__header {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 10px 64px;
+  border-bottom: 1px solid var(--ws-line, var(--color-outline-variant));
+}
+
+.post-dialog__title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ws-ink);
+  font: var(--font-headline-md);
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-dialog__close {
+  position: absolute;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: var(--btn-radius);
+  background: var(--ws-chip);
+  color: var(--ws-ink);
+  cursor: pointer;
+}
+
+.post-dialog__close:hover {
+  background: var(--color-surface-container-high);
+}
+
+.post-dialog__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 0;
+}
+
+.post-dialog__state {
+  margin: 0;
+  padding: 48px 16px 64px;
+  color: var(--ws-ink-soft);
+  font: var(--font-body-md);
+  text-align: center;
+}
+
+.post-dialog__stale {
+  margin: 0;
+  color: var(--ws-ink-soft);
+  font: var(--font-label-md);
+}
+
+/* ── The post ───────────────────────────────────────────── */
+
+.post-article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--ws-ink-muted);
+  font: var(--font-label-md);
+  font-weight: 500;
+}
+
+.post-article__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ws-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.post-article__link:hover {
+  text-decoration: underline;
+}
+
+.post-article__title {
+  margin: 0;
+  color: var(--ws-ink);
+  font: var(--font-headline-md);
+  font-size: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.post-article__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.post-article__stat,
+.post-article__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ws-ink-muted);
+  font: var(--font-label-md);
+  font-weight: 600;
+}
+
+.post-article__action {
+  padding: 6px 14px;
+  border: 1px solid var(--vien);
+  border-radius: var(--btn-radius);
+  background: none;
+  cursor: pointer;
+}
+
+.post-article__action:hover {
+  background: var(--ws-chip);
+  color: var(--ws-ink);
+}
+
+.post-article__action[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ws-accent-soft);
+  color: var(--ws-accent);
+}
+
+.post-article__error {
+  margin: 0;
+  color: var(--color-error);
+  font: var(--font-label-md);
+}
+
+/* The body is authored in Markdown, including posts the chat composes. */
+.post-article__body {
+  font: var(--font-body-md);
+  font-size: 15.5px;
+  /* Longer lines are hard to follow, as on the card. */
+  max-width: 860px;
+  color: var(--color-on-surface);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* Markdown output — the body is authored in Markdown, including posts the
+   chat escalation composes automatically. */
+.post-article__body > :first-child {
+  margin-top: 0;
+}
+
+.post-article__body > :last-child {
+  margin-bottom: 0;
+}
+
+.post-article__body p {
+  margin: 0 0 12px;
+}
+
+.post-article__body ul,
+.post-article__body ol {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+
+.post-article__body li {
+  margin-bottom: 4px;
+}
+
+.post-article__body blockquote {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--color-outline-variant);
+  background: var(--color-surface-container-low);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface-variant);
+  font-size: 0.95em;
+}
+
+.post-article__body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.post-article__body code {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-high);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.post-article__body pre {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-high);
+  overflow-x: auto;
+}
+
+.post-article__body pre code {
+  padding: 0;
+  background: none;
+}
+
+.post-article__body h1,
+.post-article__body h2,
+.post-article__body h3,
+.post-article__body h4 {
+  margin: 16px 0 8px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.post-article__body h1 { font-size: 1.35em; }
+.post-article__body h2 { font-size: 1.2em; }
+.post-article__body h3 { font-size: 1.08em; }
+.post-article__body h4 { font-size: 1em; }
+
+.post-article__body a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.post-article__body table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.post-article__body th,
+.post-article__body td {
+  padding: 6px 10px;
+  border: 1px solid var(--color-outline-variant);
+  text-align: left;
+}
+
+.post-article__body img {
+  max-width: 100%;
+}
+
+@keyframes post-dialog-fade {
+  from { opacity: 0; }
+}
+
+/* A phone has no page left to show around the post, so the post takes it all. */
+@media (max-width: 640px) {
+  .post-dialog-backdrop {
+    padding: 0;
+  }
+
+  .post-dialog {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-dialog-backdrop {
+    animation: none;
+  }
+}

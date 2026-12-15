@@ -1,15 +1,18 @@
 /**
- * The signed-in person's own face, for the comment box.
+ * The signed-in person's own face, wherever the app shows it: the account
+ * entry of the side menu, the comment box and their own questions to the
+ * assistant.
  *
  * The session only knows a name, so the picture and chosen colour come from
  * `/users/me` — under the same query key the settings page uses, so a
- * session that has opened either one asks the server only once.
+ * session that has opened either one asks the server only once, and a change
+ * saved there shows here as soon as that page refreshes the query.
  */
 import { useQuery } from '@tanstack/react-query';
 
-import { EntityAvatar } from '../../../components/entity-avatar';
-import { authApi } from '../../auth/api/auth-api';
-import { useAuth } from '../../auth/auth-context';
+import { authApi } from '../features/auth/api/auth-api';
+import { useAuth } from '../features/auth/auth-context';
+import { EntityAvatar } from './entity-avatar';
 
 interface MyAvatarProps {
   readonly size?: number;

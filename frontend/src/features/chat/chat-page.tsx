@@ -12,10 +12,12 @@ import { useChatAutoScroll } from './use-chat-auto-scroll';
 import { useChatSession } from './use-chat-session';
 import { useChatNotes } from './use-chat-notes';
 import { readCurrentCitation } from './read-citation';
+import { MyAvatar } from '../../components/my-avatar';
 import { getSessionSnapshot } from '../../lib/session-store';
 import { useWorkspace } from '../workspaces/workspace-context';
 import { loadAllWorkspaceDocuments } from '../documents/load-all-documents';
 import { CreatePostModal } from '../community/components/create-post-modal';
+import { useOpenPost } from '../community/post-link';
 import type { DocumentResponse } from '../documents/document-api';
 import type { MessageItem } from './components/chat-message-item';
 import type { CitationItem } from './chat-types';
@@ -45,6 +47,7 @@ export function ChatPage({ workspaceId: suppliedWorkspace, conversationId: suppl
 
 function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPageProps) {
   const navigate = useNavigate();
+  const openPost = useOpenPost();
   const workspace = useWorkspace();
   const chat = useChatSession(workspaceId, initialId);
   const notes = useChatNotes(workspaceId, chat.conversationId, chat.messages);
@@ -125,7 +128,8 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
           {!chat.initialLoading && !chat.messages.length && <ChatWelcome workspaceName={workspace?.workspace?.name} documents={documents} onSelectPrompt={send} />}
           {chat.messages.map((message) => <ChatMessageItem key={message.id} message={message} workspaceId={workspaceId} onSelectCitation={selectCitation}
             onSaveNote={(title, content, sourceId) => void notes.save(title, content, sourceId)}
-            onAskCommunity={(answer) => setDraft(communityDraft(answer, chat.messages))} />)}
+            onAskCommunity={(answer) => setDraft(communityDraft(answer, chat.messages))}
+            askerAvatar={<MyAvatar size={38} />} />)}
           {activeError && <ChatInlineError error={activeError} canRetry={chat.canRetry} onRetry={() => void chat.retry()} />}
         </div>
         {workspaceId && <ChatHistoryPopover workspaceId={workspaceId} workspaceName={workspace?.workspace?.name}
@@ -140,8 +144,8 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
     </div>
     {draft && <CreatePostModal preselectedWorkspaceId={workspaceId} initialTitle={draft.title} initialBody={draft.body}
       initialLabel="QUESTION" heading="Hỏi cộng đồng" onClose={() => setDraft(null)}
-      onCreated={(id, postId) => { setDraft(null); navigate(`/feed/posts/${postId}?workspaceId=${id}`); }}
-      onOpenExisting={(id, postId) => { setDraft(null); navigate(`/feed/posts/${postId}?workspaceId=${id}`); }} />}
+      onCreated={(id, postId) => { setDraft(null); openPost(id, postId); }}
+      onOpenExisting={(id, postId) => { setDraft(null); openPost(id, postId); }} />}
   </div>;
 }
 export default ChatPage;

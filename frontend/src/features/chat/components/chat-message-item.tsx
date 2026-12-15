@@ -6,6 +6,7 @@ import { RefusalCard } from './refusal-card';
 import { ChatMarkdown } from './chat-markdown';
 import { WorkspaceSummaryDocuments } from '../workspace-summary-documents';
 import { canAskCommunity } from '../chat-refusal-policy';
+import type { ReactNode } from 'react';
 import type { QuestionResponse, CitationItem, SseThoughtPayload } from '../chat-api';
 import './chat-message-item.css';
 
@@ -22,6 +23,12 @@ interface MessageProps {
   readonly onSelectPrompt?: ((prompt: string) => void) | undefined;
   readonly onSaveNote?: ((title: string, content: string, messageId?: string) => void) | undefined;
   readonly onAskCommunity?: ((message: MessageItem) => void) | undefined;
+  /**
+   * The asker's own face beside their question. Passed in rather than looked
+   * up here, so the message still renders on its own, without a session.
+   * Absent, a plain person mark stands in.
+   */
+  readonly askerAvatar?: ReactNode;
 }
 
 /** Compact inline trigger in the UniChat AI header row; keeps progress unobtrusive. */
@@ -118,7 +125,7 @@ function MessageActions({ message, onSaveNote, onAskCommunity }: Pick<MessagePro
 }
 
 /** Displays provisional labels, canonical sources and actions only for readable final answers. */
-export function ChatMessageItem({ message, workspaceId, onSelectCitation, onSaveNote, onAskCommunity }: MessageProps) {
+export function ChatMessageItem({ message, workspaceId, onSelectCitation, onSaveNote, onAskCommunity, askerAvatar }: MessageProps) {
   const [stepsOpen, setStepsOpen] = useState(false);
   const isThinking = message.role === 'ASSISTANT' && message.isStreaming && !message.content && !message.response;
   const isEmptyAssistantFailure = message.role === 'ASSISTANT' && !message.isStreaming && !message.content && !message.response;
@@ -131,7 +138,7 @@ export function ChatMessageItem({ message, workspaceId, onSelectCitation, onSave
 
   return <article className={`chat-msg chat-msg--${message.role.toLowerCase()}`} data-msg-id={message.id}>
     <div className="chat-msg__avatar" aria-hidden="true">{message.role === 'USER'
-      ? <Icon name="person" size={20} /> : <img className="chat-msg__ai-avatar-img" src={aiAvatar} alt="" />}</div>
+      ? askerAvatar ?? <Icon name="person" size={20} /> : <img className="chat-msg__ai-avatar-img" src={aiAvatar} alt="" />}</div>
     <div className="chat-msg__content chat-msg__content-zone">
       <header className="chat-msg__header"><strong className="chat-msg__author">{message.role === 'USER' ? 'Bạn' : 'UniChat AI'}</strong>
         {message.role === 'ASSISTANT' && !message.redacted && !message.response?.redacted && message.response?.providerModel

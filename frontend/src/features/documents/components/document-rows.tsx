@@ -31,7 +31,12 @@ interface DocumentRowsProps {
   readonly uploading: readonly UploadingRow[];
   /** Names more than one file carries, so the rows can say which. */
   readonly duplicates: ReadonlySet<string>;
-  readonly canEdit: boolean;
+  /**
+   * Whether the reader may delete files: the owner only. Removing a file takes
+   * it away from every member's answers and its citations from past ones, so
+   * editors, who may add and approve, may not.
+   */
+  readonly canDelete: boolean;
   /** True while a removal is in flight, so no second one can start. */
   readonly deleting: boolean;
   /** Receives the whole row, because the confirmation names the file. */
@@ -44,7 +49,7 @@ export function DocumentRows({
   documents,
   uploading,
   duplicates,
-  canEdit,
+  canDelete,
   deleting,
   onDelete,
   onPreview,
@@ -55,7 +60,7 @@ export function DocumentRows({
         <span>Tên tệp</span>
         <span className="doc-rows__head-size">Dung lượng</span>
         <span className="doc-rows__head-status">Trạng thái</span>
-        {canEdit && <span className="doc-rows__head-action" />}
+        {canDelete && <span className="doc-rows__head-action" />}
       </div>
 
       <ul className="doc-rows__list">
@@ -66,7 +71,7 @@ export function DocumentRows({
             <span className="doc-row__status">
               <StatusPill label={`Đang tải lên ${doc.progress}%`} tone="working" />
             </span>
-            {canEdit && <span className="doc-row__action" />}
+            {canDelete && <span className="doc-row__action" />}
             <span
               className="doc-row__progress"
               style={{ width: `${doc.progress}%` }}
@@ -89,7 +94,7 @@ export function DocumentRows({
               <span className="doc-row__status">
                 <StatusPill label={shown.label} tone={shown.tone} />
               </span>
-              {canEdit && (
+              {canDelete && (
                 <span className="doc-row__action">
                   <button
                     type="button"
