@@ -5541,3 +5541,11 @@ Người dùng đã duyệt commit và push nhánh.
 - Quyết định 2: dùng chung một tên "Đã có lời giải", cho cặp với "Chưa có lời giải". Web dùng chung `ANSWER_STATUS_TEXT` trong `answer-status.tsx`; mobile sửa `post-presentation.ts`.
 - Kiểm chứng: backend `DiscussionAcceptReplyTest` 5 test mới và `DiscussionBackgroundTest` 8 test qua. Web: `npm run typecheck` qua, `eslint src/features/community` không lỗi, `vitest run src/features/community` 207 test qua. Mobile: `tsc --noEmit` qua, eslint các file đã sửa không lỗi, `jest __tests__/features/feed` 129 test qua.
 - Ranh giới: chưa commit, chưa thử trên app đang chạy.
+
+## 2026-12-15 — Cộng đồng: bài đã xoá trả 404 ở mọi đường (S4)
+
+- Hiện tượng: xoá bài chỉ đặt `status = 'DELETED'`. `getReplies`, `addReply`, `PostAttachmentService` (đọc và đính kèm tệp) và `PostReadService` (đánh dấu và xem ai đã đọc) tự tìm bài bằng `findById`, chỉ kiểm Workspace, nên ai biết id bài vẫn đọc và bình luận được qua API.
+- Quyết định: `getReplies` và `addReply` dùng `requirePost`, giống các thao tác ghi khác. Hai hàm `requirePostInWorkspace` riêng của `PostAttachmentService` và `PostReadService` lọc bài `DELETED` (trả 404). Giữ nguyên cách báo lỗi: Workspace khác vẫn trả `AuthorizationError` như cũ. Không gộp các hàm tìm bài thành một bean chung (`ReplyLookup.requireLivePost` đã có) để thay đổi nhỏ, ít rủi ro trước buổi bảo vệ.
+- Kiểm chứng: test mới `DiscussionDeletedPostTest` (3 ca), thêm ca bài đã xoá vào `PostAttachmentServiceTest` (2 ca) và `PostReadServiceTest` (1 ca). Toàn bộ test core-api chạy bằng `./mvnw test`: 753 test qua, 0 lỗi. Chưa chạy các IT cần Docker.
+- Tài liệu: báo cáo rà soát chuyển S4 sang ✅; phiếu web 10 cập nhật code `addReply` và thêm ý về bài đã xoá; sửa lại số dòng bị lệch trong phiếu 09, phiếu 10 và chủ đề phân quyền.
+- Ranh giới: người dùng duyệt commit (ngày 16/12) với code và test S4 cùng mục này; báo cáo rà soát và thư mục chuẩn bị bảo vệ chưa commit. Chưa push, chưa thử trên app đang chạy.

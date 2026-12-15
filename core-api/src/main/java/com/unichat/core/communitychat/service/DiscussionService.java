@@ -236,12 +236,8 @@ public class DiscussionService {
 
     public List<ReplyResponse> getReplies(UUID workspaceId, UUID discussionId, UUID userId) {
         WorkspaceRole role = verifyMembership(workspaceId, userId).getRole();
-        
-        Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
-        if (!discussion.getWorkspaceId().equals(workspaceId)) {
-            throw new AuthorizationError("Bài viết không thuộc Workspace này");
-        }
+        // A deleted post is gone for its comments too, not only from the lists.
+        requirePost(workspaceId, discussionId);
 
         List<DiscussionReply> replies = replyRepository.findByDiscussionIdOrderByCreatedAtAsc(discussionId);
         List<UUID> replyIds = replies.stream().map(DiscussionReply::getId).toList();
@@ -279,11 +275,7 @@ public class DiscussionService {
         UUID userId = asker.userId();
         verifyMembership(workspaceId, userId);
 
-        Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
-        if (!discussion.getWorkspaceId().equals(workspaceId)) {
-            throw new AuthorizationError("Bài viết không thuộc Workspace này");
-        }
+        Discussion discussion = requirePost(workspaceId, discussionId);
         if ("CLOSED".equals(discussion.getStatus()) || "ARCHIVED".equals(discussion.getStatus())) {
             throw new AuthorizationError("Bài viết đã đóng, không bình luận thêm được");
         }

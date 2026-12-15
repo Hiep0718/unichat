@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
 import com.unichat.core.common.error.AuthorizationError;
+import com.unichat.core.common.error.NotFoundError;
 import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.communitychat.domain.AttachmentKind;
 import com.unichat.core.communitychat.domain.Discussion;
@@ -179,5 +180,29 @@ class PostAttachmentServiceTest {
         // Act and Assert
         assertThrows(AuthorizationError.class,
                 () -> service.attach(workspaceId, discussionId, outsider, file, "req-1"));
+    }
+
+    @Test
+    void shouldNotServeTheFilesOfADeletedPost() {
+        // Arrange: the author is still a member, but the post was taken down.
+        givenAuthoredPost().markDeleted(Instant.now());
+        var attachmentId = UUID.randomUUID();
+
+        // Act and Assert
+        assertThrows(NotFoundError.class,
+                () -> service.read(workspaceId, discussionId, attachmentId, authorId));
+        verify(storagePort, never()).retrieve(anyString());
+    }
+
+    @Test
+    void shouldNotAttachAFileToADeletedPost() {
+        // Arrange
+        givenAuthoredPost().markDeleted(Instant.now());
+        var file = new MockMultipartFile("file", "anh.png", "image/png", "png".getBytes());
+
+        // Act and Assert
+        assertThrows(NotFoundError.class,
+                () -> service.attach(workspaceId, discussionId, authorId, file, "req-1"));
+        verify(attachmentRepository, never()).save(any());
     }
 }
