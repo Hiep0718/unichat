@@ -60,6 +60,7 @@
 
 ### Fixed
 
+- The web no longer shows editors a delete button on documents. Only the owner may delete a document, and the server already refused anyone else with 403, so an editor could type the file name to confirm and then get an error. The mobile app already showed it to the owner only; its prop is renamed from `canEdit` to `canDelete` to say so.
 - "Tạo Workspace mới" is a row like the others in the web Workspace list. It kept the proportions of a grid card there, which at full width made it taller than the screen.
 - A comment sent before the others had finished loading no longer disappears from the open post.
 - Answering or declining a call stops it in the same person's other tabs and devices. `/user/queue/calls` told only the caller, so the others went on showing the incoming call.

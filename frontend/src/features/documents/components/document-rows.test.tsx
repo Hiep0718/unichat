@@ -40,14 +40,14 @@ function doc(
 
 function renderRows(
   documents: DocumentResponse[],
-  options: { canEdit?: boolean; onDelete?: (document: DocumentResponse) => void } = {},
+  options: { canDelete?: boolean; onDelete?: (document: DocumentResponse) => void } = {},
 ) {
   return render(
     <DocumentRows
       documents={documents}
       uploading={[]}
       duplicates={duplicatedNames(documents)}
-      canEdit={options.canEdit ?? true}
+      canDelete={options.canDelete ?? true}
       deleting={false}
       onDelete={options.onDelete ?? vi.fn()}
     />,
@@ -111,7 +111,7 @@ describe('DocumentRows', () => {
 
   it('should offer no way to delete anything to a member who may not', () => {
     // Arrange, Act
-    renderRows([doc('PROCESSED', 'bai.pdf')], { canEdit: false });
+    renderRows([doc('PROCESSED', 'bai.pdf')], { canDelete: false });
 
     // Assert
     expect(screen.queryByLabelText('Xoá bai.pdf')).toBeNull();
@@ -140,7 +140,7 @@ describe('DocumentRows', () => {
           id: 'up-1', name: 'moi.pdf', size: 1024, mediaType: 'application/pdf', progress: 42,
         }]}
         duplicates={new Set()}
-        canEdit
+        canDelete
         deleting={false}
         onDelete={vi.fn()}
       />,

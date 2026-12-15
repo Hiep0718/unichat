@@ -26,8 +26,13 @@ import './document-table.css';
 
 interface DocumentTableProps {
   workspaceId: string;
-  /** May manage existing documents (delete). OWNER and EDITOR only. */
+  /** May publish without approval and resync documents. OWNER and EDITOR. */
   canEdit: boolean;
+  /**
+   * May delete documents. OWNER only, matching the server: a deleted document
+   * leaves every member's answers and its citations leave past ones.
+   */
+  canDelete?: boolean;
   /**
    * May upload. Every active member can contribute; a contribution from a
    * member without {@link canEdit} is held for approval before the AI can use it.
@@ -57,6 +62,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   workspaceId,
   canEdit,
   canContribute = canEdit,
+  canDelete = false,
   reloadToken = 0,
 }) => {
   // The list lives in the query cache, so reopening this tab paints from it
@@ -469,7 +475,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
           documents={paginatedDocs}
           uploading={uploadingDocs}
           duplicates={duplicates}
-          canEdit={canEdit}
+          canDelete={canDelete}
           deleting={deletingDocumentId !== null}
           onDelete={handleDelete}
           onPreview={setPreviewDocument}

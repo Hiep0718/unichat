@@ -265,7 +265,7 @@ export default function WorkspaceDetailScreen() {
         <View style={styles.flex}>
           {tab === 'posts' && <GroupPostsTab workspaceId={id} canPost={Boolean(workspace.userRole)} header={header} />}
           {tab === 'documents' && (
-            <GroupDocumentsTab workspaceId={id} canEdit={isOwner} header={header} />
+            <GroupDocumentsTab workspaceId={id} canDelete={isOwner} header={header} />
           )}
         </View>
       )}

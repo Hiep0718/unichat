@@ -5,7 +5,7 @@ import { DocumentTable } from './components/document-table';
 import { PendingApprovalTab } from './components/pending-approval-tab';
 
 export function DocumentPage() {
-  const { workspace, canEdit, canContribute } = useWorkspace();
+  const { workspace, canEdit, canContribute, isOwner } = useWorkspace();
   // The table keeps its own copy of the documents, so an approval decision has
   // to tell it to reload.
   const [reloadToken, setReloadToken] = useState(0);
@@ -28,6 +28,7 @@ export function DocumentPage() {
         workspaceId={workspace.id}
         canEdit={canEdit}
         canContribute={canContribute}
+        canDelete={isOwner}
         reloadToken={reloadToken}
       />
     </div>

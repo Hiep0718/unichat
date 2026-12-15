@@ -5475,3 +5475,11 @@ Người dùng đã duyệt commit và push nhánh.
 Ô "Tạo Workspace mới" giữ tỉ lệ 16:11 của thẻ dạng lưới, nên ở dạng danh sách nó rộng hết hàng và cao hơn 1000px. Ở dạng danh sách ô này giờ là một hàng 66px, bằng hàng Workspace, dấu cộng và chữ nằm ngang. Dạng lưới giữ nguyên.
 
 Người dùng đã duyệt commit và push nhánh.
+
+## 2026-12-15 — Xoá tài liệu: giữ cho riêng chủ sở hữu, sửa nút trên web
+
+- Bối cảnh: Người dùng cân nhắc có cho Biên tập xoá tài liệu không. Xoá một tài liệu đã vào kho làm AI mất nguồn với mọi thành viên, xoá đoạn trích khỏi câu trả lời cũ và xoá file gốc, không khôi phục được.
+- Quyết định (người dùng chọn): giữ quyền xoá tài liệu cho riêng OWNER như backend hiện có. Biên tập vẫn tải lên và duyệt được. Phương án cho Biên tập xoá tệp `FAILED`/`REJECTED` (không ảnh hưởng AI) để lại làm hướng phát triển.
+- Lỗi tìm thấy khi rà: web hiện nút xoá tài liệu cho cả EDITOR vì bảng dùng `canEdit`, nên Biên tập gõ tên tệp xác nhận xong thì nhận 403. Sửa: `DocumentTable` có thêm `canDelete` (mặc định `false`), trang Tệp truyền `isOwner`; `DocumentRows` đổi `canEdit` thành `canDelete`. Mobile vốn đã truyền `isOwner`, chỉ đổi tên prop và chú thích sai.
+- Kiểm chứng: web `npm run typecheck` qua, `npx vitest run` 899 test qua, ESLint thư mục documents không lỗi; mobile `tsc --noEmit` qua, `npx jest` 631 test qua. Không đổi backend. Chưa thử trên app đang chạy bằng tài khoản Biên tập.
+- Ranh giới: chưa commit.
