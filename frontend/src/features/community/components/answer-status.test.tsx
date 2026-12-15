@@ -39,7 +39,7 @@ describe('AnswerStatusBadge', () => {
     render(<AnswerStatusBadge label="QUESTION" replyCount={2} hasAcceptedAnswer />);
 
     // Assert
-    expect(screen.getByText('Đã giải đáp')).toBeInTheDocument();
+    expect(screen.getByText('Đã có lời giải')).toBeInTheDocument();
   });
 
   it('should show the reply count instead of a label in the compact rail', () => {

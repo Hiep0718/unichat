@@ -66,7 +66,7 @@ describe('DiscussionCard', () => {
   });
 
   it('should report a question as resolved once an answer is accepted', async () => {
-    expect((await renderCard({ acceptedReplyId: 'r-9' })).getByText('Đã giải đáp')).toBeTruthy();
+    expect((await renderCard({ acceptedReplyId: 'r-9' })).getByText('Đã có lời giải')).toBeTruthy();
   });
 
   it('should give an announcement its label and no resolution state', async () => {
