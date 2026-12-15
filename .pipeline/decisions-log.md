@@ -5512,3 +5512,23 @@ Người dùng đã duyệt commit và push nhánh.
 - Lỗi tìm thấy khi rà: web hiện nút xoá tài liệu cho cả EDITOR vì bảng dùng `canEdit`, nên Biên tập gõ tên tệp xác nhận xong thì nhận 403. Sửa: `DocumentTable` có thêm `canDelete` (mặc định `false`), trang Tệp truyền `isOwner`; `DocumentRows` đổi `canEdit` thành `canDelete`. Mobile vốn đã truyền `isOwner`, chỉ đổi tên prop và chú thích sai.
 - Kiểm chứng: web `npm run typecheck` qua, `npx vitest run` 899 test qua, ESLint thư mục documents không lỗi; mobile `tsc --noEmit` qua, `npx jest` 631 test qua. Không đổi backend. Chưa thử trên app đang chạy bằng tài khoản Biên tập.
 - Ranh giới: chưa commit.
+
+## 2026-12-15 — Web: ảnh đại diện của chính mình đồng bộ khắp nơi
+
+- Bối cảnh: Người dùng gửi ảnh chụp màn hình. Trang cài đặt hiện ảnh thật, nhưng thẻ tài khoản ở góc dưới thanh điều hướng hiện chữ "H", còn tin nhắn của người hỏi trong Trợ lý AI hiện biểu tượng người chung chung.
+- Nguyên nhân: thanh điều hướng chỉ dùng thông tin trong phiên đăng nhập (không có `hasAvatar` hay màu đã chọn); chat AI dùng biểu tượng cố định. Thêm hai lỗi làm việc đồng bộ tệ hơn: (1) `EntityAvatar` chỉ tải lại ảnh khi `userId`/`hasAvatar` đổi, nên đổi ảnh xong thì các ảnh đang hiện vẫn là ảnh cũ; (2) gỡ ảnh xong thì ảnh đã nạp vẫn còn hiện.
+- Quyết định:
+  1. Chuyển `MyAvatar` (đọc `/users/me`, cùng khoá `userProfile` với trang cài đặt) từ `features/community` ra `components/` để dùng chung; thanh điều hướng dùng nó.
+  2. `ChatMessageItem` nhận ảnh người hỏi qua prop `askerAvatar` thay vì tự gọi `MyAvatar`, vì component này còn được render độc lập (trang xem trước trong E2E) không có React Query hay phiên đăng nhập; trang chat truyền `MyAvatar` vào.
+  3. Bộ nhớ đệm ảnh đánh số phiên bản cho từng người; `forgetAvatar` tăng số và báo cho các ảnh đang hiện (qua `useSyncExternalStore`). Ảnh chỉ hiện khi khớp đúng người, đúng phiên bản và `hasAvatar` còn đúng.
+- Kiểm chứng: `npm run typecheck` qua; `npx eslint src` không lỗi; `npx vitest run` 903 test qua (thêm `entity-avatar.test.tsx`: thay ảnh đang hiện, gỡ ảnh). Playwright chạy tuần tự: `page-headers`, `side-nav-hover`, `comment-actions` 35 test qua; `post-dialog`, `notifications` 36 test qua.
+- Lỗi E2E có sẵn, không do thay đổi này: `chat-composer.spec.ts` (bị đẩy về trang đăng nhập), `evidence-rail.spec.ts` (thành phần `.evidence-rail` đã bị bỏ từ đợt thiết kế lại chat 24/11) và `chat-message-style.spec.ts` (kiểu nút đã đổi). Đã đối chứng bằng cách chạy chúng trên worktree tạm ở HEAD: cùng lỗi. Chạy song song 4 worker trên máy này làm nhiều test khác lỗi ngẫu nhiên; chạy tuần tự thì qua.
+- Ranh giới: chưa commit; chưa thử trên app đang chạy.
+
+## 2026-12-15 — Web: ảnh đại diện bị mất khi thanh bên thu gọn
+
+- Hiện tượng: khi thanh bên đang thu gọn (68 px), ô tài khoản chỉ còn một vòng tròn tối, không có ảnh. Lúc trước nó hiện chữ cái nên không ai thấy.
+- Nguyên nhân (đo bằng Playwright): khi thu gọn, phần chứa ảnh và tên bị ép còn 0 px. Luật chung `img { max-width: 100% }` trong `styles/index.css` ép thẻ `<img>` của ảnh đại diện xuống 0 px theo. Chữ cái dùng thẻ `<div>` nên không bị ảnh hưởng.
+- Quyết định: thêm `max-width: none` cho `img.entity-avatar` trong `entity-avatar.css`, không sửa riêng CSS của thanh bên. Lý do: ảnh đại diện luôn có cỡ cố định, nên luật này không được làm co nó ở bất kỳ chỗ hẹp nào khác.
+- Kiểm chứng: test mới trong `e2e/side-nav-hover.spec.ts` ("should show the account picture in the resting rail…") hỏng khi bỏ dòng sửa và qua khi có nó. `npm run typecheck` qua; `npx eslint src` không lỗi; `npx vitest run` 903 test qua. Playwright chạy tuần tự: `side-nav-hover` 7 test qua; `page-headers`, `comment-actions`, `post-dialog`, `notifications` 65 test qua.
+- Ranh giới: chưa commit. Trang unichat.id.vn chỉ có bản sửa này sau khi thay đổi được commit và triển khai.

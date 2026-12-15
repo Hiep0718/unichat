@@ -62,6 +62,7 @@
 
 ### Fixed
 
+- Your own picture now shows on the account entry of the side menu and beside your questions to the AI assistant, which showed an initial and a generic person mark. Both read `/users/me`, like the comment box. A picture you replace or remove in settings also changes at once everywhere it is already on screen, instead of after a reload. In the collapsed side rail the picture had been drawn 0 px wide, leaving an empty circle: the global `img { max-width: 100% }` rule shrank it to its squeezed card. An avatar picture is now exempt from that rule, because it always has a fixed size.
 - The web no longer shows editors a delete button on documents. Only the owner may delete a document, and the server already refused anyone else with 403, so an editor could type the file name to confirm and then get an error. The mobile app already showed it to the owner only; its prop is renamed from `canEdit` to `canDelete` to say so.
 - "Tạo Workspace mới" is a row like the others in the web Workspace list. It kept the proportions of a grid card there, which at full width made it taller than the screen.
 - A comment sent before the others had finished loading no longer disappears from the open post.

@@ -14,6 +14,9 @@ afterEach(cleanup);
 vi.mock('../../../components/avatar-image-cache', () => ({
   loadAvatar: () => Promise.resolve(null),
   loadGroupAvatar: () => Promise.resolve(null),
+  // Faces follow picture changes; these tests never change one.
+  avatarVersion: () => 0,
+  subscribeToAvatarChanges: () => () => undefined,
 }));
 
 const asOwner: ChatParticipant[] = [

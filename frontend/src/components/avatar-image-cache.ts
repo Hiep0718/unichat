@@ -18,6 +18,32 @@ import { fetchBlob } from '../lib/api-client';
 
 const urls = new Map<string, string>();
 const inFlight = new Map<string, Promise<string | null>>();
+/** Bumped each time a picture is forgotten, so faces already drawn know to fetch it again. */
+const versions = new Map<string, number>();
+const listeners = new Set<() => void>();
+
+/**
+ * How many times a member's picture has changed during this page's life.
+ *
+ * Faces already on screen read it to tell that the picture they hold is no
+ * longer current: without it, the side menu and every comment kept showing
+ * the old picture after it was replaced, until they were drawn again.
+ */
+export function avatarVersion(userId: string): number {
+  return versions.get(userId) ?? 0;
+}
+
+/**
+ * Calls back whenever any picture is forgotten.
+ *
+ * @returns a function that stops the calls
+ */
+export function subscribeToAvatarChanges(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 /**
  * Resolves a member's picture to a blob URL.
@@ -77,6 +103,8 @@ function groupKey(conversationId: string): string {
  */
 export function forgetAvatar(userId: string): void {
   forget(userId);
+  versions.set(userId, avatarVersion(userId) + 1);
+  listeners.forEach((listener) => listener());
 }
 
 /**

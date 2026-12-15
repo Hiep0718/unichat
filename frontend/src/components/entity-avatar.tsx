@@ -10,9 +10,9 @@
  * that sent a workspace id to a third party on every card render, and produced
  * abstract patterns nobody could tell apart anyway.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { loadAvatar } from './avatar-image-cache';
+import { avatarVersion, loadAvatar, subscribeToAvatarChanges } from './avatar-image-cache';
 import { AVATAR_COLOURS } from './avatar-colours';
 
 import type { AvatarColorKey } from './avatar-colours';
@@ -51,22 +51,28 @@ export function EntityAvatar({
   hasAvatar = false,
   avatarColor = null,
 }: EntityAvatarProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  // Which picture this face should show: the person and how many times their
+  // picture has changed. A loaded picture is used only while it matches, so a
+  // replaced or removed one never lingers.
+  const version = useSyncExternalStore(subscribeToAvatarChanges, () => (userId ? avatarVersion(userId) : 0));
+  const wanted = userId && hasAvatar ? `${userId}#${version}` : null;
+  const [loaded, setLoaded] = useState<{ readonly key: string; readonly url: string | null } | null>(null);
 
   useEffect(() => {
-    if (!userId || !hasAvatar) {
+    if (!userId || !wanted) {
       return;
     }
     let cancelled = false;
     loadAvatar(userId).then((url) => {
       // A failed load leaves the letter avatar in place rather than a gap.
-      if (!cancelled) setImageUrl(url);
+      if (!cancelled) setLoaded({ key: wanted, url });
     });
     return () => {
       cancelled = true;
     };
-  }, [userId, hasAvatar]);
+  }, [userId, wanted]);
 
+  const imageUrl = wanted && loaded?.key === wanted ? loaded.url : null;
   if (imageUrl) {
     return (
       <img

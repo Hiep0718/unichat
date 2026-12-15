@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../../../components/icon';
-import { MyAvatar } from './my-avatar';
+import { MyAvatar } from '../../../components/my-avatar';
 import { branchIds, groupByParent, orderRoots } from '../comment-thread';
 import { ReplyForm } from './reply-form';
 import { ReplyThread } from './reply-thread';

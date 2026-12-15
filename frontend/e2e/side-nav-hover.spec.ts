@@ -12,10 +12,12 @@ interface Shell {
   readonly main: Locator;
 }
 
-async function openShell(page: Page, width = 1440): Promise<Shell> {
+async function openShell(page: Page, width = 1440, extraRoutes?: () => Promise<void>): Promise<Shell> {
   await installWorkspacePolicyScenario(page);
   // The shared scenario answers every unknown path with a page; this one is a list.
   await page.route(/\/api\/v1\/notifications\?/, (route) => route.fulfill({ json: [] }));
+  // Routes added after the scenario win over it.
+  await extraRoutes?.();
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`/workspaces/${POLICY_WORKSPACE_ID}/settings`);
   const nav = page.getByRole('navigation', { name: 'Thanh điều hướng chính' });
@@ -127,4 +129,31 @@ test('should keep the rows of the open Workspace inside its rounded frame, icons
   expect(outer.y + outer.height - (row.y + row.height)).toBe(4);
   expect((await icon.boundingBox())?.x).toBe(restingIcon?.x);
   expect((await icon.boundingBox())?.x).toBe((await primaryIcon.boundingBox())?.x);
+});
+
+/** An 8×8 red PNG: enough for the browser to decode a real picture. */
+const RED_PIXELS = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC',
+  'base64',
+);
+
+test('should show the account picture in the resting rail, not an empty circle', async ({ page }) => {
+  // Arrange: the signed-in person has uploaded a picture.
+  const withPicture = async (): Promise<void> => {
+    await page.route('**/api/v1/users/me', (route) => route.fulfill({ json: {
+      id: 'owner-1', email: 'owner@example.test', displayName: 'Chủ workspace',
+      systemRole: 'USER', status: 'ACTIVE', hasAvatar: true,
+    } }));
+    await page.route('**/api/v1/users/owner-1/avatar', (route) =>
+      route.fulfill({ body: RED_PIXELS, contentType: 'image/png' }));
+  };
+
+  // Act
+  const { nav } = await openShell(page, 1440, withPicture);
+  await expect(nav).toHaveJSProperty('offsetWidth', RESTING);
+
+  // Assert: the picture keeps its 32 px although the card around it is squeezed.
+  const picture = nav.locator('.side-nav__user-link img.entity-avatar');
+  await expect.poll(async () => (await picture.boundingBox())?.width).toBe(32);
+  await expect(picture).toHaveJSProperty('naturalWidth', 8);
 });

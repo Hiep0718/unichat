@@ -12,7 +12,7 @@ import { PostDialog } from './post-dialog';
 import type { DiscussionResponse } from './community-api';
 import type { PostChange } from './post-changes';
 
-vi.mock('./components/my-avatar', () => ({ MyAvatar: () => null }));
+vi.mock('../../components/my-avatar', () => ({ MyAvatar: () => null }));
 
 const POST: DiscussionResponse = {
   id: 'p1', workspaceId: 'w1', workspaceName: 'Cơ sở dữ liệu', authorId: 'author', authorName: 'Minh Anh',

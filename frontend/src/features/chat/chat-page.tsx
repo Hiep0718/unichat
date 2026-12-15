@@ -12,6 +12,7 @@ import { useChatAutoScroll } from './use-chat-auto-scroll';
 import { useChatSession } from './use-chat-session';
 import { useChatNotes } from './use-chat-notes';
 import { readCurrentCitation } from './read-citation';
+import { MyAvatar } from '../../components/my-avatar';
 import { getSessionSnapshot } from '../../lib/session-store';
 import { useWorkspace } from '../workspaces/workspace-context';
 import { loadAllWorkspaceDocuments } from '../documents/load-all-documents';
@@ -127,7 +128,8 @@ function ChatSessionPage({ workspaceId = '', conversationId: initialId }: ChatPa
           {!chat.initialLoading && !chat.messages.length && <ChatWelcome workspaceName={workspace?.workspace?.name} documents={documents} onSelectPrompt={send} />}
           {chat.messages.map((message) => <ChatMessageItem key={message.id} message={message} workspaceId={workspaceId} onSelectCitation={selectCitation}
             onSaveNote={(title, content, sourceId) => void notes.save(title, content, sourceId)}
-            onAskCommunity={(answer) => setDraft(communityDraft(answer, chat.messages))} />)}
+            onAskCommunity={(answer) => setDraft(communityDraft(answer, chat.messages))}
+            askerAvatar={<MyAvatar size={38} />} />)}
           {activeError && <ChatInlineError error={activeError} canRetry={chat.canRetry} onRetry={() => void chat.retry()} />}
         </div>
         {workspaceId && <ChatHistoryPopover workspaceId={workspaceId} workspaceName={workspace?.workspace?.name}

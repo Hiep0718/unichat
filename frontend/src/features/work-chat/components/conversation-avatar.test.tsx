@@ -14,6 +14,9 @@ const loadGroupAvatar = vi.hoisted(() => vi.fn());
 vi.mock('../../../components/avatar-image-cache', () => ({
   loadAvatar: () => Promise.resolve(null),
   loadGroupAvatar,
+  // Faces follow picture changes; these tests never change one.
+  avatarVersion: () => 0,
+  subscribeToAvatarChanges: () => () => undefined,
 }));
 
 const members: ChatParticipant[] = [

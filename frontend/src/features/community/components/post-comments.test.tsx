@@ -12,7 +12,7 @@ import type { ReactionSummary, ReplyResponse } from '../community-api';
 
 // The comment box's own face reads /users/me through TanStack Query; these
 // tests are about the thread, so it is drawn as nothing.
-vi.mock('./my-avatar', () => ({ MyAvatar: () => null }));
+vi.mock('../../../components/my-avatar', () => ({ MyAvatar: () => null }));
 
 /** Nobody has reacted yet — the shape the API returns for a fresh post. */
 const noReactions: ReactionSummary = { counts: {}, total: 0, myReaction: null };

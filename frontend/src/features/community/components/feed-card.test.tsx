@@ -11,7 +11,7 @@ import type { FeedPostResponse } from '../feed-api';
 
 // The comment box's own face reads /users/me through TanStack Query, which
 // this test does not provide; the thread is what is under test.
-vi.mock('./my-avatar', () => ({ MyAvatar: () => null }));
+vi.mock('../../../components/my-avatar', () => ({ MyAvatar: () => null }));
 
 // Vitest `globals` tắt toàn dự án nên RTL không tự gắn auto-cleanup.
 afterEach(cleanup);
