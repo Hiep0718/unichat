@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.unichat.core.chat.service.ChatActor;
 import com.unichat.core.common.error.AuthorizationError;
 import com.unichat.core.common.error.NotFoundError;
+import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.communitychat.api.CreateDiscussionRequest;
 import com.unichat.core.communitychat.api.CreateReplyRequest;
 import com.unichat.core.communitychat.api.DiscussionResponse;
@@ -51,6 +52,9 @@ import com.unichat.core.workspace.domain.WorkspaceRole;
 public class DiscussionService {
 
     private static final Logger log = LoggerFactory.getLogger(DiscussionService.class);
+
+    /** The one kind of post that asks for a solution, and so can have one accepted. */
+    private static final String QUESTION_LABEL = "QUESTION";
 
     private final DiscussionRepository discussionRepository;
     private final DiscussionReplyRepository replyRepository;
@@ -319,17 +323,28 @@ public class DiscussionService {
 
     /**
      * Accepts a reply as the best answer (StackOverflow-style).
-     * Only the discussion author can accept.
+     *
+     * <p>Only the author of a question may accept. A discussion or an
+     * announcement asks nobody for a solution, so it has no answer to settle,
+     * and the feed shows no resolution state for it either. The post is looked
+     * up the same way as every other write: in this workspace and not deleted.
+     *
+     * @throws AuthorizationError when the caller is not an active member, is not
+     *                            the author, or names a post or reply from elsewhere
+     * @throws ValidationError    when the post is not a question
+     * @throws NotFoundError      when the post or reply does not exist or is deleted
      */
     @Transactional
     public DiscussionResponse acceptReply(UUID workspaceId, UUID discussionId,
                                            UUID replyId, UUID userId) {
         verifyMembership(workspaceId, userId);
 
-        Discussion discussion = discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
+        Discussion discussion = requirePost(workspaceId, discussionId);
         if (!discussion.getAuthorId().equals(userId)) {
             throw new AuthorizationError("Chỉ tác giả bài viết mới chấp nhận được lời giải");
+        }
+        if (!QUESTION_LABEL.equals(discussion.getLabel())) {
+            throw new ValidationError("Chỉ bài Câu hỏi mới chấp nhận được lời giải");
         }
 
         DiscussionReply reply = replyRepository.findById(replyId)
