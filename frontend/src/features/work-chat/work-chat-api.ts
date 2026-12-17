@@ -4,13 +4,10 @@
  * Scope comes from the caller's memberships on the server, so none of these
  * calls takes a workspace a client could substitute.
  */
-import {
-  ApiError,
-  fetchBlob,
-  fetchJson,
-  getAccessToken,
-  getApiBaseUrl,
-} from '../../lib/api-client';
+import { fetchBlob, fetchJson } from '../../lib/api-client';
+import { uploadWithProgress } from '../../lib/upload-with-progress';
+
+import type { CallHistoryEntryDto } from '../calls/call-api';
 
 /** Someone the caller may start a conversation with. */
 export interface Contact {
@@ -45,6 +42,11 @@ export interface Conversation {
   /** Null in a conversation nobody has written in yet. */
   lastMessage: string | null;
   lastMessageAt: string | null;
+  /**
+   * The newest finished call, when nothing has been written since; null
+   * otherwise. Absent from older servers.
+   */
+  lastCall?: CallHistoryEntryDto | null;
   unreadCount: number;
   /**
    * Whether the group has an uploaded picture to fetch. Always false for a
@@ -123,8 +125,24 @@ export async function fetchContacts(): Promise<Contact[]> {
   return fetchJson<Contact[]>('/work-chat/contacts');
 }
 
+/** The server's ceiling, so that nearly everyone is one request. */
+export const CONVERSATION_PAGE_SIZE = 100;
+
+/**
+ * Every conversation the caller takes part in, most recently active first.
+ *
+ * All of them rather than the first page, because the list is also where
+ * someone looks for an old conversation by name. One that moves up while the
+ * pages are being read could arrive twice, so rows are kept by id.
+ */
 export async function fetchConversations(): Promise<Conversation[]> {
-  return fetchJson<Conversation[]>('/work-chat/conversations');
+  const byId = new Map<string, Conversation>();
+  for (let page = 0; ; page += 1) {
+    const batch = await fetchJson<Conversation[]>(
+      `/work-chat/conversations?page=${page}&size=${CONVERSATION_PAGE_SIZE}`);
+    batch.forEach((conversation) => byId.set(conversation.id, conversation));
+    if (batch.length < CONVERSATION_PAGE_SIZE) return [...byId.values()];
+  }
 }
 
 /** Opens the conversation with someone, creating it on first contact. */
@@ -134,13 +152,20 @@ export async function openConversation(userId: string): Promise<Conversation> {
   });
 }
 
+/**
+ * Messages per page. Sent explicitly rather than left to the server's
+ * default, because a page shorter than this is how the client knows it has
+ * reached the start of the conversation.
+ */
+export const MESSAGE_PAGE_SIZE = 20;
+
 /** Messages newest first, as the server returns them. */
 export async function fetchMessages(
   conversationId: string,
   page = 0,
 ): Promise<DirectMessage[]> {
   return fetchJson<DirectMessage[]>(
-    `/work-chat/conversations/${conversationId}/messages?page=${page}`,
+    `/work-chat/conversations/${conversationId}/messages?page=${page}&size=${MESSAGE_PAGE_SIZE}`,
   );
 }
 
@@ -169,8 +194,8 @@ export async function sendMessage(
 }
 
 /**
- * Multipart send over XHR rather than fetch, so the composer can report
- * progress on a large attachment instead of looking frozen.
+ * Multipart send with upload progress, so the composer can report progress
+ * on a large attachment instead of looking frozen.
  */
 function uploadMessage(
   conversationId: string,
@@ -184,52 +209,18 @@ function uploadMessage(
   if (body.trim()) form.append('body', body.trim());
   files.forEach((file) => form.append('files', file));
 
-  const token = getAccessToken();
-  return new Promise<DirectMessage>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open(
-      'POST',
-      `${getApiBaseUrl()}/api/v1/work-chat/conversations/${conversationId}/messages`,
-    );
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-    if (xhr.upload && onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          onProgress(Math.round((event.loaded / event.total) * 100));
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText) as DirectMessage);
-        } catch {
-          reject(new Error('Phản hồi từ máy chủ không hợp lệ'));
-        }
-        return;
-      }
-      // An ApiError means the server said why, which the composer shows
-      // verbatim: "the file is too large" is worth reading.
-      reject(new ApiError(xhr.status, problemDetail(xhr.responseText)));
-    };
-    // Status 0 is what XHR reports when the request never arrived.
-    xhr.onerror = () => reject(
-      new ApiError(0, 'Không gửi được tệp. Kiểm tra kết nối rồi thử lại.'),
-    );
-    xhr.send(form);
-  });
-}
-
-/** The server's own words when it has any, since they name the real reason. */
-function problemDetail(responseText: string): string {
-  try {
-    const problem = JSON.parse(responseText) as { detail?: string; title?: string };
-    return problem.detail ?? problem.title ?? 'Không gửi được tin nhắn';
-  } catch {
-    return 'Không gửi được tin nhắn';
-  }
+  // The shared helper refreshes an expired access token and sends again. Its
+  // ApiError carries the server's reason, which the composer shows verbatim:
+  // "the file is too large" is worth reading.
+  return uploadWithProgress<DirectMessage>(
+    `/work-chat/conversations/${conversationId}/messages`,
+    form,
+    {
+      onProgress,
+      fallbackMessage: 'Không gửi được tin nhắn',
+      networkMessage: 'Không gửi được tệp. Kiểm tra kết nối rồi thử lại.',
+    },
+  );
 }
 
 /**

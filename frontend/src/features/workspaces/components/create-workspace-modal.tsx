@@ -138,7 +138,7 @@ export function CreateWorkspaceModal({ isOpen, onClose, onSuccess }: CreateWorks
               Hủy
             </button>
             <button className="btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Đang tạo...' : 'Tạo nhóm'}
+              {submitting ? 'Đang tạo...' : 'Tạo Workspace'}
             </button>
           </div>
         </form>

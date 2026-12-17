@@ -14,11 +14,11 @@ import { ROLE_LABELS } from '../member-schema';
 
 import type { AvatarColorKey } from '../../../components/entity-avatar';
 import type { SelectMenuOption } from '../../../components/select-menu';
-import type { MemberDto, MemberRole } from '../member-schema';
+import type { MemberRole, MemberRowData } from '../member-schema';
 import './member-list.css';
 
 interface MemberListProps {
-  readonly members: readonly MemberDto[];
+  readonly members: readonly MemberRowData[];
   readonly isLoading: boolean;
   /** Marks the viewer's own row; empty while the session is still loading. */
   readonly currentUserId: string;
@@ -31,13 +31,16 @@ interface MemberListProps {
   readonly onInviteClick: () => void;
 }
 
-/** The server only sends colours it accepts, but the type is a plain string. */
 /** Roles a manager may hand out; ownership is never assigned from a row. */
 const ASSIGNABLE_ROLES: readonly SelectMenuOption<MemberRole>[] = [
   { value: 'EDITOR', label: ROLE_LABELS.EDITOR },
   { value: 'VIEWER', label: ROLE_LABELS.VIEWER },
 ];
 
+/** Shown for an account the server could not read, rather than a blank row. */
+const UNKNOWN_MEMBER = 'Thành viên';
+
+/** The server only sends colours it accepts, but the type is a plain string. */
 function toColourKey(value: string | null): AvatarColorKey | null {
   const keys = ['navy', 'teal', 'plum', 'moss', 'clay', 'slate'];
   return value && keys.includes(value) ? (value as AvatarColorKey) : null;
@@ -96,7 +99,7 @@ export function MemberList({
 }
 
 interface MemberRowProps {
-  readonly member: MemberDto;
+  readonly member: MemberRowData;
   readonly isSelf: boolean;
   readonly canManage: boolean;
   readonly onRoleChange: (userId: string, role: MemberRole) => void;
@@ -106,7 +109,10 @@ interface MemberRowProps {
 /** One member: who they are, what they may do, and the way to remove them. */
 function MemberRow({ member, isSelf, canManage, onRoleChange, onRemove }: MemberRowProps) {
   const isOwner = member.role === 'OWNER';
-  const name = member.displayName?.trim() || member.email;
+  const email = member.email ?? null;
+  const name = member.displayName?.trim() || email || UNKNOWN_MEMBER;
+  // The address is unique where names may repeat, so labels keep it when known.
+  const who = email ?? name;
 
   const handleRoleChange = useCallback(
     (role: MemberRole) => {
@@ -131,9 +137,9 @@ function MemberRow({ member, isSelf, canManage, onRoleChange, onRemove }: Member
           <span className="member-list__name-text">{name}</span>
           {isSelf && <span className="member-list__self">Bạn</span>}
         </span>
-        {name !== member.email && (
-          <span className="member-list__email" title={member.email}>
-            {member.email}
+        {email && name !== email && (
+          <span className="member-list__email" title={email}>
+            {email}
           </span>
         )}
       </div>
@@ -143,7 +149,7 @@ function MemberRow({ member, isSelf, canManage, onRoleChange, onRemove }: Member
       {canManage && !isOwner ? (
         <SelectMenu
           className="member-list__role-select"
-          label={`Vai trò của ${member.email}`}
+          label={`Vai trò của ${who}`}
           value={member.role}
           options={ASSIGNABLE_ROLES}
           onChange={handleRoleChange}
@@ -159,8 +165,8 @@ function MemberRow({ member, isSelf, canManage, onRoleChange, onRemove }: Member
           <button
             className="member-list__remove"
             type="button"
-            title="Gỡ khỏi nhóm"
-            aria-label={`Gỡ ${member.email} khỏi nhóm`}
+            title="Gỡ khỏi Workspace"
+            aria-label={`Gỡ ${who} khỏi Workspace`}
             onClick={() => onRemove(member.userId)}
           >
             <Icon name="person_remove" size={18} />

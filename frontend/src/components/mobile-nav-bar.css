@@ -48,6 +48,16 @@
   color: var(--ray-nhan);
 }
 
+.mobile-nav__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.mobile-nav .notification-bell__badge,
+.mobile-drawer .notification-bell__badge {
+  box-shadow: 0 0 0 2px var(--ray-nen);
+}
+
 .mobile-drawer-backdrop {
   position: fixed;
   inset: 0;

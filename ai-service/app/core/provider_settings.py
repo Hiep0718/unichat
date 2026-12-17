@@ -33,6 +33,9 @@ class ProviderSettings(BaseSettings):
     gemini_api_key_secondary: str = Field(default="", repr=False)
     gemini_api_keys: str = Field(default="", repr=False)
     gemini_model: str = Field(default="gemini-3.5-flash", pattern=r"^gemini-[a-zA-Z0-9._-]+$")
+    gemini_secondary_model: str = Field(
+        default="", pattern=r"^(|gemini-[a-zA-Z0-9._-]+)$"
+    )
     gemini_thinking_level: Literal["MINIMAL", "LOW", "MEDIUM", "HIGH"] = "LOW"
     gemini_chat_attempt_timeout_seconds: float = Field(default=40, ge=30, le=90)
     hive_max_tokens: int = Field(default=8192, ge=1, le=8192)

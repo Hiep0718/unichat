@@ -24,8 +24,8 @@ function ChatIdentity({
           <Link
             to={`/workspaces/${workspaceId}`}
             className="chat-header__back-btn"
-            title={`Quay lại trang nhóm ${workspaceName || ''}`}
-            aria-label="Quay lại trang nhóm"
+            title={`Quay lại trang Workspace ${workspaceName || ''}`}
+            aria-label="Quay lại trang Workspace"
           >
             <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
               arrow_back
@@ -39,10 +39,10 @@ function ChatIdentity({
           <div className="chat-header__breadcrumb">
             {workspaceId ? (
               <Link to={`/workspaces/${workspaceId}`} className="chat-header__workspace chat-header__workspace-link">
-                {workspaceName || 'Nhóm'}
+                {workspaceName || 'Workspace'}
               </Link>
             ) : (
-              <span className="chat-header__workspace">{workspaceName || 'Nhóm'}</span>
+              <span className="chat-header__workspace">{workspaceName || 'Workspace'}</span>
             )}
             <span className="chat-header__sep">/</span>
             <span className="chat-header__session-tag">Trợ lý RAG AI</span>

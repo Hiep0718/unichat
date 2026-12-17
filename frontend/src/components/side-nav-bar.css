@@ -1,4 +1,5 @@
-/* Side Navigation Bar — Fixed 68px Icon Rail with Elevated Overlay Expansion */
+/* Side Navigation Bar — 68px icon rail that opens to 260px and moves the page aside
+   with it (see app-shell.css). */
 
 .side-nav {
   display: none;
@@ -13,17 +14,17 @@
   background: var(--ray-nen);
   color: var(--ray-muc);
   border-right: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 0 20px 20px 0;
   overflow: hidden;
   z-index: 120;
   white-space: nowrap;
-  transition: width var(--rail-motion), box-shadow var(--rail-motion), background 0.2s ease;
+  transition: width var(--rail-motion), background 0.2s ease;
 }
 
 .side-nav:not(.side-nav--suppressed):hover,
 .side-nav:not(.side-nav--suppressed):has(:focus-visible),
 .side-nav--expanded {
   width: var(--sidebar-width);
-  box-shadow: 12px 0 36px rgb(7 12 28 / 32%), 1px 0 0 rgb(255 255 255 / 10%);
 }
 
 .side-nav:not(.side-nav--suppressed):hover {
@@ -36,7 +37,7 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  padding: 2px 6px 4px;
+  padding: 2px 6px 14px;
 }
 
 .side-nav__brand-link {
@@ -278,14 +279,22 @@ button.side-nav__item:disabled {
 }
 
 .side-nav__ws-section {
-  padding: 4px 0 6px;
-  border-radius: var(--radius-lg);
+  padding: 4px 0;
+  border-radius: 20px;
   transition: background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .side-nav:is(:hover, :has(:focus-visible), .side-nav--expanded) .side-nav__ws-section {
   background: rgb(255 255 255 / 4%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+/* Held 4px off the frame so a chosen row follows its corners instead of covering
+   them. Margin and padding still add up to 12px: the icons stay on the rail's axis. */
+.side-nav__ws-section .side-nav__item {
+  width: auto;
+  margin: 0 4px;
+  padding: 0 8px;
 }
 
 .side-nav__ws-head {
@@ -401,85 +410,6 @@ button.side-nav__item:disabled {
   flex-direction: column;
   gap: 2px;
   flex-shrink: 0;
-}
-
-.side-nav__user {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 6px 8px;
-  margin-top: 2px;
-  border-radius: var(--radius-lg);
-  background: var(--ray-noi);
-  transition: background var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.side-nav__user:hover {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
-}
-
-.side-nav__user--active {
-  box-shadow: inset 0 0 0 1.5px var(--ray-nhan);
-}
-
-.side-nav__user-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  text-decoration: none;
-  color: inherit;
-}
-
-.side-nav__user-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.side-nav__user-name,
-.side-nav__user-sub {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.side-nav__user-name {
-  font: var(--font-label-md);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ray-muc);
-}
-
-.side-nav__user-sub {
-  font: var(--font-label-sm);
-  color: var(--ray-muc-nhat);
-}
-
-.side-nav__user-out {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  inline-size: 30px;
-  block-size: 30px;
-  border: none;
-  border-radius: var(--btn-radius);
-  background: transparent;
-  color: var(--ray-muc-nhat);
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.side-nav__user-out:hover {
-  background: rgb(240 119 107 / 16%);
-  color: var(--color-error);
-}
-
-.side-nav__user-out:focus-visible {
-  outline: 2px solid var(--ray-nhan);
-  outline-offset: 2px;
 }
 
 /* ---------- Resting 68px Collapsed Label Hiding (Must Stay Behind :not(:hover)) ---------- */

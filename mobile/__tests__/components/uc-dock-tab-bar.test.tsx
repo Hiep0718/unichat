@@ -18,7 +18,7 @@ jest.mock('../../src/components/uc-icon', () => {
 
 const ROUTES = [
   { name: 'feed', title: 'Bảng tin' },
-  { name: 'index', title: 'Nhóm' },
+  { name: 'index', title: 'Workspace' },
   { name: 'chat', title: 'Hỏi AI' },
   { name: 'messages', title: 'Tin nhắn' },
   { name: 'account', title: 'Tài khoản' },
@@ -54,10 +54,10 @@ describe('UCDockTabBar', () => {
     emit.mockReturnValue({ defaultPrevented: false });
   });
 
-  it('shows the four labelled tabs with the AI button between Nhóm and Tin nhắn', async () => {
+  it('shows the four labelled tabs with the AI button between Workspace and Tin nhắn', async () => {
     const { getByText, getByTestId, queryByText } = await render(<UCDockTabBar {...createProps()} />);
 
-    ['Bảng tin', 'Nhóm', 'Tin nhắn', 'Tài khoản'].forEach((label) => expect(getByText(label)).toBeTruthy());
+    ['Bảng tin', 'Workspace', 'Tin nhắn', 'Tài khoản'].forEach((label) => expect(getByText(label)).toBeTruthy());
     expect(getByTestId('dock-ai-button')).toBeTruthy();
     expect(queryByText('Hỏi AI')).toBeNull();
     expect(queryByText('Hội thoại')).toBeNull();
@@ -100,7 +100,7 @@ describe('UCDockTabBar', () => {
   it('gives light haptic feedback on press', async () => {
     const { getByText } = await render(<UCDockTabBar {...createProps(0)} />);
 
-    await fireEvent.press(getByText('Nhóm'));
+    await fireEvent.press(getByText('Workspace'));
 
     expect(Haptics.impactAsync).toHaveBeenCalledWith('light');
   });

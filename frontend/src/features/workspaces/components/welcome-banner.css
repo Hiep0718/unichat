@@ -233,8 +233,10 @@
 }
 
 @media (max-width: 1023px) {
+  /* minmax(0, ...): a bare 1fr never shrinks below its content, so with the side
+     rail open the band's right edge was cut off. */
   .welcome-banner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -244,6 +246,7 @@
 
   .welcome-banner__stat {
     flex: 1;
+    min-width: 0;
   }
 }
 
@@ -291,6 +294,25 @@
   font: var(--font-label-sm);
   color: var(--dai-muc);
   text-decoration: none;
+}
+
+/* Một hàng ở màn hình rộng: thanh bên mở ra làm dải hẹp lại, và một chip rớt
+   xuống hàng dưới sẽ đẩy cả trang xuống theo. Chip dài thì cắt bằng dấu ba chấm. */
+@media (min-width: 1100px) {
+  .welcome-banner__chips {
+    flex-wrap: nowrap;
+  }
+
+  .welcome-banner__chips > li {
+    min-inline-size: 0;
+  }
+
+  .welcome-banner__chip {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .welcome-banner__chip:hover {

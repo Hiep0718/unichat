@@ -2,6 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 
 import { WorkspaceQuickCard } from '../../src/features/workspaces/components/workspace-quick-card';
+import { WithTopics } from '../support/topics';
 
 import type { WorkspaceItem } from '../../src/features/workspaces/workspace-types';
 
@@ -32,6 +33,7 @@ describe('WorkspaceQuickCard', () => {
     // trông như hai nhóm khác nhau ở hai chỗ trên cùng một màn hình.
     const { toJSON } = await render(
       <WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />,
+      { wrapper: WithTopics },
     );
 
     expect(countImages(toJSON())).toBeGreaterThan(0);
@@ -40,6 +42,7 @@ describe('WorkspaceQuickCard', () => {
   it('writes the name and the counts over the picture', async () => {
     const { getByText } = await render(
       <WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />,
+      { wrapper: WithTopics },
     );
 
     expect(getByText('Lập trình hướng đối tượng')).toBeTruthy();
@@ -49,17 +52,19 @@ describe('WorkspaceQuickCard', () => {
   it('names the visibility so a public group is recognisable', async () => {
     const { getByText } = await render(
       <WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />,
+      { wrapper: WithTopics },
     );
 
     expect(getByText('Công khai')).toBeTruthy();
   });
 
   it('marks only the card told it is the latest', async () => {
-    const plain = await render(<WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />);
+    const plain = await render(<WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />, { wrapper: WithTopics });
     expect(plain.queryByText('Mới nhất')).toBeNull();
 
     const marked = await render(
       <WorkspaceQuickCard workspace={WORKSPACE} latest onPress={noop} />,
+      { wrapper: WithTopics },
     );
     expect(marked.getByText('Mới nhất')).toBeTruthy();
   });
@@ -67,8 +72,18 @@ describe('WorkspaceQuickCard', () => {
   it('carries an accessible name naming the group it opens', async () => {
     const { getByLabelText } = await render(
       <WorkspaceQuickCard workspace={WORKSPACE} onPress={noop} />,
+      { wrapper: WithTopics },
     );
 
-    expect(getByLabelText('Mở nhóm Lập trình hướng đối tượng')).toBeTruthy();
+    expect(getByLabelText('Mở Workspace Lập trình hướng đối tượng')).toBeTruthy();
+  });
+
+  it('says what the group is about', async () => {
+    const { getByText } = await render(
+      <WorkspaceQuickCard workspace={{ ...WORKSPACE, topics: ['DATABASE'] }} onPress={noop} />,
+      { wrapper: WithTopics },
+    );
+
+    expect(getByText('Cơ sở dữ liệu')).toBeTruthy();
   });
 });

@@ -12,7 +12,8 @@ export function ConversationListBody({ items, query, deletingId, onOpen, onDelet
   const filtered = items.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()));
   if (filtered.length === 0) return <View style={styles.emptyStateContainer} testID="conversations-empty-state">
     <Text style={styles.emptyTitle}>{query ? 'Không tìm thấy cuộc trò chuyện trong các trang đã tải' : 'Chưa có cuộc trò chuyện nào'}</Text>
-    {!query && <TouchableOpacity onPress={onNew}><Text style={styles.emptyActionBtnText}>Bắt đầu trò chuyện mới</Text></TouchableOpacity>}
+    {!query && <TouchableOpacity style={styles.emptyActionBtn} onPress={onNew} accessibilityRole="button" testID="conversations-empty-new">
+      <UCIcon name="add" size={18} color={palette.trenAnh} /><Text style={styles.emptyActionBtnText}>Bắt đầu trò chuyện mới</Text></TouchableOpacity>}
   </View>;
   return <View style={styles.listWrap}><Text style={styles.listCountText}>{filtered.length} cuộc trò chuyện</Text>
     {filtered.map((item) => <TouchableOpacity key={item.id} style={styles.card} onPress={() => onOpen(item.id)} testID={`conversation-item-${item.id}`}>

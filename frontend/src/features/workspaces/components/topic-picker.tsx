@@ -11,9 +11,7 @@
 import { useMemo } from 'react';
 
 import { Icon } from '../../../components/icon';
-import { MAX_TOPICS_PER_WORKSPACE, useWorkspaceTopics } from '../workspace-topics';
-
-import type { WorkspaceTopicOption } from '../workspace-topics';
+import { MAX_TOPICS_PER_WORKSPACE, toTopicBands, useWorkspaceTopics } from '../workspace-topics';
 
 import './topic-picker.css';
 
@@ -23,29 +21,9 @@ interface TopicPickerProps {
   readonly disabled?: boolean;
 }
 
-interface TopicBand {
-  readonly group: string;
-  readonly groupLabel: string;
-  readonly topics: readonly WorkspaceTopicOption[];
-}
-
-/** Groups the vocabulary, keeping the order the server sent it in. */
-function toBands(options: readonly WorkspaceTopicOption[]): readonly TopicBand[] {
-  const bands: TopicBand[] = [];
-  for (const option of options) {
-    const last = bands[bands.length - 1];
-    if (last && last.group === option.group) {
-      (last.topics as WorkspaceTopicOption[]).push(option);
-      continue;
-    }
-    bands.push({ group: option.group, groupLabel: option.groupLabel, topics: [option] });
-  }
-  return bands;
-}
-
 export function TopicPicker({ value, onChange, disabled = false }: TopicPickerProps) {
   const { data, isLoading, error } = useWorkspaceTopics();
-  const bands = useMemo(() => toBands(data ?? []), [data]);
+  const bands = useMemo(() => toTopicBands(data ?? []), [data]);
 
   const atLimit = value.length >= MAX_TOPICS_PER_WORKSPACE;
 
@@ -71,7 +49,7 @@ export function TopicPicker({ value, onChange, disabled = false }: TopicPickerPr
     <div className="topic-picker">
       <div className="topic-picker__head">
         <p className="topic-picker__hint">
-          Chọn tối đa {MAX_TOPICS_PER_WORKSPACE} chủ đề để nhóm xuất hiện đúng chỗ ở trang
+          Chọn tối đa {MAX_TOPICS_PER_WORKSPACE} chủ đề để Workspace xuất hiện đúng chỗ ở trang
           Khám phá. Có thể bỏ trống.
         </p>
         <span

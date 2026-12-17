@@ -215,7 +215,7 @@ public class PostAttachmentService {
     private void requireMembership(UUID workspaceId, UUID userId) {
         memberRepository
                 .findByWorkspaceIdAndUserIdAndStatus(workspaceId, userId, WorkspaceMemberStatus.ACTIVE)
-                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của nhóm này"));
+                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của Workspace này"));
     }
 
     private void validate(MultipartFile file) {

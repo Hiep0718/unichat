@@ -17,7 +17,7 @@ describe('WorkspaceSegment', () => {
     const { getByRole } = await render(<WorkspaceSegment value="mine" onChange={jest.fn()} />);
 
     // Assert
-    expect(getByRole('tab', { name: /Nhóm của tôi/ }).props.accessibilityState).toEqual({ selected: true });
+    expect(getByRole('tab', { name: /Của tôi/ }).props.accessibilityState).toEqual({ selected: true });
     expect(getByRole('tab', { name: /Khám phá/ }).props.accessibilityState).toEqual({ selected: false });
   });
 
@@ -35,7 +35,7 @@ describe('WorkspaceSegment', () => {
 });
 
 describe('WorkspaceListHead', () => {
-  it('should offer a pill-shaped accent "Tạo nhóm" button on the own-groups tab', async () => {
+  it('should offer a pill-shaped accent "Tạo mới" button on the own-groups tab', async () => {
     // Arrange
     const onCreate = jest.fn();
     const { getByLabelText, getByText } = await render(
@@ -43,12 +43,12 @@ describe('WorkspaceListHead', () => {
     );
 
     // Act
-    fireEvent.press(getByLabelText('Tạo nhóm mới'));
+    fireEvent.press(getByLabelText('Tạo Workspace mới'));
 
     // Assert
-    expect(getByText('Tất cả nhóm')).toBeTruthy();
+    expect(getByText('Tất cả Workspace')).toBeTruthy();
     expect(onCreate).toHaveBeenCalledTimes(1);
-    const style = StyleSheet.flatten(getByLabelText('Tạo nhóm mới').props.style);
+    const style = StyleSheet.flatten(getByLabelText('Tạo Workspace mới').props.style);
     expect(style.backgroundColor).toBe(button.primaryBg);
     expect(style.borderRadius).toBe(button.radius);
   });
@@ -60,8 +60,8 @@ describe('WorkspaceListHead', () => {
     );
 
     // Assert
-    expect(getByText('Nhóm công khai')).toBeTruthy();
-    expect(queryByLabelText('Tạo nhóm mới')).toBeNull();
+    expect(getByText('Workspace công khai')).toBeTruthy();
+    expect(queryByLabelText('Tạo Workspace mới')).toBeNull();
   });
 });
 
@@ -77,7 +77,7 @@ describe('WorkspaceSearch', () => {
     fireEvent.press(getByLabelText('Xóa tìm kiếm'));
 
     // Assert
-    expect(getByPlaceholderText('Tìm nhóm...')).toBeTruthy();
+    expect(getByPlaceholderText('Tìm Workspace...')).toBeTruthy();
     expect(onChange).toHaveBeenCalledWith('');
   });
 });
@@ -89,10 +89,10 @@ describe('WorkspaceListEmpty and WorkspaceListError', () => {
     const { getByText } = await render(<WorkspaceListEmpty tab="mine" searching={false} onCreate={onCreate} />);
 
     // Act
-    fireEvent.press(getByText('Tạo nhóm'));
+    fireEvent.press(getByText('Tạo Workspace'));
 
     // Assert
-    expect(getByText('Chưa có nhóm nào')).toBeTruthy();
+    expect(getByText('Chưa có Workspace nào')).toBeTruthy();
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -103,8 +103,8 @@ describe('WorkspaceListEmpty and WorkspaceListError', () => {
     );
 
     // Assert
-    expect(getByText('Không tìm thấy nhóm')).toBeTruthy();
-    expect(queryByText('Tạo nhóm')).toBeNull();
+    expect(getByText('Không tìm thấy Workspace')).toBeTruthy();
+    expect(queryByText('Tạo Workspace')).toBeNull();
   });
 
   it('should show the failure and retry when asked', async () => {

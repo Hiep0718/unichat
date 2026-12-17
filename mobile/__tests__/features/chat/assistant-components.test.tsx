@@ -62,7 +62,7 @@ describe('GroupPickerSheet', () => {
     );
 
     expect(screen.getByText('DÙNG GẦN ĐÂY')).toBeTruthy();
-    expect(screen.getByText('NHÓM KHÁC')).toBeTruthy();
+    expect(screen.getByText('WORKSPACE KHÁC')).toBeTruthy();
     expect(screen.getByText('5/6 tài liệu sẵn sàng')).toBeTruthy();
     expect(screen.getByText('12 tài liệu')).toBeTruthy();
   });

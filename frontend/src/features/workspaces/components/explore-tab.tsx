@@ -7,10 +7,14 @@ import { useNavigate } from 'react-router-dom';
 
 import { Icon } from '../../../components/icon';
 import { ExploreCard } from './explore-card';
+import { ExploreToolbar } from './explore-toolbar';
 import { CoverAssignmentProvider } from '../cover-assignment';
 import { SkeletonCard } from './skeleton-card';
+import { TopicFilter } from './topic-filter';
 import { usePublicWorkspaces, useJoinWorkspace } from '../workspace-hooks';
 import { useDiscoverableTopics } from '../workspace-topics';
+
+import type { ExploreViewMode } from './explore-toolbar';
 
 import './explore-tab.css';
 
@@ -21,7 +25,7 @@ export function ExploreTab() {
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [topic, setTopic] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
+  const [viewMode, setViewMode] = useState<ExploreViewMode>('GRID');
 
   // Typing fired one request per keystroke before this; 300 ms is the figure
   // the feed page already uses and the engineering standards require.
@@ -37,13 +41,6 @@ export function ExploreTab() {
     topic ?? undefined,
   );
   const joinMutation = useJoinWorkspace();
-
-  const handleSearchChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearchInput(e.target.value);
-    },
-    [],
-  );
 
   const handleJoin = useCallback(
     (workspaceId: string) => {
@@ -64,77 +61,21 @@ export function ExploreTab() {
   return (
     <section className="explore-tab" aria-label="Khám phá">
       <CoverAssignmentProvider workspaceIds={coverIds}>
-      <div className="explore-tab__header">
-        <h3 className="explore-tab__title">
-          <Icon name="travel_explore" size={20} />
-          Khám phá Workspace
-        </h3>
-        <p className="workspace-empty__desc" style={{ textAlign: 'left', margin: 0, maxWidth: '100%' }}>
-          Tìm kiếm và tham gia các Workspace công khai từ cộng đồng UniChat.
-        </p>
+      {/* The "Khám phá" tab right above already says where the reader is, so
+          the heading is kept for screen readers only. */}
+      <h3 className="sr-only">Khám phá Workspace</h3>
+
+      <div className="explore-tab__filters">
+        <ExploreToolbar
+          search={searchInput}
+          onSearchChange={setSearchInput}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
+        {topics && topics.length > 0 && (
+          <TopicFilter topics={topics} value={topic} onChange={setTopic} />
+        )}
       </div>
-
-      <div className="workspace-controls" style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-        <div className="workspace-search">
-          <Icon name="search" size={20} className="workspace-search__icon" />
-          <input
-            className="workspace-search__input"
-            type="text"
-            placeholder="Tìm kiếm Workspace công khai..."
-            value={searchInput}
-            onChange={handleSearchChange}
-          />
-        </div>
-
-        <div className="workspace-actions-group">
-          <div className="workspace-view-toggle">
-            <button
-              className={`view-toggle-btn ${viewMode === 'GRID' ? 'view-toggle-btn--active' : ''}`}
-              type="button"
-              aria-label="Xem dạng lưới"
-              onClick={() => setViewMode('GRID')}
-            >
-              <Icon name="grid_view" size={18} />
-            </button>
-            <button
-              className={`view-toggle-btn ${viewMode === 'LIST' ? 'view-toggle-btn--active' : ''}`}
-              type="button"
-              aria-label="Xem dạng danh sách"
-              onClick={() => setViewMode('LIST')}
-            >
-              <Icon name="view_list" size={18} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {topics && topics.length > 0 && (
-        <div className="explore-topics" role="group" aria-label="Lọc theo chủ đề">
-          <button
-            type="button"
-            className={`explore-topics__chip ${topic === null ? 'explore-topics__chip--active' : ''}`}
-            aria-pressed={topic === null}
-            onClick={() => setTopic(null)}
-          >
-            Tất cả
-          </button>
-          {topics.map((option) => (
-            <button
-              key={option.name}
-              type="button"
-              className={`explore-topics__chip ${topic === option.name ? 'explore-topics__chip--active' : ''}`}
-              aria-pressed={topic === option.name}
-              // Pressing the active chip clears the filter, so there is always
-              // a way back without hunting for "Tất cả".
-              onClick={() => setTopic((current) => (current === option.name ? null : option.name))}
-            >
-              <Icon name={option.icon} size={15} />
-              {option.label}
-              <span className="explore-topics__count">{option.count}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="workspace-content">
         {isLoading && (

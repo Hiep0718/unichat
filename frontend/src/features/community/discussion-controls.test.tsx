@@ -89,7 +89,7 @@ describe('Discussion controls', () => {
     renderPage();
 
     // Assert
-    expect(screen.getByLabelText('Tìm bài viết trong nhóm')).toBeTruthy();
+    expect(screen.getByLabelText('Tìm bài viết trong Workspace')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Tạo bài viết/ })).toBeTruthy();
   });
 
@@ -152,7 +152,7 @@ describe('Discussion controls', () => {
     const before = fetchDiscussions.mock.calls.length;
 
     // Act
-    await userEvent.type(screen.getByLabelText('Tìm bài viết trong nhóm'), 'index');
+    await userEvent.type(screen.getByLabelText('Tìm bài viết trong Workspace'), 'index');
 
     // Assert: five keystrokes must not be five requests.
     expect(fetchDiscussions.mock.calls.length).toBe(before);

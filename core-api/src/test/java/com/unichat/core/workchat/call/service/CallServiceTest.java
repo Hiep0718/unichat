@@ -8,11 +8,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -27,6 +30,7 @@ import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.call.domain.CallStatus;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.service.ConversationAccess;
 import com.unichat.core.workchat.ws.PresenceTracker;
@@ -156,15 +160,79 @@ class CallServiceTest {
     }
 
     @Test
-    void shouldTellTheCallerWhenTheCalleeAnswers() {
+    void shouldTellTheOtherSideToStopEvenWhenTheCallWasAlreadyClosed() {
+        // Closed by a sweep neither browser heard about: the two are still
+        // talking, and one of them hangs up.
+        Call closed = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        closed.answer(java.time.Instant.now());
+        closed.finish(CallEndReason.CONNECTION_FAILED, java.time.Instant.now());
+        java.time.Instant endedAt = closed.getEndedAt();
+        when(callRepository.findById(closed.getId())).thenReturn(java.util.Optional.of(closed));
+
+        service.hangUp(HIGH, closed.getId());
+
+        verify(events).publishEvent(new CallChangedEvent(LOW, closed));
+        // What was recorded stands; only the news was missing.
+        assertEquals(CallEndReason.CONNECTION_FAILED, closed.getEndReason());
+        assertEquals(endedAt, closed.getEndedAt());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CallEndReason.class, names = {"HUNG_UP", "DECLINED", "CONNECTION_FAILED"})
+    void shouldTellBothTheirConversationListChangedOnceTheCallIsOver(CallEndReason reason) {
+        Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+
+        switch (reason) {
+            case DECLINED -> service.decline(HIGH, ringing.getId());
+            case CONNECTION_FAILED -> service.reportFailed(LOW, ringing.getId());
+            default -> service.hangUp(LOW, ringing.getId());
+        }
+
+        // Including whoever ended it: the list is drawn from the server, and
+        // their own client has no other word that the call was recorded.
+        verify(events).publishEvent(new ConversationListChangedEvent(Set.of(LOW, HIGH), CONVERSATION));
+    }
+
+    @Test
+    void shouldTellBothListsAboutACallThatCouldNotRing() {
+        when(callRepository.hasLiveCall(HIGH)).thenReturn(true);
+
+        service.start(LOW, CONVERSATION, CallMedia.AUDIO);
+
+        verify(events).publishEvent(new ConversationListChangedEvent(Set.of(LOW, HIGH), CONVERSATION));
+    }
+
+    @Test
+    void shouldLeaveTheListsAloneWhileACallIsStillGoing() {
+        Call ringing = service.start(LOW, CONVERSATION, CallMedia.AUDIO);
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+        service.answer(HIGH, ringing.getId());
+
+        verify(events, never()).publishEvent(any(ConversationListChangedEvent.class));
+    }
+
+    @Test
+    void shouldTellTheCallerAndTheCalleesOtherDevicesWhenTheCalleeAnswers() {
         Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
         when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
 
         Call answered = service.answer(HIGH, ringing.getId());
 
         assertEquals(CallStatus.ACTIVE, answered.getStatus());
-        ArgumentCaptor<CallChangedEvent> sent = ArgumentCaptor.forClass(CallChangedEvent.class);
-        verify(events).publishEvent(sent.capture());
-        assertEquals(LOW, sent.getValue().recipientId());
+        verify(events).publishEvent(new CallChangedEvent(LOW, answered));
+        verify(events).publishEvent(new CallChangedEvent(HIGH, answered));
+    }
+
+    @Test
+    void shouldStopTheCalleesOtherDevicesRingingWhenTheCalleeDeclines() {
+        Call ringing = Call.ring(CONVERSATION, LOW, HIGH, CallMedia.AUDIO, java.time.Instant.now());
+        when(callRepository.findById(ringing.getId())).thenReturn(java.util.Optional.of(ringing));
+
+        Call declined = service.decline(HIGH, ringing.getId());
+
+        assertEquals(CallStatus.DECLINED, declined.getStatus());
+        verify(events).publishEvent(new CallChangedEvent(LOW, declined));
+        verify(events).publishEvent(new CallChangedEvent(HIGH, declined));
     }
 }

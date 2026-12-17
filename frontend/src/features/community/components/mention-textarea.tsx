@@ -108,6 +108,8 @@ export function MentionTextarea({
         insert(chosen.handle);
       }
     } else if (e.key === 'Escape') {
+      // Spent here: it closes the suggestions, not the dialog around them.
+      e.preventDefault();
       setQuery(null);
     }
   };

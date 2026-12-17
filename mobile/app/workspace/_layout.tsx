@@ -19,6 +19,14 @@ export default function WorkspaceLayout() {
       }}
     >
       <Stack.Screen
+        name="new"
+        options={{
+          headerShown: false,
+          // Vuốt nhầm sẽ mất bản nháp mà không qua câu hỏi lại của nút đóng.
+          gestureEnabled: false,
+        }}
+      />
+      <Stack.Screen
         name="[id]/index"
         options={{
           // Màn này tự vẽ dải bìa mang tên nhóm, số liệu và nút quay lại, và

@@ -12,9 +12,17 @@
   flex-direction: column;
   gap: var(--stack-lg);
   padding: 32px var(--gutter);
-  max-width: var(--container-max);
+  /* The shared page frame plus this box's own padding, so its content starts
+     and ends where Bảng tin and Tin nhắn do. */
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
   width: 100%;
   margin: 0 auto;
+}
+
+@media (min-width: 861px) {
+  .workspace-dashboard {
+    --gutter: 24px;
+  }
 }
 
 /* Dashboard Tabs — a segmented control, not an underline.
@@ -335,7 +343,7 @@
 /* Lưới tự chọn số cột theo chỗ trống, thay vì cố định 2 rồi 3 cột.
 
    Mốc cứng không biết cột nội dung đang rộng bao nhiêu, mà bề rộng đó
-   còn phụ thuộc thanh bên và trần --container-max. auto-fill đếm bằng chỗ
+   còn phụ thuộc thanh bên và trần --page-max. auto-fill đếm bằng chỗ
    thật có: ở cột nội dung 1280px, 240px tối thiểu cho ra 5 cột; hẹp hơn thì
    nó tự rụt xuống 4 rồi 3 mà không cần thêm mốc nào.
 
@@ -351,8 +359,8 @@
 
      Đây là cách mục này nói rằng nó quan trọng hơn: ba thứ bạn vừa mở,
      đủ lớn để nhận ra ngay, so với danh mục đầy đủ bên dưới — thứ bạn
-     quét qua. Sàn 320px cho ra 3 cột ở cột nội dung 1280px, so với 4-5 cột
-     của lưới dưới. */
+     quét qua. Sàn 320px cho ra 2 tới 3 cột; từ 1100px thì cố định 3 cột ở
+     dưới, vì mục này luôn có đúng ba thẻ. */
   .recent-section__grid {
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
@@ -366,6 +374,25 @@
 @media (min-width: 1100px) {
   .workspace-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* auto-fill would leave an empty fourth column beside the three cards. */
+  .recent-section__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Close to 16:9. At the picture's own shape (16:11) they took 340px on a wide
+     screen and pushed the full list out of view. */
+  .recent-section__grid .workspace-card {
+    height: clamp(254px, 17vw, 280px);
+    aspect-ratio: auto;
+  }
+
+  /* 16:11 at rest, but measured on the window: the sidebar narrows the cards as
+     it opens, and a height tied to their width made every row below jump up. */
+  .workspace-grid:not(.workspace-grid--list) :is(.workspace-card, .workspace-new-tile) {
+    height: min(14.7vw, 249px);
+    aspect-ratio: auto;
   }
 }
 
@@ -440,6 +467,19 @@
 
 .workspace-new-tile:hover .workspace-new-tile__plus {
   background: var(--nhan-nhat);
+}
+
+/* Dạng danh sách: một hàng cao bằng hàng nhóm. Giữ tỉ lệ 16:11 ở đây thì ô
+   rộng hết trang sẽ cao hơn cả màn hình. */
+.workspace-grid--list .workspace-new-tile {
+  flex-direction: row;
+  aspect-ratio: auto;
+  height: 66px;
+}
+
+.workspace-grid--list .workspace-new-tile__plus {
+  inline-size: 32px;
+  block-size: 32px;
 }
 
 @media (prefers-reduced-motion: reduce) {

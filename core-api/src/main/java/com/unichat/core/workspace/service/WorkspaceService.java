@@ -22,11 +22,13 @@ import com.unichat.core.workspace.api.DiscoverableTopicResponse;
 import com.unichat.core.workspace.api.WorkspaceCardStats;
 import com.unichat.core.workspace.api.WorkspaceResponse;
 import com.unichat.core.workspace.domain.Workspace;
+import com.unichat.core.workspace.domain.WorkspaceInviteRepository;
 import com.unichat.core.workspace.domain.WorkspaceMember;
 import com.unichat.core.workspace.domain.WorkspaceMemberRepository;
 import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 import com.unichat.core.workspace.domain.WorkspaceRepository;
 import com.unichat.core.workspace.domain.WorkspaceRole;
+import com.unichat.core.workspace.domain.WorkspaceStatus;
 import com.unichat.core.workspace.domain.WorkspaceTopic;
 import com.unichat.core.workspace.domain.WorkspaceTopicAssignment;
 import com.unichat.core.workspace.domain.WorkspaceTopicRepository;
@@ -43,6 +45,7 @@ public class WorkspaceService {
     private final WorkspaceMemberRepository workspaceMemberRepository;
     private final WorkspaceStatsLoader statsLoader;
     private final WorkspaceTopicRepository topicRepository;
+    private final WorkspaceInviteRepository inviteRepository;
     private final Clock clock;
 
     public WorkspaceService(
@@ -50,11 +53,13 @@ public class WorkspaceService {
             WorkspaceMemberRepository workspaceMemberRepository,
             WorkspaceStatsLoader statsLoader,
             WorkspaceTopicRepository topicRepository,
+            WorkspaceInviteRepository inviteRepository,
             Clock clock) {
         this.workspaceRepository = workspaceRepository;
         this.workspaceMemberRepository = workspaceMemberRepository;
         this.statsLoader = statsLoader;
         this.topicRepository = topicRepository;
+        this.inviteRepository = inviteRepository;
         this.clock = clock;
     }
 
@@ -104,10 +109,15 @@ public class WorkspaceService {
 
     /**
      * Gets workspace by ID, validating ACL.
+     *
+     * <p>A deleted (DELETING) workspace is answered as missing for everyone.
+     * The public branch below reads no membership, so the membership query's
+     * own status filter does not cover it.
      */
     @Transactional(readOnly = true)
     public WorkspaceResponse getWorkspace(UUID userId, UUID workspaceId) {
         Workspace workspace = workspaceRepository.findById(workspaceId)
+                .filter(found -> WorkspaceStatus.ACTIVE.equals(found.getStatus()))
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
 
         WorkspaceRole userRole = null;
@@ -153,10 +163,7 @@ public class WorkspaceService {
             if (!WorkspaceRole.OWNER.equals(member.getRole())) {
                 throw new AuthorizationError("Chỉ chủ sở hữu mới có quyền đổi chế độ hiển thị");
             }
-            WorkspaceVisibilityPolicy.requireCanChangeTo(
-                    request.visibility(), activeMemberCountOf(workspaceId));
-            workspace.setVisibility(request.visibility());
-            workspace.incrementPermissionVersion();
+            applyVisibility(workspace, request.visibility());
         }
         if (request.cloudAllowed() != null) {
             if (!WorkspaceRole.OWNER.equals(member.getRole())) {
@@ -273,13 +280,30 @@ public class WorkspaceService {
         Workspace workspace = workspaceRepository.findById(workspaceId)
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
 
-        WorkspaceVisibilityPolicy.requireCanChangeTo(visibility, activeMemberCountOf(workspaceId));
-        workspace.setVisibility(visibility);
-        workspace.incrementPermissionVersion();
+        applyVisibility(workspace, visibility);
         workspace.setUpdatedAt(Instant.now(clock));
         workspaceRepository.save(workspace);
 
         return toResponse(workspace, roleOf(workspace, workspace.getOwnerId()));
+    }
+
+    /**
+     * Moves a workspace to a new visibility level, for owner and administrator
+     * alike.
+     *
+     * <p>Dropping to PRIVATE also revokes the links still able to admit
+     * someone. The member-count rule alone left a gap: issue a link while
+     * SHARED, drop to PRIVATE before anyone uses it, and the link went on
+     * adding people to a group labelled "Chỉ mình tôi". Redemption refuses a
+     * PRIVATE workspace as well; this keeps the owner's list truthful.
+     */
+    private void applyVisibility(Workspace workspace, WorkspaceVisibility next) {
+        WorkspaceVisibilityPolicy.requireCanChangeTo(next, activeMemberCountOf(workspace.getId()));
+        workspace.setVisibility(next);
+        workspace.incrementPermissionVersion();
+        if (WorkspaceVisibility.PRIVATE.equals(next)) {
+            inviteRepository.revokeRedeemable(workspace.getId(), Instant.now(clock));
+        }
     }
 
     /**

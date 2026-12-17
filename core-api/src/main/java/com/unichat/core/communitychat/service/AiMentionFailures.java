@@ -27,7 +27,7 @@ final class AiMentionFailures {
             Map.entry("PROVIDER_UNCONFIGURED", "nhà cung cấp AI chưa được cấu hình."),
             Map.entry("PROVIDER_UNAVAILABLE", "không kết nối được dịch vụ AI."),
             Map.entry("RETRIEVAL_UNAVAILABLE", "kho dữ liệu tài liệu tạm thời không khả dụng."),
-            Map.entry("SOURCE_UNAVAILABLE", "quyền hoặc tài liệu của nhóm vừa thay đổi."),
+            Map.entry("SOURCE_UNAVAILABLE", "quyền hoặc tài liệu của Workspace vừa thay đổi."),
             Map.entry("OPERATION_TERMINAL", "yêu cầu đã bị dừng giữa chừng."));
 
     private AiMentionFailures() {

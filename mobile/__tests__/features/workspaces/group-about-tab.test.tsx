@@ -2,6 +2,7 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 
 import { GroupAboutTab } from '../../../src/features/workspaces/components/group-about-tab';
+import { WithTopics } from '../../support/topics';
 
 import type { WorkspaceDetail } from '../../../src/features/workspaces/workspace-types';
 
@@ -14,7 +15,7 @@ function workspace(overrides: Partial<WorkspaceDetail> = {}): WorkspaceDetail {
     documentCount: 6,
     memberCount: 3,
     postCount: 3,
-    topics: ['Cơ sở dữ liệu'],
+    topics: ['DATABASE', 'PROGRAMMING', 'NETWORK_SYSTEMS'],
     userRole: 'OWNER',
     createdAt: '2026-09-07T00:00:00Z',
     ...overrides,
@@ -32,6 +33,7 @@ function renderTab(
       onEditDescription={options.onEdit ?? jest.fn()}
       onAskAssistant={options.onAsk ?? jest.fn()}
     />,
+    { wrapper: WithTopics },
   );
 }
 
@@ -41,7 +43,7 @@ describe('GroupAboutTab description', () => {
     const { getByText } = await renderTab({ description: '' });
 
     // Assert
-    expect(getByText(/Viết vài dòng để người mới biết nhóm học gì/)).toBeTruthy();
+    expect(getByText(/Viết vài dòng để người mới biết Workspace học về chủ đề gì/)).toBeTruthy();
     expect(getByText('Thêm mô tả')).toBeTruthy();
   });
 
@@ -66,12 +68,13 @@ describe('GroupAboutTab description', () => {
     expect(queryByText('Chỉnh sửa')).toBeNull();
   });
 
-  it('should show what the group is about', async () => {
+  it('should name every topic in Vietnamese rather than by its stored code', async () => {
     // Arrange, Act
-    const { getByText } = await renderTab();
+    const { getByText, queryByText } = await renderTab();
 
     // Assert
-    expect(getByText('Cơ sở dữ liệu')).toBeTruthy();
+    ['Lập trình', 'Cơ sở dữ liệu', 'Mạng và hệ thống'].forEach((label) => expect(getByText(label)).toBeTruthy());
+    expect(queryByText('DATABASE')).toBeNull();
   });
 });
 
@@ -116,7 +119,7 @@ describe('GroupAboutTab facts', () => {
     const { getByText } = await renderTab({}, { onAsk });
 
     // Act
-    await fireEvent.press(getByText('Trợ lý AI của nhóm'));
+    await fireEvent.press(getByText('Trợ lý AI của Workspace'));
 
     // Assert
     expect(onAsk).toHaveBeenCalledTimes(1);

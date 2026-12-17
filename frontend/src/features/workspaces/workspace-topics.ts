@@ -87,3 +87,27 @@ export function visibleTopics(
   const wanted = new Set(topics);
   return (vocabulary ?? []).filter((option) => wanted.has(option.name)).slice(0, max);
 }
+
+/** A run of topics under one heading. */
+export interface TopicBand<T extends WorkspaceTopicOption> {
+  readonly group: string;
+  readonly groupLabel: string;
+  readonly topics: readonly T[];
+}
+
+/** Groups topics into bands, keeping the order the server sent them in. */
+export function toTopicBands<T extends WorkspaceTopicOption>(
+  options: readonly T[],
+): readonly TopicBand<T>[] {
+  const bands = new Map<string, T[]>();
+  for (const option of options) {
+    const band = bands.get(option.group);
+    if (band) band.push(option);
+    else bands.set(option.group, [option]);
+  }
+  return Array.from(bands, ([group, inBand]) => ({
+    group,
+    groupLabel: inBand[0]?.groupLabel ?? '',
+    topics: inBand,
+  }));
+}

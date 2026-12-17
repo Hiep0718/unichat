@@ -6,16 +6,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Icon } from '../../components/icon';
-import { PageHeader } from '../../components/page-header';
 import { fetchCallHistory } from '../calls/call-api';
 import type { CallHistoryEntryDto } from '../calls/call-api';
 import { useCall } from '../calls/call-provider';
 import { forgetGroupAvatar } from '../../components/avatar-image-cache';
 import { ContactPicker } from './components/contact-picker';
-import { ConversationList } from './components/conversation-list';
+import { ConversationSidebar } from './components/conversation-sidebar';
 import { GroupCreateModal } from './components/group-create-modal';
 import { GroupSettingsPanel } from './components/group-settings-panel';
 import { MessageThread } from './components/message-thread';
+import { useMessageHistory } from './use-message-history';
+import { useReconnectRefresh } from './use-reconnect-refresh';
 import { useWorkChatSocket } from './use-work-chat-socket';
 import {
   addGroupMember,
@@ -28,7 +29,6 @@ import {
 } from './group-api';
 import {
   fetchConversations,
-  fetchMessages,
   markConversationRead,
   openConversation,
   sendMessage,
@@ -43,7 +43,6 @@ export function WorkChatPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(
     searchParams.get('conversation'));
-  const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [calls, setCalls] = useState<readonly CallHistoryEntryDto[]>([]);
   const [showPicker, setShowPicker] = useState(false);
   const [showGroupForm, setShowGroupForm] = useState(false);
@@ -52,6 +51,8 @@ export function WorkChatPage() {
   // the reader who wants the width back.
   const [showSettings, setShowSettings] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const history = useMessageHistory(activeId, setError);
+  const { addNewest, refreshNewest, clear: clearHistory } = history;
 
   const active = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId) ?? null,
@@ -92,14 +93,23 @@ export function WorkChatPage() {
   }, []);
 
   // A pushed message belongs to the open thread or to another one; either way
-  // the list needs refreshing so its preview and unread badge stay true.
+  // the list needs refreshing so its preview and unread badge stay true. One
+  // for the open thread is being read as it arrives, so it is marked read
+  // first — otherwise the list showed an unread dot on the very conversation
+  // on screen.
   const onPushed = useCallback((message: DirectMessage) => {
-    setMessages((previous) =>
-      message.conversationId === activeId && !previous.some((m) => m.id === message.id)
-        ? [message, ...previous]
-        : previous);
-    void loadConversations();
-  }, [activeId, loadConversations]);
+    const isOpen = message.conversationId === activeId;
+    addNewest(message);
+    if (!isOpen) {
+      void loadConversations();
+      return;
+    }
+    markConversationRead(message.conversationId)
+      .catch(() => {
+        // Read receipts are supplementary; the list is refreshed regardless.
+      })
+      .finally(() => void loadConversations());
+  }, [activeId, addNewest, loadConversations]);
 
   /**
    * Someone else changed a conversation. The cached picture is dropped first:
@@ -113,19 +123,19 @@ export function WorkChatPage() {
 
   const connected = useWorkChatSocket(onPushed, onListChanged);
 
+  // Messages pushed while the socket was down never reached the page; reload
+  // the open thread and the list once it is back.
+  const catchUp = useCallback(() => {
+    void loadConversations();
+    refreshNewest();
+  }, [loadConversations, refreshNewest]);
+  useReconnectRefresh(connected, catchUp);
+
   useEffect(() => {
     if (!activeId) {
       return;
     }
-    fetchMessages(activeId)
-      .then(setMessages)
-      .catch(() => setError('Không tải được tin nhắn.'));
-
-    // Failures are swallowed: a thread without its call history is still a
-    // usable thread, and an error banner over the messages would overstate
-    // what was lost.
-    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
-
+    // The messages themselves are loaded by useMessageHistory.
     markConversationRead(activeId)
       .then(loadConversations)
       .catch(() => {
@@ -134,16 +144,19 @@ export function WorkChatPage() {
   }, [activeId, loadConversations]);
 
   // A call that just ended is history the thread should already be showing,
-  // so the list is re-read the moment the panel says it is over rather than
-  // on the next time the conversation is opened.
-  const callPhase = useCall()?.state.phase ?? 'idle';
+  // so the list is re-read once the server has recorded the end. Reading when
+  // the panel closes would be too early: the call would still look unanswered.
+  const recordedCalls = useCall()?.recordedCalls ?? 0;
 
   useEffect(() => {
-    if (callPhase !== 'ended' || !activeId) {
+    if (!activeId) {
       return;
     }
-    fetchCallHistory(activeId).then(setCalls).catch(() => undefined);
-  }, [callPhase, activeId]);
+    // Failures are swallowed: a thread without its call history is still a
+    // usable thread, and an error banner over the messages would overstate
+    // what was lost.
+    fetchCallHistory(activeId).then(setCalls).catch(() => setCalls([]));
+  }, [recordedCalls, activeId]);
 
   const handleSend = async (
     body: string,
@@ -154,7 +167,7 @@ export function WorkChatPage() {
       return;
     }
     const sent = await sendMessage(activeId, body, files, onProgress);
-    setMessages((previous) => [sent, ...previous]);
+    addNewest(sent);
     void loadConversations();
   };
 
@@ -206,7 +219,7 @@ export function WorkChatPage() {
     }
     await leaveGroup(activeId);
     selectConversation(null);
-    setMessages([]);
+    clearHistory();
     await loadConversations();
   };
 
@@ -215,36 +228,15 @@ export function WorkChatPage() {
 
   return (
     <div className="work-chat-page">
-      <PageHeader
-        title="Tin nhắn"
-        subtitle="Trò chuyện riêng hoặc theo nhóm với những người cùng nhóm học tập."
-        actions={<>
-          <button type="button" className="page-header__button page-header__button--secondary"
-            onClick={() => setShowGroupForm(true)}>
-            <Icon name="group_add" size={18} />
-            Tạo nhóm chat
-          </button>
-          <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
-            <Icon name="add_comment" size={18} />
-            Cuộc trò chuyện mới
-          </button>
-        </>}
-      />
       <div className={`work-chat ${settingsVisible ? 'work-chat--with-settings' : ''}`}>
-        <aside className="work-chat__sidebar">
-          {!connected && (
-            <p className="work-chat__offline" role="status">
-              <Icon name="cloud_off" size={14} />
-              Đang kết nối lại — tin nhắn vẫn gửi được.
-            </p>
-          )}
-
-          <ConversationList
-            conversations={conversations}
-            activeId={activeId}
-            onSelect={selectConversation}
-          />
-        </aside>
+        <ConversationSidebar
+          conversations={conversations}
+          activeId={activeId}
+          connected={connected}
+          onSelect={selectConversation}
+          onNewGroup={() => setShowGroupForm(true)}
+          onNewConversation={() => setShowPicker(true)}
+        />
 
         <section className="work-chat__main" aria-label="Khung hội thoại">
           {error && (
@@ -256,7 +248,10 @@ export function WorkChatPage() {
           {active ? (
             <MessageThread
               conversation={active}
-              messages={messages}
+              messages={history.messages}
+              hasOlder={history.hasOlder}
+              loadingOlder={history.loadingOlder}
+              onLoadOlder={history.loadOlder}
               calls={calls}
               onSend={handleSend}
               onToggleSettings={() => setShowSettings((open) => !open)}
@@ -266,6 +261,10 @@ export function WorkChatPage() {
             <div className="work-chat__empty">
               <Icon name="forum" size={40} />
               <p>Chọn một cuộc trò chuyện, hoặc bắt đầu cuộc mới.</p>
+              <button type="button" className="page-header__button" onClick={() => setShowPicker(true)}>
+                <Icon name="add_comment" size={18} />
+                Cuộc trò chuyện mới
+              </button>
             </div>
           )}
         </section>

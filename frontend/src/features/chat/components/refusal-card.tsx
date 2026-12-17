@@ -37,7 +37,7 @@ export const RefusalCard: React.FC<RefusalCardProps> = ({
         {isSystemFailure ? friendlyChatError({ code: refusalCode }).message : refusalReason ||
           (isClarify
             ? 'Câu hỏi chưa rõ ràng hoặc thiếu đối tượng so sánh. Vui lòng cung cấp thêm ngữ cảnh cụ thể.'
-            : knowledgeGap ? 'Tài liệu hiện có trong nhóm không chứa đủ thông tin để đưa ra câu trả lời có bằng chứng xác thực.'
+            : knowledgeGap ? 'Tài liệu hiện có trong Workspace không chứa đủ thông tin để đưa ra câu trả lời có bằng chứng xác thực.'
               : 'Chưa thể tạo câu trả lời đáng tin cậy. Vui lòng kiểm tra phạm vi câu hỏi hoặc thử lại.')}
       </div>
 
@@ -46,8 +46,8 @@ export const RefusalCard: React.FC<RefusalCardProps> = ({
           <div className="refusal-card__escalation-text">
             <span className="material-symbols-outlined refusal-card__escalation-icon">lightbulb</span>
             <span>
-              Thông tin này có thể chưa nằm trong tệp nào của nhóm. Hãy hỏi các thành
-              viên khác, hoặc bổ sung tệp còn thiếu vào nhóm.
+              Thông tin này có thể chưa nằm trong tệp nào của Workspace. Hãy hỏi các thành
+              viên khác, hoặc bổ sung tệp còn thiếu vào Workspace.
             </span>
           </div>
           <button

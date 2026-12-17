@@ -45,7 +45,7 @@ describe('DocumentUploadZone', () => {
     renderZone({ canEdit: false });
 
     // Assert
-    expect(screen.getByText(/chờ chủ nhóm duyệt/)).toBeTruthy();
+    expect(screen.getByText(/chờ chủ Workspace duyệt/)).toBeTruthy();
     expect(screen.queryByText(/chia nhỏ/)).toBeNull();
   });
 

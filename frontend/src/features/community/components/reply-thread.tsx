@@ -8,8 +8,9 @@
  */
 import { useMemo, useState } from 'react';
 
-import { isAssistantFallback } from '../comment-thread';
+import { countBelow, isAssistantFallback } from '../comment-thread';
 import { AssistantFallbackNote, ReplyNode } from './reply-node';
+import { ReplyEditForm } from './reply-edit-form';
 import { ReplyForm } from './reply-form';
 
 import type { RepliesByParent } from '../comment-thread';
@@ -23,6 +24,10 @@ interface ReplyThreadProps {
   readonly onAddReply: (body: string, parentId?: string) => Promise<void>;
   readonly replyLoading: boolean;
   readonly onAcceptReply?: ((replyId: string) => void) | undefined;
+  /** Saves new text for a comment the reader wrote; rejects to keep the editor open. */
+  readonly onEditReply?: ((replyId: string, body: string) => Promise<void>) | undefined;
+  /** Deletes a comment the reader is allowed to delete, with its replies. */
+  readonly onDeleteReply?: ((replyId: string) => void) | undefined;
   readonly acceptedReplyId?: string | null | undefined;
   readonly isPostAuthor?: boolean | undefined;
   /** Enables member suggestions in the nested reply form. */
@@ -40,6 +45,8 @@ export function ReplyThread({
   onAddReply,
   replyLoading,
   onAcceptReply,
+  onEditReply,
+  onDeleteReply,
   acceptedReplyId,
   isPostAuthor,
   workspaceId,
@@ -50,6 +57,7 @@ export function ReplyThread({
     [repliesByParent, reply.id],
   );
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (isAssistantFallback(reply)) {
     return <AssistantFallbackNote message={reply.body} />;
@@ -65,6 +73,20 @@ export function ReplyThread({
         isAccepted={isAccepted}
         onAccept={onAcceptReply ? () => onAcceptReply(reply.id) : undefined}
         onReply={() => setShowForm((open) => !open)}
+        onEdit={reply.canEdit && onEditReply ? () => setEditing(true) : undefined}
+        editor={editing && onEditReply ? (
+          <ReplyEditForm
+            initialBody={reply.body}
+            workspaceId={workspaceId}
+            onSave={async (body) => {
+              await onEditReply(reply.id, body);
+              setEditing(false);
+            }}
+            onCancel={() => setEditing(false)}
+          />
+        ) : undefined}
+        onDelete={reply.canDelete && onDeleteReply ? () => onDeleteReply(reply.id) : undefined}
+        replyCount={countBelow(repliesByParent, reply.id)}
         nested={depth > 0}
       />
       {showForm && (
@@ -93,6 +115,8 @@ export function ReplyThread({
               onAddReply={onAddReply}
               replyLoading={replyLoading}
               onAcceptReply={onAcceptReply}
+              onEditReply={onEditReply}
+              onDeleteReply={onDeleteReply}
               acceptedReplyId={acceptedReplyId}
               isPostAuthor={isPostAuthor}
               workspaceId={workspaceId}

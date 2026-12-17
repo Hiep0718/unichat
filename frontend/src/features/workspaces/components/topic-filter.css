@@ -1,0 +1,218 @@
+/* Topic filter — one row of chips and a panel with the topics that do not fit. */
+
+.topic-filter {
+  position: relative;
+}
+
+/* Until the icon font arrives an icon is its own name spelled out; boxed, it
+   takes the same room before and after. */
+.topic-filter .material-symbols-outlined {
+  flex: none;
+  width: 1em;
+  overflow: hidden;
+}
+
+/* The gap is also GAP in use-topic-row.ts, which works out what fits. */
+.topic-filter__row,
+.topic-filter__ghost-row {
+  display: flex;
+  gap: 8px;
+}
+
+.topic-filter__chip,
+.topic-filter__more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-body-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.topic-filter__chip:hover {
+  border-color: var(--muc);
+}
+
+/* Same weight as the rest: a bolder label is a wider chip, and choosing a
+   topic would then push its neighbours along the row. */
+.topic-filter__chip--active,
+.topic-filter__chip--active:hover {
+  border-color: var(--nhan);
+  background: var(--nhan);
+  color: var(--nhan-muc);
+}
+
+/* Only the chosen chip may give way, where the screen is too narrow for it
+   beside "Tất cả" and the button. */
+.topic-filter__row .topic-filter__chip--active:not(:first-child) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.topic-filter__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* How many groups a chip leads to. Shown because the filter only offers topics
+   that have something, so the number is the reason the chip is there. */
+.topic-filter__count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-sm);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.topic-filter__chip--active .topic-filter__count {
+  background: color-mix(in srgb, var(--nhan-muc) 22%, transparent);
+  color: var(--nhan-muc);
+}
+
+/* Without a border, so it reads as a control rather than as one more topic. */
+.topic-filter__more {
+  gap: 2px;
+  padding-right: 8px;
+  border-color: transparent;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+}
+
+.topic-filter__more:hover,
+.topic-filter__more[aria-expanded='true'] {
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface);
+}
+
+.topic-filter__chevron {
+  transition: transform var(--transition-fast);
+}
+
+.topic-filter__more[aria-expanded='true'] .topic-filter__chevron {
+  transform: rotate(180deg);
+}
+
+.topic-filter__chip:focus-visible,
+.topic-filter__more:focus-visible,
+.topic-filter__option:focus-visible {
+  outline: 2px solid var(--nhan);
+  outline-offset: 2px;
+}
+
+/* Laid out at full width but clipped to nothing, so it is measurable without
+   being seen or making the page scroll sideways. */
+.topic-filter__ghost {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.topic-filter__ghost-row {
+  width: max-content;
+}
+
+/* Over the cards rather than above them in the flow: opening it must not move
+   what the reader was looking at. */
+.topic-filter__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  max-height: min(60vh, 420px);
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-xl);
+}
+
+.topic-filter__band {
+  min-width: 0;
+}
+
+.topic-filter__band-title {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: var(--muc-mo);
+  font: var(--font-label-sm);
+  font-weight: 600;
+}
+
+.topic-filter__options {
+  display: flex;
+  flex-direction: column;
+}
+
+.topic-filter__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-surface);
+  font: var(--font-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic-filter__option:hover {
+  background: var(--color-surface-container-high);
+}
+
+.topic-filter__option .topic-filter__count {
+  margin-left: auto;
+}
+
+/* Clear of the bottom navigation bar when scrolled into view. */
+@media (max-width: 767px) {
+  .topic-filter__panel {
+    scroll-margin-bottom: 96px;
+  }
+}
+
+/* Spelled out, the button would leave the chosen topic no room for its name.
+   The words stay for screen readers. */
+@media (max-width: 380px) {
+  .topic-filter__more-count::before {
+    content: '+';
+  }
+
+  .topic-filter__more-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-filter__chip,
+  .topic-filter__more,
+  .topic-filter__chevron {
+    transition: none;
+  }
+}

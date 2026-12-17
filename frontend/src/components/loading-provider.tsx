@@ -32,7 +32,7 @@ export function LoadingProvider({ children }: LoadingProviderProps) {
         {children}
       </div>
       <LoadingScreenView
-        message={activeRequest?.message ?? 'Đang tải thông tin nhóm...'}
+        message={activeRequest?.message ?? 'Đang tải thông tin Workspace...'}
         brandTitle={activeRequest?.brandTitle ?? 'UniChat AI Platform'}
         fullScreen visible={Boolean(activeRequest)}
       />

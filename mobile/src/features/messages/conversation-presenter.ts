@@ -4,7 +4,7 @@
  * Tách khỏi component để quy tắc thời gian, xem trước và tìm kiếm được kiểm
  * thử mà không cần render.
  */
-import { formatClock } from './call-log';
+import { describeCall, formatClock } from './call-log';
 
 import type { ChatParticipant, Conversation } from './messages-api';
 
@@ -14,7 +14,7 @@ const DAY_MS = 86_400_000;
 /**
  * Thời gian gọn cho cột phải của một dòng: giờ nếu hôm nay, còn lại tương đối.
  *
- * @param iso thời điểm tin cuối
+ * @param iso thời điểm của tin hoặc cuộc gọi cuối
  * @param now thời điểm hiện tại, truyền vào để test cố định được
  */
 export function formatListTime(iso: string, now: number = Date.now()): string {
@@ -30,8 +30,14 @@ export function formatListTime(iso: string, now: number = Date.now()): string {
   return `${date.getDate()}/${date.getMonth() + 1}`;
 }
 
-/** Dòng xem trước dưới tên, hoặc lời nhắc khi chưa ai viết gì. */
+/** Lúc có hoạt động cuối: cuộc gọi nếu nó mới hơn mọi tin nhắn. */
+export function latestAt(conversation: Conversation): string | null {
+  return conversation.lastCall?.startedAt ?? conversation.lastMessageAt;
+}
+
+/** Dòng xem trước dưới tên: cuộc gọi hoặc tin cuối, hay lời nhắc khi chưa có gì. */
 export function previewOf(conversation: Conversation): string {
+  if (conversation.lastCall) return describeCall(conversation.lastCall);
   return conversation.lastMessage?.trim() || 'Chưa có tin nhắn';
 }
 

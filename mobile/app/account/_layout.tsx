@@ -21,8 +21,8 @@ export default function AccountLayout() {
       <Stack.Screen
         name="change-password"
         options={{
-          title: 'Đổi mật khẩu',
-          headerBackTitle: 'Tài khoản',
+          // Màn tự vẽ dải đầu chung như mọi màn con khác.
+          headerShown: false,
         }}
       />
     </Stack>

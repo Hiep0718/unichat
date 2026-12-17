@@ -42,7 +42,7 @@ describe('GroupRail', () => {
     renderRail();
 
     // Assert
-    expect(screen.getByText('Hỏi trợ lý của nhóm')).toBeTruthy();
+    expect(screen.getByText('Hỏi trợ lý của Workspace')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Bắt đầu hỏi/ })).toBeTruthy();
   });
 

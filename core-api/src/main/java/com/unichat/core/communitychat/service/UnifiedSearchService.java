@@ -100,7 +100,7 @@ public class UnifiedSearchService {
         return new SearchResults.PostHit(
                 post.getId(),
                 post.getWorkspaceId(),
-                names.getOrDefault(post.getWorkspaceId(), "Nhóm"),
+                names.getOrDefault(post.getWorkspaceId(), "Workspace"),
                 post.getTitle(),
                 snippetOf(post.getBody()),
                 post.getReplyCount(),
@@ -112,7 +112,7 @@ public class UnifiedSearchService {
         return new SearchResults.DocumentHit(
                 document.getId(),
                 document.getWorkspaceId(),
-                names.getOrDefault(document.getWorkspaceId(), "Nhóm"),
+                names.getOrDefault(document.getWorkspaceId(), "Workspace"),
                 document.getOriginalName(),
                 document.getMediaType(),
                 document.getByteSize(),

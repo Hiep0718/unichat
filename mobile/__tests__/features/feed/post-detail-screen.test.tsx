@@ -86,6 +86,18 @@ function renderDetail(params: Record<string, string> = { workspaceId: WS, postId
   );
 }
 
+describe('PostDetailScreen background', () => {
+  it('draws a coloured post on its background', async () => {
+    api.getDiscussion.mockResolvedValue({ ...DETAIL, body: 'Họp lúc 3 giờ', backgroundKey: 'ocean' });
+    api.fetchReplies.mockResolvedValue([]);
+
+    const screen = await renderDetail();
+
+    await waitFor(() => expect(screen.getByTestId('post-background').props.children).toBe('Họp lúc 3 giờ'));
+    expect(screen.getAllByText('Họp lúc 3 giờ')).toHaveLength(1);
+  });
+});
+
 describe('PostDetailScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();

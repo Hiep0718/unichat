@@ -70,10 +70,23 @@ export type CallAction =
   | { readonly type: 'server'; readonly event: CallEvent }
   /** We pressed answer. */
   | { readonly type: 'answered' }
+  /**
+   * The callee's side of the negotiation arrived, so they picked up. Said
+   * separately from the server's frame because that one can overtake the reply
+   * to placing the call, and is then about a call not on screen yet.
+   */
+  | { readonly type: 'picked-up' }
   /** The peer connection reported it is up. */
   | { readonly type: 'connected' }
   /** Mute toggled. */
   | { readonly type: 'muted'; readonly muted: boolean }
+  /**
+   * This browser ended the call, or gave up on it. The server tells only the
+   * other side, so waiting for a frame here would wait for good.
+   */
+  | { readonly type: 'finished'; readonly callId: string; readonly reason: CallEndReason }
+  /** Answered in another tab or on another device of the same person. */
+  | { readonly type: 'answered-elsewhere'; readonly callId: string }
   /** The ended banner was dismissed, or enough time passed. */
   | { readonly type: 'cleared' };
 
@@ -118,6 +131,9 @@ export function callReducer(state: CallState, action: CallAction): CallState {
     case 'answered':
       return state.phase === 'incoming' ? { ...state, phase: 'connecting' } : state;
 
+    case 'picked-up':
+      return state.phase === 'outgoing' ? { ...state, phase: 'connecting' } : state;
+
     case 'connected':
       // Only from connecting: a late "connected" from a torn-down peer
       // connection must not revive a call that has ended.
@@ -127,6 +143,15 @@ export function callReducer(state: CallState, action: CallAction): CallState {
 
     case 'muted':
       return { ...state, muted: action.muted };
+
+    case 'finished':
+      // Keeps connectedAt so the closing line can say how long it lasted.
+      return isBusy(state) && state.callId === action.callId
+        ? { ...state, phase: 'ended', endReason: action.reason }
+        : state;
+
+    case 'answered-elsewhere':
+      return state.phase === 'incoming' && state.callId === action.callId ? IDLE : state;
 
     case 'cleared':
       return state.phase === 'ended' ? IDLE : state;
@@ -140,8 +165,10 @@ function applyServerEvent(state: CallState, event: CallEvent): CallState {
   if (event.status === 'RINGING' && event.incoming) {
     // Being rung while already on a call cannot normally happen — the server
     // answers the second caller with BUSY — but a frame that slipped through
-    // must not replace a call in progress.
-    return state.phase === 'idle' ? fromEvent(event, 'incoming') : state;
+    // must not replace a call in progress. One that just ended is not in
+    // progress: somebody ringing straight back must not be lost behind the
+    // closing notice.
+    return isBusy(state) || state.callId === event.callId ? state : fromEvent(event, 'incoming');
   }
 
   if (state.callId !== event.callId) return state;

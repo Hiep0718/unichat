@@ -1,4 +1,4 @@
-import { FEED_PAGE_SIZE, MAX_REPLY_LENGTH, feedApi, feedQueryFor, mentionsAi } from '../../../src/features/feed/feed-api';
+import { FEED_PAGE_SIZE, MAX_POST_BODY, MAX_POST_TITLE, MAX_REPLY_LENGTH, feedApi, feedQueryFor, mentionsAi } from '../../../src/features/feed/feed-api';
 import { fetchJson } from '../../../src/lib/api-client';
 
 jest.mock('../../../src/lib/api-client', () => ({ fetchJson: jest.fn() }));
@@ -69,6 +69,38 @@ describe('feedApi', () => {
       method: 'POST',
       body: JSON.stringify({ body: 'đồng ý', parentReplyId: REPLY }),
     });
+  });
+
+  it('creates a post with a trimmed title and body', async () => {
+    await feedApi.createPost(WS, { title: '  Hỏi về SOLID ', body: ' Giúp mình với\n', label: 'QUESTION' });
+
+    expect(request).toHaveBeenCalledWith(`/workspaces/${WS}/discussions`, {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Hỏi về SOLID', body: 'Giúp mình với', label: 'QUESTION', backgroundKey: null }),
+    });
+  });
+
+  it('sends the background of a short post, and refuses one the server would', async () => {
+    const post = { title: 'a', body: 'b', label: 'DISCUSSION' as const };
+
+    await feedApi.createPost(WS, { ...post, backgroundKey: 'ocean' });
+
+    expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toMatchObject({ backgroundKey: 'ocean' });
+    expect(() => feedApi.createPost(WS, { ...post, backgroundKey: 'neon' as never })).toThrow();
+    expect(() => feedApi.createPost(WS, { ...post, body: 'a'.repeat(281), backgroundKey: 'ocean' })).toThrow('280 ký tự');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a post the server would refuse, before it leaves the device', () => {
+    const post = { title: 'a', body: 'b', label: 'DISCUSSION' as const };
+
+    expect(() => feedApi.createPost('../admin', post)).toThrow('không hợp lệ');
+    expect(() => feedApi.createPost(WS, { ...post, title: '  ' })).toThrow('Tiêu đề là bắt buộc');
+    expect(() => feedApi.createPost(WS, { ...post, title: 'a'.repeat(MAX_POST_TITLE + 1) })).toThrow('Tiêu đề tối đa');
+    expect(() => feedApi.createPost(WS, { ...post, body: ' ' })).toThrow('Nội dung là bắt buộc');
+    expect(() => feedApi.createPost(WS, { ...post, body: 'a'.repeat(MAX_POST_BODY + 1) })).toThrow('Nội dung tối đa');
+    expect(() => feedApi.createPost(WS, { ...post, label: 'NOTE' as never })).toThrow();
+    expect(request).not.toHaveBeenCalled();
   });
 
   it('accepts and clears an answer', async () => {

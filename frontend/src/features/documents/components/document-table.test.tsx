@@ -34,11 +34,11 @@ afterEach(() => {
  * The list lives in the React Query cache, so the component needs a client.
  * One per render keeps a test's rows out of the next test's cache.
  */
-function renderTable(canEdit: boolean) {
+function renderTable(canEdit: boolean, canDelete = canEdit) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <DocumentTable workspaceId="workspace-1" canEdit={canEdit} />
+      <DocumentTable workspaceId="workspace-1" canEdit={canEdit} canDelete={canDelete} />
     </QueryClientProvider>
   );
 }
@@ -125,6 +125,19 @@ describe('DocumentTable', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
   });
+
+    it('offers an editor no delete, since only the owner may remove a file', async () => {
+      // Arrange: an editor uploads and approves, but the server refuses their delete.
+      vi.mocked(fetchWorkspaceDocuments).mockResolvedValue(duplicateNamePage);
+
+      // Act
+      renderTable(true, false);
+
+      // Assert
+      expect(await screen.findAllByText('tai-lieu.pdf')).not.toHaveLength(0);
+      expect(screen.queryByRole('button', DELETE_BUTTON)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Đồng bộ lại/ })).toBeInTheDocument();
+    });
 
     it('opens the in-app confirmation and cancels without calling delete', async () => {
       vi.mocked(fetchWorkspaceDocuments).mockResolvedValue(duplicateNamePage);

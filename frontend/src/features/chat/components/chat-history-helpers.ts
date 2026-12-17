@@ -1,18 +1,10 @@
+import { normalizeSearchText } from '../../../lib/search-text';
+
 import type { ConversationItem } from '../../history/conversation-api';
 
 export interface ConversationGroup {
   readonly label: string;
   readonly items: readonly ConversationItem[];
-}
-
-function normalizeSearchText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'd')
-    .toLowerCase()
-    .trim();
 }
 
 /** Filters workspace conversations by Vietnamese accent-insensitive title match. */

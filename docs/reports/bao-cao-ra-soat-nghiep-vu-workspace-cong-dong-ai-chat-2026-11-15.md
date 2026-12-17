@@ -2,6 +2,7 @@
 
 - Ngày rà soát: 15/11/2026. Cập nhật cùng ngày: thêm phần **cuộc gọi 1-1 và gọi nhóm**, **mô tả từng cột của mọi bảng dữ liệu**, và **bảng "service nào làm gì, nhận gì, trả gì"** cho từng module.
 - Nhánh: `feat/knowledge-gap-escalation` (commit `494b980`)
+- **Cập nhật 22/11/2026:** đã đối chiếu lại từng mục với mã ở commit `7ef386b`. Mục nào đã sửa được đánh dấu ✅ ngay trong bảng, kèm commit sửa; mục sửa một phần đánh dấu 🟡. Tổng hợp ở [mục 0.3](#03-trạng-thái-sửa-lỗi-cập-nhật-22112026). Phần mô tả mã trong các mục 2–6 vẫn là mã lúc rà soát, trừ chỗ có ghi chú "Cập nhật".
 - Phạm vi: Core API (Spring Boot), Web frontend (React), phần liên quan của AI Service (FastAPI) và migration PostgreSQL.
 - Ứng dụng mobile dùng chung các endpoint này nên các lỗi phía backend cũng ảnh hưởng mobile; báo cáo không rà riêng mã mobile (trừ phần cuộc gọi, nơi mobile khác hẳn web).
 - Phương pháp: đọc mã nguồn controller → service → repository → migration, đối chiếu với lời gọi API phía frontend. Danh sách cột của các bảng được đối chiếu với cấu trúc thật của cơ sở dữ liệu dùng chung (chỉ đọc `information_schema`, không đọc dữ liệu người dùng). Báo cáo chỉ dựa trên đọc mã, **chưa chạy thử nghiệp vụ**. Mục nào ghi "cần kiểm chứng" là suy luận có cơ sở nhưng chưa được xác nhận bằng test.
@@ -39,14 +40,14 @@ Quy ước mức độ:
 
 | Tính năng | Đã làm | Trạng thái thực tế |
 |---|---|---|
-| Tạo, sửa, xóa, khám phá, tham gia nhóm | Đầy đủ CRUD, 3 mức hiển thị, chủ đề, ảnh bìa, thống kê thẻ | Chạy được. Có lỗ hổng: link mời vượt rào chế độ Riêng tư; xóa nhóm mới chỉ đổi trạng thái |
-| Quản lý thành viên, link mời | Mời qua email, đổi vai trò, gỡ, link mời có hạn và giới hạn lượt | Tab "Thành viên" **báo lỗi 403** với người không phải chủ nhóm. Thành viên không có cách tự rời nhóm |
+| Tạo, sửa, xóa, khám phá, tham gia nhóm | Đầy đủ CRUD, 3 mức hiển thị, chủ đề, ảnh bìa, thống kê thẻ | Chạy được. Có lỗ hổng: link mời vượt rào chế độ Riêng tư; xóa nhóm mới chỉ đổi trạng thái. *Cập nhật 22/11: lỗ hổng link mời ✅ đã sửa (W1); xóa nhóm vẫn chưa (W3)* |
+| Quản lý thành viên, link mời | Mời qua email, đổi vai trò, gỡ, link mời có hạn và giới hạn lượt | Tab "Thành viên" **báo lỗi 403** với người không phải chủ nhóm. Thành viên không có cách tự rời nhóm. *Cập nhật 22/11: tab Thành viên ✅ đã sửa trên web (W2); vẫn chưa tự rời nhóm được (W4)* |
 | Bài viết, bình luận, ghim, sửa/xóa, chấp nhận câu trả lời | Đầy đủ | Chạy được. Bài đã xóa vẫn đọc và bình luận được qua API |
 | Cảm xúc (7 loại kiểu Facebook) | Có | **Không kiểm tra quyền**: ai đăng nhập cũng thả cảm xúc được vào bài của nhóm riêng tư. Đổi từ loại này sang loại khác có khả năng lỗi (cần kiểm chứng) |
 | Nhắc tên `@thành viên` và thông báo | Có gợi ý tên, có lưu thông báo | **Thông báo nhắc tên không lưu được** vì vi phạm ràng buộc CHECK trong DB |
 | Bảng tin tổng hợp, tìm kiếm, gợi ý bài trùng | Có | Chạy được. Bài của nhóm đã xóa vẫn hiện trong bảng tin |
-| **@AI trong bình luận** | Có luồng đầy đủ: sự kiện, gọi AI, lưu câu trả lời kèm trích dẫn, frontend chờ câu trả lời | **Hỏng hoàn toàn.** AI Service luôn từ chối token, nên lần nào trợ lý cũng trả lời "Trợ lý chưa trả lời được lúc này" |
-| Tóm tắt tệp đính kèm bằng AI | Có | **Hỏng** cùng nguyên nhân với @AI |
+| **@AI trong bình luận** | Có luồng đầy đủ: sự kiện, gọi AI, lưu câu trả lời kèm trích dẫn, frontend chờ câu trả lời | **Hỏng hoàn toàn.** AI Service luôn từ chối token, nên lần nào trợ lý cũng trả lời "Trợ lý chưa trả lời được lúc này". *Cập nhật 19/11: ✅ đã sửa, @AI chạy qua chat operation (A1–A4, ADR-0007)* |
+| Tóm tắt tệp đính kèm bằng AI | Có | **Hỏng** cùng nguyên nhân với @AI. *Cập nhật 19/11: ✅ đã sửa; giờ chạy khi thành viên bấm "Tóm tắt bằng AI", không tự chạy nữa (ADR-0008)* |
 | Work Chat 1-1, nhóm chat, tệp đính kèm, realtime | Có | Chạy được. Web **chỉ hiện 20 tin mới nhất** của mỗi cuộc trò chuyện, không tải được tin cũ hơn |
 | **Gọi thoại 1-1** (WebRTC) | Có trên web: đổ chuông, nhận, từ chối, cúp máy, lịch sử cuộc gọi trong khung chat | Chạy được với điều kiện mạng thông thường. **Cuộc gọi có thể treo ở trạng thái "đang gọi" mãi** nếu cả hai bên mất kết nối, khiến cả hai không gọi được ai nữa. Mobile chỉ xem lịch sử, chưa gọi được. Chưa có TURN server nên mạng 4G/NAT chặt dễ gọi không thông |
 | Gọi video | Cột `media` có giá trị `VIDEO` | **Chưa làm.** Frontend luôn gọi với `AUDIO`, chỉ xin quyền micro |
@@ -54,15 +55,50 @@ Quy ước mức độ:
 
 ### 0.2. Năm vấn đề cần sửa trước
 
-1. **@AI và tóm tắt tệp đính kèm không bao giờ chạy được** ([mục 4.5](#45-những-chỗ-chưa-ổn)). Client gọi AI dùng token kiểu cũ mà AI Service đã từ chối, và request còn thiếu các trường chính sách bắt buộc.
+1. ✅ *(đã sửa 19/11, `d44a33e`, `c76644b`)* **@AI và tóm tắt tệp đính kèm không bao giờ chạy được** ([mục 4.5](#45-những-chỗ-chưa-ổn)). Client gọi AI dùng token kiểu cũ mà AI Service đã từ chối, và request còn thiếu các trường chính sách bắt buộc.
 2. **Thả cảm xúc không kiểm tra quyền** ([mục 3.6](#36-những-chỗ-chưa-ổn)). Biết ID bài viết là thả cảm xúc và xem số đếm được, dù không thuộc nhóm.
 3. **Thông báo nhắc tên không lưu được** ([mục 3.6](#36-những-chỗ-chưa-ổn)). Mã ghi loại `MENTION`, nhưng ràng buộc CHECK của bảng `notifications` chỉ chấp nhận `COMMUNITY_MENTION`.
-4. **Link mời đưa được người vào nhóm Riêng tư** ([mục 2.7](#27-những-chỗ-chưa-ổn)), phá vỡ cam kết "chỉ mình tôi".
-5. **Tab Thành viên lỗi với người không phải chủ nhóm**, và **xóa nhóm chưa có tác dụng thật** ([mục 2.7](#27-những-chỗ-chưa-ổn)).
+4. ✅ *(đã sửa 22/11, `978a7fa`)* **Link mời đưa được người vào nhóm Riêng tư** ([mục 2.7](#27-những-chỗ-chưa-ổn)), phá vỡ cam kết "chỉ mình tôi".
+5. 🟡 *(tab Thành viên đã sửa 22/11, `3439769`, `b045ede`; xóa nhóm vẫn chưa)* **Tab Thành viên lỗi với người không phải chủ nhóm**, và **xóa nhóm chưa có tác dụng thật** ([mục 2.7](#27-những-chỗ-chưa-ổn)).
 
 Cả ba lỗi 1–3 đều lọt qua kiểm thử vì các test hiện có chỉ là unit test, mock hết repository và HTTP client. Không có integration test với PostgreSQL thật cho các endpoint này, nên ràng buộc DB, thứ tự flush của Hibernate và hợp đồng token với AI Service đều không được thử (xem [mục 7](#7-vấn-đề-xuyên-suốt-nhiều-module)).
 
 Ngoài năm vấn đề trên, phần cuộc gọi có một lỗi mức **Cao**: cuộc gọi đã nhận máy mà cả hai bên cùng mất kết nối sẽ nằm mãi ở trạng thái `ACTIVE`, và hệ thống sẽ coi cả hai người là "đang bận" vĩnh viễn ([mục 6.7, lỗi K1](#67-những-chỗ-chưa-ổn)).
+
+### 0.3. Trạng thái sửa lỗi (cập nhật 22/11/2026)
+
+Đối chiếu từng mục trong báo cáo với mã ở commit `7ef386b`. Chỉ ghi các mục đã có thay đổi; mọi mục không có trong bảng này **vẫn còn nguyên** như lúc rà soát.
+
+| Mục | Mức | Trạng thái | Sửa ở đâu | Ghi chú |
+|---|---|---|---|---|
+| A1 | Nghiêm trọng | ✅ **Đã sửa** (19/11) | `d44a33e`, `c76644b` | @AI chạy như một chat operation của người bình luận, dùng token ràng buộc request ([ADR-0007](../adr/0007-community-ai-mention-through-chat-operation.md)). Tóm tắt tệp đính kèm chạy khi thành viên bấm nút ([ADR-0008](../adr/0008-attachment-summary-on-request.md)). `AiRetrievalClient` đã bị xóa |
+| A2 | Nghiêm trọng | ✅ **Đã sửa** (19/11) | `d44a33e` | `ChatOperationRunner` gửi đủ `cloudAllowed`, `operationId`, `permissionVersion`, `sources` |
+| A3 | Cao | ✅ **Đã sửa** (19/11) | `d44a33e` | Chat operation kiểm tra `cloud_allowed`, áp giới hạn tần suất và admission như Trợ lý AI |
+| A4 | Cao | ✅ **Đã sửa** (19/11) | `d44a33e` | Checkpoint của chat operation so lại `fingerprint` nguồn sau khi AI trả lời; `AiReplyWriter` kiểm tra lại bài chưa xóa, bình luận hỏi còn, người hỏi còn là thành viên rồi mới lưu |
+| A6 | Trung bình | ✅ **Đã sửa** (19/11) | `d44a33e` | Một quy tắc nhận diện `@AI` cho server (`AiMentions`), web và mobile; `x@ai.edu.vn`, `@aiden` không gọi trợ lý |
+| A7 | Trung bình | 🟡 **Sửa một phần** (19/11) | `d44a33e` | Web và mobile chờ tới 240 giây, khớp hạn của server. **Còn:** vẫn hỏi lại bằng polling và tải lại toàn bộ bình luận mỗi lần; tải lại trang vẫn mất trạng thái "đang trả lời" |
+| W1 | Cao | ✅ **Đã sửa** (22/11) | `978a7fa` | `accept()`/`preview()` trả 404 như link chết khi nhóm PRIVATE; hạ xuống PRIVATE (chủ nhóm hoặc admin) thu hồi mọi link còn dùng được (`revokeRedeemable`) |
+| W2 | Cao | ✅ **Đã sửa** (22/11) | `3439769`, `b045ede` | `GET /workspaces/{id}/members/directory` cho mọi thành viên, không trả email; web dùng khi không phải OWNER. App mobile cũng dùng từ 23/11 (đợt 2) |
+| S1 | Nghiêm trọng | ✅ **Đã sửa** (22/11) | đợt 1 | `ReactionService.requireReachable`: tìm bài từ `targetId` (hoặc bài cha của bình luận), bài phải còn và người gọi phải là thành viên ACTIVE; ngược lại 404 cùng một thông báo |
+| S2 | Cao | ✅ **Đã sửa** (22/11) | đợt 1 | Migration `V50__allow_mention_notifications.sql` thêm `MENTION` vào CHECK. Đã xác nhận trên DB dùng chung: trước đó bảng không có thông báo nhắc tên nào. Thêm `NotificationTypeConstraintTest` so loại thông báo code ghi với CHECK mới nhất. **Áp dụng lên DB khi core-api khởi động lần tới** |
+| S3 | Cao | ✅ **Đã sửa** (22/11) | đợt 1 | Đổi loại cảm xúc ngay trên dòng cũ (`Reaction.changeType`), không xóa rồi chèn |
+| S11 | Thấp | 🟡 **Sửa một phần** (22/11) | đợt 1 | Thông điệp lỗi của bài viết, bình luận, cảm xúc, lưu bài, thông báo đã sang tiếng Việt. **Còn:** giới hạn độ dài `body`, kiểm tra `label`, `parentReplyId` |
+| C6 | Trung bình | ✅ **Đã sửa** (22/11) | đợt 1 | `useReconnectRefresh`: khi kết nối realtime trở lại thì tải lại tin của cuộc đang mở và danh sách |
+| C7 | Thấp | ✅ **Đã sửa** (22/11) | đợt 1 | Tin đến thuộc cuộc đang mở được đánh dấu đã đọc ngay. **Còn:** mỗi tin đến vẫn gọi lại `GET /conversations` |
+| A5 | Trung bình | 🟡 **Sửa một phần** (22/11) | đợt 1 | Ô soạn bài không còn ghi "@AI để hỏi trợ lý" mà chỉ sang bình luận. **Còn:** cho @AI chạy trong bài viết (nếu muốn) |
+| C1 | Cao | ✅ **Đã sửa** (23/11) | đợt 2 | Hook `useMessageHistory` tải từng trang (cỡ 20, gửi `size` rõ ràng), gộp theo id; nút "Xem tin cũ hơn" ở đầu luồng. Kết nối lại thì gộp trang mới nhất, không mất các trang cũ đã tải |
+| S14 | Thấp | ✅ **Đã sửa** (23/11) | đợt 2 | `lib/upload-with-progress.ts` dùng chung cho upload tệp bài viết, tài liệu và tệp Work Chat: theo `getApiBaseUrl()`, gặp 401 thì làm mới token và gửi lại một lần. Xem tệp đính kèm đi qua `fetchAuthorized` |
+| W4 | Trung bình | ✅ **Đã sửa** (23/11) | đợt 2 | `DELETE /workspaces/{id}/members/me`; mục "Rời nhóm" trong menu "…" của trang nhóm, có hỏi xác nhận. Chủ sở hữu (`owner_id`) nhận 409. **Còn:** app mobile chưa có nút rời nhóm |
+| W3 | Cao | 🟡 **Sửa một phần** (23/11) | đợt 3 | Hai truy vấn thành viên mọi module dùng để phân quyền (`findByWorkspaceIdAndUserIdAndStatus`, `findByUserIdAndStatus`) chỉ tính nhóm `ACTIVE`, nên nhóm đã xóa biến khỏi Bảng tin, tìm kiếm, danh bạ chat, hồ sơ, và không mở, đăng, bình luận được nữa; `GET /workspaces/{id}` trả 404 cho nhóm PUBLIC đã xóa. **Còn:** dọn tài liệu, vector, tệp; khôi phục |
+| K1 | Cao | ✅ **Đã sửa** (23/11) | đợt 3 | `AbandonedCallSweeper`: cuộc gọi `ACTIVE` có một bên mất hết kết nối quá 30 giây (`unichat.calls.offline-grace-seconds`) được kết thúc `FAILED` và báo cả hai bên. `PresenceTracker` ghi thời điểm mất kết nối cuối. Chỉ đúng khi chạy một instance Core API (giống C5/K4) |
+| A7 | Trung bình | 🟡 **Sửa thêm** (23/11) | đợt 3 | Tải lại trang thì luồng bình luận tự nhận ra câu hỏi @AI chưa có trả lời còn trong hạn 240 giây và chờ tiếp. **Còn:** vẫn polling, chưa đẩy qua WebSocket |
+| S7 | Trung bình | ⏸️ **Để sau** (23/11) | — | Người dùng quyết định hoãn. Ba hệ quả: gõ `@an` nhắc **cả** `an@gmail.com` lẫn `an@hust.edu.vn`; gợi ý nhắc tên và danh sách "ai đã đọc" lộ phần đầu email; gợi ý chỉ lọc theo phần đầu email, không theo tên hiển thị. Sẽ lộ rõ hơn sau khi V50 (sửa S2) được áp, vì thông báo nhắc tên bắt đầu thật sự được gửi. Hai hướng: (1) thêm cột `username` duy nhất, cần migration **ghi dữ liệu** sinh username cho tài khoản hiện có (agent đề xuất); (2) nhắc theo userId, đổi cách hiển thị nội dung ở web và mobile |
+| Mục 7.1 | | 🟡 **Sửa một phần** (22/11) | `1be82e1`, `b045ede` | Đã có E2E Playwright cho tạo link mời (`invite-link.spec.ts`) và tab Thành viên của người xem (`member-directory.spec.ts`). **Còn:** chưa có integration test Testcontainers; chưa có E2E chấp nhận link mời và đăng bài + @AI |
+
+**Vẫn còn, cần chú ý nhất (cập nhật sau đợt 1):**
+
+- **Nghiêm trọng:** không còn mục nào.
+- **Cao:** không còn mục nào chưa đụng tới; W3 mới sửa phần người dùng thấy (dọn dữ liệu còn lại).
 
 ---
 
@@ -231,6 +267,7 @@ Danh sách bảng, nhóm theo module. Bấm vào tên module để tới phần 
 Mỗi module có một bảng liệt kê từng hàm service với các cột:
 
 - **Hàm**: tên phương thức Java trong service.
+- **Chức năng**: một câu ngắn nói hàm đó làm gì, để đọc lướt mà không cần xem các cột còn lại. Bảng **Danh sách API** của mỗi module cũng có cột này cho từng endpoint.
 - **Input (nhận gì)**: tham số. `callerId`/`userId` luôn lấy từ JWT, không phải do người dùng nhập.
 - **Output (trả gì)**: kiểu trả về, thường là một DTO Response. `void` nghĩa là không trả dữ liệu (HTTP 204 hoặc 200 rỗng).
 - **Đọc / ghi bảng**: bảng nào bị đọc (R) hoặc ghi (W). Giúp biết một thao tác chạm tới dữ liệu nào.
@@ -345,46 +382,48 @@ Khóa chính là cặp `(workspace_id, topic)`. Tối đa 3 chủ đề mỗi nh
 
 **`WorkspaceService`**: vòng đời nhóm, danh sách, khám phá, tham gia.
 
-| Hàm | Input (nhận gì) | Output (trả gì) | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `getWorkspaces` | `userId`, trang (`page`, `size`) | Trang `WorkspaceResponse` | R: `workspaces`, `workspace_members`, thống kê | |
-| `createWorkspace` | `ownerId`, `CreateWorkspaceRequest {name, description, visibility, cloudAllowed, topics}` | `WorkspaceResponse` của nhóm mới | W: `workspaces`, `workspace_members` (dòng OWNER), `workspace_topics` | 400 dữ liệu sai; 409 trùng `Idempotency-Key` khác nội dung |
-| `getWorkspace` | `userId`, `workspaceId` | `WorkspaceResponse` (có `userRole`, là `null` nếu chưa tham gia nhóm PUBLIC) | R: `workspaces`, `workspace_members` | 404 nếu không có quyền xem |
-| `updateWorkspace` | `userId`, `workspaceId`, `UpdateWorkspaceRequest {name?, description?, visibility?, cloudAllowed?, topics?, expectedVersion}` | `WorkspaceResponse` sau khi sửa | W: `workspaces`, `workspace_topics` | 403 VIEWER; 403 không phải OWNER mà đổi mức/cloud; 409 sai `expectedVersion`; 400 về PRIVATE khi còn người khác |
-| `deleteWorkspace` | `userId`, `workspaceId` | Không trả gì | W: `workspaces.status = DELETING` | 403 không phải OWNER |
-| `getPublicWorkspaces` | `userId`, `search`, `topic`, trang | Trang `WorkspaceResponse` | R: `workspaces`, `workspace_topics` | |
-| `getDiscoverableTopics` | `userId` | Danh sách `{topic, label, icon, count}` chỉ gồm chủ đề có nhóm | R: `workspace_topics`, `workspaces` | |
-| `joinPublicWorkspace` | `userId`, `workspaceId` | `WorkspaceResponse` | W: `workspace_members` (VIEWER), `workspaces.permission_version` | 400 nhóm không PUBLIC; 409 đã là thành viên |
-| `setVisibilityAsAdmin` | `workspaceId`, `visibility` | `WorkspaceResponse` | W: `workspaces` | Dùng ở trang quản trị |
+| Hàm | Chức năng | Input (nhận gì) | Output (trả gì) | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `getWorkspaces` | Liệt kê các nhóm người dùng đang tham gia, kèm số liệu thống kê của từng nhóm. | `userId`, trang (`page`, `size`) | Trang `WorkspaceResponse` | R: `workspaces`, `workspace_members`, thống kê | |
+| `createWorkspace` | Tạo nhóm mới, đặt người tạo làm OWNER và lưu chủ đề. | `ownerId`, `CreateWorkspaceRequest {name, description, visibility, cloudAllowed, topics}` | `WorkspaceResponse` của nhóm mới | W: `workspaces`, `workspace_members` (dòng OWNER), `workspace_topics` | 400 dữ liệu sai; 409 trùng `Idempotency-Key` khác nội dung |
+| `getWorkspace` | Lấy thông tin một nhóm cùng vai trò của người đang xem. | `userId`, `workspaceId` | `WorkspaceResponse` (có `userRole`, là `null` nếu chưa tham gia nhóm PUBLIC) | R: `workspaces`, `workspace_members` | 404 nếu không có quyền xem |
+| `updateWorkspace` | Sửa tên, mô tả, mức hiển thị, quyền cloud AI hoặc chủ đề của nhóm. | `userId`, `workspaceId`, `UpdateWorkspaceRequest {name?, description?, visibility?, cloudAllowed?, topics?, expectedVersion}` | `WorkspaceResponse` sau khi sửa | W: `workspaces`, `workspace_topics` | 403 VIEWER; 403 không phải OWNER mà đổi mức/cloud; 409 sai `expectedVersion`; 400 về PRIVATE khi còn người khác |
+| `deleteWorkspace` | Đánh dấu nhóm là đang xóa (`DELETING`). | `userId`, `workspaceId` | Không trả gì | W: `workspaces.status = DELETING` | 403 không phải OWNER |
+| `getPublicWorkspaces` | Tìm các nhóm công khai cho trang Khám phá. | `userId`, `search`, `topic`, trang | Trang `WorkspaceResponse` | R: `workspaces`, `workspace_topics` | |
+| `getDiscoverableTopics` | Liệt kê các chủ đề đang có nhóm công khai, kèm số nhóm. | `userId` | Danh sách `{topic, label, icon, count}` chỉ gồm chủ đề có nhóm | R: `workspace_topics`, `workspaces` | |
+| `joinPublicWorkspace` | Cho người dùng tự vào một nhóm công khai với vai trò VIEWER. | `userId`, `workspaceId` | `WorkspaceResponse` | W: `workspace_members` (VIEWER), `workspaces.permission_version` | 400 nhóm không PUBLIC; 409 đã là thành viên |
+| `setVisibilityAsAdmin` | Cho quản trị viên hệ thống đổi mức hiển thị của một nhóm. | `workspaceId`, `visibility` | `WorkspaceResponse` | W: `workspaces` | Dùng ở trang quản trị |
 
 `WorkspaceResponse` gồm: `id, ownerId, name, description, visibility, cloudAllowed, documentCount, memberCount, recentPostCount, postCount, faces[], topics[], hasCover, version, createdAt, updatedAt, userRole`. Các số đếm và `faces` do **`WorkspaceStatsLoader`** tính bằng 6 truy vấn cho cả trang.
 
 **`WorkspaceMemberService`**: quản lý thành viên (chỉ OWNER).
 
-| Hàm | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `getMembers` | `currentUserId`, `workspaceId` | Danh sách `WorkspaceMemberResponse {userId, email, displayName, hasAvatar, avatarColor, role, status, invitedById}` | R: `workspace_members`, `users` | 403 không phải OWNER (lỗi W2) |
-| `addMember` | `currentUserId`, `workspaceId`, `{email, role}` | `WorkspaceMemberResponse` | W: `workspace_members`, `permission_version` | 404 email chưa đăng ký; 409 đã là thành viên; 400 nhóm PRIVATE |
-| `updateMemberRole` | `currentUserId`, `workspaceId`, `targetUserId`, `{role}` | `WorkspaceMemberResponse` | W: `workspace_members.role`, `permission_version` | 400 hạ vai trò chủ nhóm gốc |
-| `removeMember` | `currentUserId`, `workspaceId`, `targetUserId` | Không trả gì | W: `workspace_members.status = REVOKED`, `permission_version` | 400 gỡ chủ nhóm gốc |
+> **Cập nhật 22/11:** thêm `getDirectory(currentUserId, workspaceId)`: danh bạ chỉ đọc cho mọi thành viên ACTIVE, trả `WorkspaceMemberDirectoryEntry {userId, displayName, hasAvatar, avatarColor, role}`, không có email; người ngoài nhóm nhận 404 (sửa W2).
+
+| Hàm | Chức năng | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `getMembers` | Liệt kê thành viên của nhóm. | `currentUserId`, `workspaceId` | Danh sách `WorkspaceMemberResponse {userId, email, displayName, hasAvatar, avatarColor, role, status, invitedById}` | R: `workspace_members`, `users` | 403 không phải OWNER. Thành viên khác đọc `getDirectory` (W2, đã sửa) |
+| `addMember` | Thêm một người đã có tài khoản vào nhóm qua email. | `currentUserId`, `workspaceId`, `{email, role}` | `WorkspaceMemberResponse` | W: `workspace_members`, `permission_version` | 404 email chưa đăng ký; 409 đã là thành viên; 400 nhóm PRIVATE |
+| `updateMemberRole` | Đổi vai trò của một thành viên. | `currentUserId`, `workspaceId`, `targetUserId`, `{role}` | `WorkspaceMemberResponse` | W: `workspace_members.role`, `permission_version` | 400 hạ vai trò chủ nhóm gốc |
+| `removeMember` | Gỡ một thành viên khỏi nhóm (xóa mềm). | `currentUserId`, `workspaceId`, `targetUserId` | Không trả gì | W: `workspace_members.status = REVOKED`, `permission_version` | 400 gỡ chủ nhóm gốc |
 
 **`WorkspaceInviteService`**: link mời.
 
-| Hàm | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `create` | `callerId`, `workspaceId`, `{role, expiresInDays, maxUses}` | `InviteResponse {id, token, role, createdAt, expiresAt, maxUses, usedCount, active}`. **`token` chỉ có ở lần tạo** | W: `workspace_invites` | 403 không phải OWNER; 400 nhóm PRIVATE hoặc role OWNER |
-| `list` | `callerId`, `workspaceId` | Danh sách `InviteResponse` (không có token) | R: `workspace_invites` | 403 |
-| `revoke` | `callerId`, `workspaceId`, `inviteId` | Không trả gì | W: `revoked_at` | 404 |
-| `preview` | `token` (không cần đăng nhập) | `InvitePreview {workspaceId, workspaceName, invitedByName, role}` | R: `workspace_invites`, `workspaces`, `users` | 404 cho mọi trường hợp link không dùng được |
-| `accept` | `callerId`, `token` | `InvitePreview` | W: `workspace_members`, `used_count`, `permission_version` | 404 link hỏng; 409 đã là thành viên |
+| Hàm | Chức năng | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `create` | Tạo link mời mới với vai trò, hạn dùng và số lượt. | `callerId`, `workspaceId`, `{role, expiresInDays, maxUses}` | `InviteResponse {id, token, role, createdAt, expiresAt, maxUses, usedCount, active}`. **`token` chỉ có ở lần tạo** | W: `workspace_invites` | 403 không phải OWNER; 400 nhóm PRIVATE hoặc role OWNER |
+| `list` | Liệt kê các link mời của nhóm. | `callerId`, `workspaceId` | Danh sách `InviteResponse` (không có token) | R: `workspace_invites` | 403 |
+| `revoke` | Thu hồi một link mời ngay lập tức. | `callerId`, `workspaceId`, `inviteId` | Không trả gì | W: `revoked_at` | 404 |
+| `preview` | Cho người cầm link xem trước tên nhóm và người mời, không cần đăng nhập. | `token` (không cần đăng nhập) | `InvitePreview {workspaceId, workspaceName, invitedByName, role}` | R: `workspace_invites`, `workspaces`, `users` | 404 cho mọi trường hợp link không dùng được |
+| `accept` | Cho người đã đăng nhập vào nhóm bằng link mời. | `callerId`, `token` | `InvitePreview` | W: `workspace_members`, `used_count`, `permission_version` | 404 link hỏng; 409 đã là thành viên |
 
 **`WorkspaceCoverService`**: ảnh bìa.
 
-| Hàm | Input | Output | Đọc / ghi | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `upload` | `userId`, `workspaceId`, tệp ảnh (multipart) | Không trả gì | W: kho tệp, `cover_storage_key` | 403 VIEWER; 400 sai định dạng hoặc quá 5 MB |
-| `remove` | `userId`, `workspaceId` | Không trả gì | W: `cover_storage_key = NULL` | 403 |
-| `read` | `userId`, `workspaceId` | Byte ảnh JPEG | R: kho tệp | 404 không có quyền xem hoặc chưa có ảnh |
+| Hàm | Chức năng | Input | Output | Đọc / ghi | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `upload` | Tải lên hoặc thay ảnh bìa của nhóm. | `userId`, `workspaceId`, tệp ảnh (multipart) | Không trả gì | W: kho tệp, `cover_storage_key` | 403 VIEWER; 400 sai định dạng hoặc quá 5 MB |
+| `remove` | Gỡ ảnh bìa, quay về ảnh tự chọn theo chủ đề. | `userId`, `workspaceId` | Không trả gì | W: `cover_storage_key = NULL` | 403 |
+| `read` | Trả ảnh bìa cho người được xem nhóm. | `userId`, `workspaceId` | Byte ảnh JPEG | R: kho tệp | 404 không có quyền xem hoặc chưa có ảnh |
 
 **`WorkspaceVisibilityPolicy`** không có API riêng. Đây là "bộ luật" được các service trên gọi: `requireCanAddMember` (nhóm PRIVATE thì không thêm người), `requireCanChangeTo` (không về PRIVATE khi còn người khác).
 
@@ -392,24 +431,25 @@ Khóa chính là cặp `(workspace_id, topic)`. Tối đa 3 chủ đề mỗi nh
 
 Controller: [WorkspaceController.java](../../core-api/src/main/java/com/unichat/core/workspace/api/WorkspaceController.java), [WorkspaceMemberController.java](../../core-api/src/main/java/com/unichat/core/workspace/api/WorkspaceMemberController.java), [WorkspaceInviteController.java](../../core-api/src/main/java/com/unichat/core/workspace/api/WorkspaceInviteController.java)
 
-| Method & đường dẫn (`/api/v1`) | Service xử lý | Ai được gọi |
-|---|---|---|
-| `GET /workspaces?page&size` | `WorkspaceService.getWorkspaces` | Đăng nhập |
-| `POST /workspaces` (header `Idempotency-Key` tùy chọn) | `createWorkspace` | Đăng nhập |
-| `GET /workspaces/{id}` | `getWorkspace` | PUBLIC: ai cũng xem; còn lại: thành viên |
-| `PATCH /workspaces/{id}` (bắt buộc `expectedVersion`) | `updateWorkspace` | OWNER, EDITOR (riêng mức hiển thị và cloud: chỉ OWNER) |
-| `DELETE /workspaces/{id}` | `deleteWorkspace` | OWNER |
-| `GET /workspaces/explore?search&topic&page&size` | `getPublicWorkspaces` | Đăng nhập |
-| `GET /workspaces/topics` | trả enum, cache 5 phút | Đăng nhập |
-| `GET /workspaces/explore/topics` | `getDiscoverableTopics` | Đăng nhập |
-| `POST /workspaces/{id}/join` | `joinPublicWorkspace` | Đăng nhập, nhóm phải PUBLIC |
-| `PUT / DELETE / GET /workspaces/{id}/cover` | `WorkspaceCoverService` | Ghi: OWNER, EDITOR. Đọc: ai xem được nhóm |
-| `GET / POST /workspaces/{id}/members` | `WorkspaceMemberService.getMembers / addMember` | **Chỉ OWNER** |
-| `PATCH / DELETE /workspaces/{id}/members/{userId}` | `updateMemberRole / removeMember` | Chỉ OWNER |
-| `POST / GET /workspaces/{id}/invites` | `WorkspaceInviteService.create / list` | Chỉ OWNER |
-| `DELETE /workspaces/{id}/invites/{inviteId}` | `revoke` | Chỉ OWNER |
-| `GET /invites/{token}` | `preview` | **Không cần đăng nhập** |
-| `POST /invites/{token}/accept` | `accept` | Đăng nhập |
+| Method & đường dẫn (`/api/v1`) | Chức năng | Service xử lý | Ai được gọi |
+|---| --- |---|---|
+| `GET /workspaces?page&size` | Danh sách nhóm của tôi. | `WorkspaceService.getWorkspaces` | Đăng nhập |
+| `POST /workspaces` (header `Idempotency-Key` tùy chọn) | Tạo nhóm. | `createWorkspace` | Đăng nhập |
+| `GET /workspaces/{id}` | Xem chi tiết một nhóm. | `getWorkspace` | PUBLIC: ai cũng xem; còn lại: thành viên |
+| `PATCH /workspaces/{id}` (bắt buộc `expectedVersion`) | Sửa thông tin nhóm. | `updateWorkspace` | OWNER, EDITOR (riêng mức hiển thị và cloud: chỉ OWNER) |
+| `DELETE /workspaces/{id}` | Xóa nhóm. | `deleteWorkspace` | OWNER |
+| `GET /workspaces/explore?search&topic&page&size` | Tìm nhóm công khai (trang Khám phá). | `getPublicWorkspaces` | Đăng nhập |
+| `GET /workspaces/topics` | Lấy toàn bộ danh sách chủ đề để chọn. | trả enum, cache 5 phút | Đăng nhập |
+| `GET /workspaces/explore/topics` | Lấy các chủ đề đang có nhóm công khai. | `getDiscoverableTopics` | Đăng nhập |
+| `POST /workspaces/{id}/join` | Tham gia một nhóm công khai. | `joinPublicWorkspace` | Đăng nhập, nhóm phải PUBLIC |
+| `PUT / DELETE / GET /workspaces/{id}/cover` | Tải lên, gỡ hoặc xem ảnh bìa. | `WorkspaceCoverService` | Ghi: OWNER, EDITOR. Đọc: ai xem được nhóm |
+| `GET / POST /workspaces/{id}/members` | Xem danh sách hoặc thêm thành viên. | `WorkspaceMemberService.getMembers / addMember` | **Chỉ OWNER** |
+| `GET /workspaces/{id}/members/directory` *(thêm 22/11)* | Danh bạ chỉ đọc: tên, avatar, vai trò, không có email. | `getDirectory` | Mọi thành viên ACTIVE |
+| `PATCH / DELETE /workspaces/{id}/members/{userId}` | Đổi vai trò hoặc gỡ một thành viên. | `updateMemberRole / removeMember` | Chỉ OWNER |
+| `POST / GET /workspaces/{id}/invites` | Tạo hoặc liệt kê link mời. | `WorkspaceInviteService.create / list` | Chỉ OWNER |
+| `DELETE /workspaces/{id}/invites/{inviteId}` | Thu hồi một link mời. | `revoke` | Chỉ OWNER |
+| `GET /invites/{token}` | Xem trước lời mời trước khi đăng nhập. | `preview` | **Không cần đăng nhập** |
+| `POST /invites/{token}/accept` | Chấp nhận lời mời và vào nhóm. | `accept` | Đăng nhập |
 
 ### 2.4. Luồng hoạt động chi tiết
 
@@ -450,17 +490,17 @@ Frontend: [member-panel.tsx](../../frontend/src/features/members/components/memb
 
 | Thao tác | Luồng backend |
 |---|---|
-| Xem danh sách | `validateOwnerAccess` (phải là OWNER) → lấy thành viên ACTIVE → nạp `users` một lần → trả email, tên, avatar |
+| Xem danh sách | `validateOwnerAccess` (phải là OWNER) → lấy thành viên ACTIVE → nạp `users` một lần → trả email, tên, avatar. *Cập nhật 22/11: người không phải OWNER đọc `GET /members/directory` (`useMemberDirectory`), không còn bị 403* |
 | Mời qua email | OWNER → nhóm không PRIVATE → tìm user theo email (không có thì 404) → đã ACTIVE thì 409 → lưu thành viên với vai trò được chọn → tăng `permission_version` |
 | Đổi vai trò | OWNER → không được hạ vai trò của chủ nhóm gốc (`owner_id`) → lưu → tăng `permission_version` |
 | Gỡ thành viên | OWNER → không được gỡ chủ nhóm gốc → đổi `status = REVOKED` → tăng `permission_version` |
 
 #### g) Link mời
 
-1. Chủ nhóm mở [invite-panel.tsx](../../frontend/src/features/workspaces/components/invite-panel.tsx) → `createInvite()` trong [invite-api.ts](../../frontend/src/features/workspaces/invite-api.ts) → `POST /workspaces/{id}/invites` với `{role, expiresInDays (1–30), maxUses (1–200)}`.
+1. Chủ nhóm mở [invite-panel.tsx](../../frontend/src/features/workspaces/components/invite-panel.tsx) *(cập nhật 22/11: giờ tạo ở tab "Qua link" của modal "Mời thành viên", [invite-link-creator.tsx](../../frontend/src/features/workspaces/components/invite-link-creator.tsx); Cài đặt chỉ còn danh sách và thu hồi)* → `createInvite()` trong [invite-api.ts](../../frontend/src/features/workspaces/invite-api.ts) → `POST /workspaces/{id}/invites` với `{role, expiresInDays (1–30), maxUses (1–200)}`.
 2. Service kiểm tra: là OWNER, nhóm không PRIVATE, `role` không phải OWNER. Sau đó sinh token ngẫu nhiên 32 byte (base64url) và chỉ lưu **SHA-256 của token**. Token gốc trả về **đúng một lần**.
 3. Người nhận mở `/invite/:token` (route công khai trong [app-router.tsx](../../frontend/src/app/app-router.tsx)). Trang gọi `GET /invites/{token}`, không cần đăng nhập, để xem tên nhóm, người mời và vai trò. Response có `Cache-Control: no-store`. Link không tồn tại, hết hạn, hết lượt hay đã thu hồi đều trả cùng một lỗi 404, để người lạ không phân biệt được.
-4. Đăng nhập xong bấm chấp nhận → `POST /invites/{token}/accept`. Service tạo thành viên với vai trò của link, `used_count++`, tăng `permission_version`. Lượt dùng chỉ được tính ở bước này, không tính ở bước xem trước, để bot xem trước link của ứng dụng chat không "tiêu" mất lượt mời.
+4. Đăng nhập xong bấm chấp nhận → `POST /invites/{token}/accept`. *(Cập nhật 22/11: bước này và bước 3 kiểm tra lại nhóm không PRIVATE, nếu PRIVATE thì trả 404 như link chết; hạ nhóm xuống PRIVATE thu hồi mọi link còn dùng được.)* Service tạo thành viên với vai trò của link, `used_count++`, tăng `permission_version`. Lượt dùng chỉ được tính ở bước này, không tính ở bước xem trước, để bot xem trước link của ứng dụng chat không "tiêu" mất lượt mời.
 
 #### h) Ảnh bìa
 
@@ -485,10 +525,10 @@ Frontend: [member-panel.tsx](../../frontend/src/features/members/components/memb
 
 | # | Mức | Vấn đề | Chi tiết và cách tái hiện |
 |---|---|---|---|
-| W1 | **Cao** | **Link mời đưa được người vào nhóm PRIVATE** | `accept()` ([WorkspaceInviteService.java:175](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceInviteService.java#L175)) không gọi lại `requireCanAddMember`, và khi đổi sang PRIVATE thì link cũ không bị thu hồi. Tái hiện: tạo nhóm SHARED → tạo link mời 200 lượt → đổi sang PRIVATE (được phép vì chưa ai vào) → người khác dùng link → họ thành thành viên của nhóm "Chỉ mình tôi". **Sửa:** kiểm tra mức hiển thị trong `accept()`, và thu hồi mọi link còn hiệu lực khi chuyển sang PRIVATE |
-| W2 | **Cao** | **Tab "Thành viên" lỗi với EDITOR và VIEWER** | `MemberPanel` gọi `useMembers()` cho mọi người ([member-panel.tsx:45](../../frontend/src/features/members/components/member-panel.tsx#L45)), nhưng `GET /members` chỉ cho OWNER ([WorkspaceMemberService.java:50](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceMemberService.java#L50)). Kết quả: người không phải chủ nhóm mở tab sẽ thấy dòng đỏ "Chỉ chủ sở hữu mới có quyền quản lý thành viên" và danh sách trống, dù tab vẫn hiện số thành viên. **Sửa:** tách endpoint "danh bạ nhóm" chỉ đọc cho mọi thành viên (tên, avatar, vai trò, không có email), còn OWNER dùng endpoint quản lý như hiện tại |
-| W3 | **Cao** | **Xóa nhóm chưa có tác dụng thật** | Chỉ đổi sang `DELETING` ([WorkspaceService.java:182](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceService.java#L182)). Các nơi khác không kiểm tra trạng thái nhóm: bảng tin (`FeedService.resolveWorkspaceIds`) vẫn hiện bài của nhóm đã xóa; `DiscussionService` vẫn cho đăng bài, bình luận; danh bạ Work Chat (`ContactDirectory`) vẫn coi đó là nhóm chung; `GET /workspaces/{id}` với nhóm PUBLIC vẫn trả về. Ngoài ra không có khôi phục, không dọn tài liệu, vector, tệp. **Sửa:** viết một hàm kiểm tra dùng chung `requireActiveMember` (có lọc `workspace.status = ACTIVE`) cho mọi module; thêm job dọn dẹp chạy qua RabbitMQ |
-| W4 | **Trung bình** | **Thành viên không thể tự rời nhóm** | `removeMember` chỉ cho OWNER; frontend không có nút "Rời nhóm". Người đã vào nhóm PUBLIC chỉ có cách nhờ chủ nhóm gỡ |
+| W1 | **Cao** | **Link mời đưa được người vào nhóm PRIVATE** <br>✅ *đã sửa 22/11 (`978a7fa`)* | `accept()` ([WorkspaceInviteService.java:175](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceInviteService.java#L175)) không gọi lại `requireCanAddMember`, và khi đổi sang PRIVATE thì link cũ không bị thu hồi. Tái hiện: tạo nhóm SHARED → tạo link mời 200 lượt → đổi sang PRIVATE (được phép vì chưa ai vào) → người khác dùng link → họ thành thành viên của nhóm "Chỉ mình tôi". **Sửa:** kiểm tra mức hiển thị trong `accept()`, và thu hồi mọi link còn hiệu lực khi chuyển sang PRIVATE |
+| W2 | **Cao** | **Tab "Thành viên" lỗi với EDITOR và VIEWER** <br>✅ *đã sửa 22/11 (`3439769`, `b045ede`); mobile sửa 23/11, đợt 2* | `MemberPanel` gọi `useMembers()` cho mọi người ([member-panel.tsx:45](../../frontend/src/features/members/components/member-panel.tsx#L45)), nhưng `GET /members` chỉ cho OWNER ([WorkspaceMemberService.java:50](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceMemberService.java#L50)). Kết quả: người không phải chủ nhóm mở tab sẽ thấy dòng đỏ "Chỉ chủ sở hữu mới có quyền quản lý thành viên" và danh sách trống, dù tab vẫn hiện số thành viên. **Sửa:** tách endpoint "danh bạ nhóm" chỉ đọc cho mọi thành viên (tên, avatar, vai trò, không có email), còn OWNER dùng endpoint quản lý như hiện tại |
+| W3 | **Cao** | **Xóa nhóm chưa có tác dụng thật** <br>🟡 *23/11, đợt 3: nhóm đã xóa không còn hiện ở đâu và không thao tác được; chưa dọn dữ liệu, chưa khôi phục được* | Chỉ đổi sang `DELETING` ([WorkspaceService.java:182](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceService.java#L182)). Các nơi khác không kiểm tra trạng thái nhóm: bảng tin (`FeedService.resolveWorkspaceIds`) vẫn hiện bài của nhóm đã xóa; `DiscussionService` vẫn cho đăng bài, bình luận; danh bạ Work Chat (`ContactDirectory`) vẫn coi đó là nhóm chung; `GET /workspaces/{id}` với nhóm PUBLIC vẫn trả về. Ngoài ra không có khôi phục, không dọn tài liệu, vector, tệp. **Sửa:** viết một hàm kiểm tra dùng chung `requireActiveMember` (có lọc `workspace.status = ACTIVE`) cho mọi module; thêm job dọn dẹp chạy qua RabbitMQ |
+| W4 | **Trung bình** | **Thành viên không thể tự rời nhóm** <br>✅ *đã sửa 23/11, đợt 2 (web; mobile chưa có nút)* | `removeMember` chỉ cho OWNER; frontend không có nút "Rời nhóm". Người đã vào nhóm PUBLIC chỉ có cách nhờ chủ nhóm gỡ |
 | W5 | **Trung bình** | **Nhiều OWNER nhưng `owner_id` không đổi; quyền không nhất quán** | `updateMemberRole` cho phép nâng người khác lên OWNER, và `addMember` qua email cũng nhận `role = OWNER`, trong khi link mời thì cấm OWNER. Một "đồng chủ sở hữu" như vậy **xóa được cả nhóm** (vì `deleteWorkspace` kiểm tra vai trò chứ không kiểm tra `owner_id`), nhưng không bị hạ được và không bàn giao được nhóm. **Sửa:** có chức năng "chuyển quyền sở hữu" riêng (đổi `owner_id` và hạ chủ cũ), cấm gán OWNER qua email |
 | W6 | **Trung bình** | Đua lượt dùng link mời | `WorkspaceInvite` không có `@Version` hay khóa dòng; `recordUse()` là `usedCount++` trong bộ nhớ. Nhiều người bấm chấp nhận cùng lúc có thể vượt `max_uses`. Hai request chấp nhận đồng thời của cùng một người sẽ đụng khóa chính và trả 500 thay vì 409 |
 | W7 | **Thấp** | Người bị gỡ tự vào lại nhóm PUBLIC ngay được | Không có danh sách chặn. Có thể chấp nhận được, nhưng nên ghi rõ thành quyết định nghiệp vụ |
@@ -606,41 +646,41 @@ UNIQUE `(user_id, target_type, target_id)`: mỗi người chỉ có **một** c
 
 **`DiscussionService`**: bài viết và bình luận. Mọi hàm nhận `workspaceId` và `userId`, bắt đầu bằng `verifyMembership` (phải là thành viên ACTIVE, nếu không thì 403).
 
-| Hàm | Input (ngoài `workspaceId`, `userId`) | Output | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `listDiscussions` | `label?`, `sort` (NEW/HOT/TOP), `q?`, trang | Trang `DiscussionResponse` | R: `discussions`, `users`, `reactions`, `post_attachments`, `discussion_replies` | 403 |
-| `getDiscussion` | `discussionId` | `DiscussionResponse` | R: như trên; W: `view_count + 1` | 404 bài không có hoặc đã xóa |
-| `createDiscussion` | `{title, body, label?, backgroundKey?}` | `DiscussionResponse` | W: `discussions`; phát `MentionEvent` | 403 VIEWER đăng ANNOUNCEMENT; 400 nền màu với bài dài |
-| `updateDiscussion` | `discussionId`, `{title, body, backgroundKey}` | `DiscussionResponse` | W: `discussions`, `edited_at`; phát lại `MentionEvent` (lỗi S6) | 403 không phải tác giả |
-| `deleteDiscussion` | `discussionId` | Không trả gì | W: `status = DELETED` | 403 không phải tác giả hay OWNER/EDITOR |
-| `setPinned` | `discussionId`, `pinned` | `DiscussionResponse` | W: `pinned` | 403 VIEWER |
-| `getReplies` | `discussionId` | Danh sách `ReplyResponse`, cũ trước | R: `discussion_replies`, `users`, `reactions` | |
-| `addReply` | `discussionId`, `{body, parentReplyId?}` | `ReplyResponse` | W: `discussion_replies`, `discussions.reply_count`; phát `NewReplyEvent`, `MentionEvent`, có `@ai` thì phát `AiMentionEvent` | 400 bài CLOSED/ARCHIVED |
-| `acceptReply` / `clearAcceptedReply` | `discussionId`, `replyId` | `DiscussionResponse` | W: `accepted_reply_id` | 403 không phải tác giả bài |
-| `listMentionableMembers` | (không) | Danh sách `{userId, handle}` | R: `workspace_members`, `users` | |
+| Hàm | Chức năng | Input (ngoài `workspaceId`, `userId`) | Output | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `listDiscussions` | Liệt kê bài trong nhóm, lọc theo nhãn, sắp xếp và tìm kiếm. | `label?`, `sort` (NEW/HOT/TOP), `q?`, trang | Trang `DiscussionResponse` | R: `discussions`, `users`, `reactions`, `post_attachments`, `discussion_replies` | 403 |
+| `getDiscussion` | Xem một bài viết và tăng lượt xem. | `discussionId` | `DiscussionResponse` | R: như trên; W: `view_count + 1` | 404 bài không có hoặc đã xóa |
+| `createDiscussion` | Đăng bài mới và báo cho những người được nhắc tên. | `{title, body, label?, backgroundKey?}` | `DiscussionResponse` | W: `discussions`; phát `MentionEvent` | 403 VIEWER đăng ANNOUNCEMENT; 400 nền màu với bài dài |
+| `updateDiscussion` | Sửa tiêu đề, nội dung hoặc nền của bài. | `discussionId`, `{title, body, backgroundKey}` | `DiscussionResponse` | W: `discussions`, `edited_at`; phát lại `MentionEvent` (lỗi S6) | 403 không phải tác giả |
+| `deleteDiscussion` | Xóa mềm một bài viết. | `discussionId` | Không trả gì | W: `status = DELETED` | 403 không phải tác giả hay OWNER/EDITOR |
+| `setPinned` | Ghim hoặc bỏ ghim bài. | `discussionId`, `pinned` | `DiscussionResponse` | W: `pinned` | 403 VIEWER |
+| `getReplies` | Lấy toàn bộ bình luận của bài. | `discussionId` | Danh sách `ReplyResponse`, cũ trước | R: `discussion_replies`, `users`, `reactions` | |
+| `addReply` | Thêm bình luận, rồi phát sự kiện cho thông báo, nhắc tên và @AI. | `discussionId`, `{body, parentReplyId?}` | `ReplyResponse` | W: `discussion_replies`, `discussions.reply_count`; phát `NewReplyEvent`, `MentionEvent`, có `@ai` thì phát `AiMentionEvent` | 400 bài CLOSED/ARCHIVED |
+| `acceptReply` / `clearAcceptedReply` | Chọn hoặc bỏ chọn một bình luận làm lời giải. | `discussionId`, `replyId` | `DiscussionResponse` | W: `accepted_reply_id` | 403 không phải tác giả bài |
+| `listMentionableMembers` | Liệt kê thành viên có thể nhắc tên khi soạn. | (không) | Danh sách `{userId, handle}` | R: `workspace_members`, `users` | |
 
 `DiscussionResponse` gồm: `id, workspaceId, workspaceName, authorId, authorName, authorAvatar, title, body, label, pinned, status, viewCount, replyCount, voteScore, createdAt, updatedAt, editedAt, backgroundKey, acceptedReplyId, attachments[], reactions, hasAiAnswer`.
 `ReplyResponse` gồm: `id, discussionId, authorId, authorName, authorAvatar` (luôn `null`, giữ cho client cũ), `authorHasAvatar` (tác giả đã tải ảnh chưa), `authorAvatarColor` (màu tác giả chọn, hoặc `null`), `body, parentReplyId, isAiAnswer, createdAt, voteScore, reactions, citations[]`.
 
 **Các service còn lại của mạng xã hội:**
 
-| Service.hàm | Input | Output | Đọc / ghi bảng | Ghi chú |
-|---|---|---|---|---|
-| `FeedService.getFeed` | `userId`, `sort` (HOT/NEW/TOP/UNANSWERED/MINE), `scope` (JOINED/SAVED), `q?`, `range?`, trang | Trang `FeedPostResponse {id, workspaceId, workspaceName, author…, title, body, label, voteScore, replyCount, reactions, backgroundKey, acceptedReplyId, isBookmarked, createdAt, attachments[]}` | R: `workspace_members`, `discussions`, `reactions`, `bookmarks`, `users`, `post_attachments` | Chỉ đọc nhóm người gọi đang tham gia |
-| `FeedService.getStats` | `userId` | `{totalPosts, unansweredCount}` | R: `discussions` | |
-| `ReactionService.toggleReaction` | `userId`, `{targetType, targetId, reactionType}` | `ReactionSummary {counts (mỗi loại bao nhiêu), total, myReaction}` | W: `reactions`, `vote_score` của bài/bình luận | **Không kiểm tra quyền** (lỗi S1) |
-| `ReactionService.summariseAll` | `targetType`, danh sách `targetIds`, `userId` | Map `id → ReactionSummary` | R: `reactions` | Dùng nội bộ để nạp theo lô |
-| `BookmarkService.toggle` | `userId`, `discussionId` | `true` nếu vừa lưu, `false` nếu vừa bỏ lưu | W: `bookmarks` | Không kiểm tra thành viên (lỗi S10) |
-| `PostAttachmentService.attach` | `workspaceId`, `discussionId`, `userId`, tệp | `PostAttachmentResponse {id, kind, originalName, mediaType, byteSize, documentId, aiSummary, summaryState}` | W: kho tệp, `post_attachments`; với tài liệu: `documents` + job RabbitMQ | 403 không phải tác giả; 400 quá 20 MiB, quá 10 tệp, sai định dạng |
-| `PostAttachmentService.remove` | …, `attachmentId` | Không trả gì | W: xóa dòng `post_attachments` (không xóa tệp, lỗi S8) | |
-| `PostAttachmentService.read` | …, `attachmentId` | `{bytes, mediaType, fileName}` | R: kho tệp | |
-| `PostReadService.markRead` | `workspaceId`, `discussionId`, `userId` | Không trả gì | W: `post_reads` (nếu chưa có) | |
-| `PostReadService.summarise` | như trên | `PostReadSummary {readCount, memberCount, hasRead, readers[], notYetRead[]}`. Danh sách tên chỉ có với OWNER/EDITOR và nhóm ≤ 40 người | R: `post_reads`, `workspace_members`, `users` | |
-| `MentionResolver.resolve` | `workspaceId`, đoạn văn bản, người cần loại trừ | Danh sách `userId` được nhắc (tối đa 20) | R: `workspace_members`, `users` | Handle lấy từ email (lỗi S7) |
-| `NotificationEventListener` | Nghe `NewReplyEvent`, `MentionEvent` | Không trả; tạo dòng thông báo | W: `notifications` | Chạy `@Async`, không đợi commit (lỗi S9) |
-| `NotificationService` | `userId` (+ `limit` hoặc `notificationId`) | `getRecentNotifications` → danh sách `NotificationResponse {id, type, workspaceId, payload, isRead, createdAt}`; `getUnreadCount` → số; `markAsRead`, `markAllAsRead` → không trả | R/W: `notifications` | |
-| `UnifiedSearchService.search` | `userId`, `q`, `limit` | `SearchResults` gồm bài viết và tài liệu khớp | R: `discussions`, `documents` | |
-| `ComposeSuggestionService.suggest` | `workspaceId`, `userId`, `q` (≥ 5 ký tự) | Tối đa 5 `ComposeSuggestion` (bài cũ giống nội dung đang gõ) | R: `discussions` | Không gọi AI |
+| Service.hàm | Chức năng | Input | Output | Đọc / ghi bảng | Ghi chú |
+|---| --- |---|---|---|---|
+| `FeedService.getFeed` | Bảng tin gom bài từ mọi nhóm đã tham gia hoặc các bài đã lưu. | `userId`, `sort` (HOT/NEW/TOP/UNANSWERED/MINE), `scope` (JOINED/SAVED), `q?`, `range?`, trang | Trang `FeedPostResponse {id, workspaceId, workspaceName, author…, title, body, label, voteScore, replyCount, reactions, backgroundKey, acceptedReplyId, isBookmarked, createdAt, attachments[]}` | R: `workspace_members`, `discussions`, `reactions`, `bookmarks`, `users`, `post_attachments` | Chỉ đọc nhóm người gọi đang tham gia |
+| `FeedService.getStats` | Đếm tổng số bài và số câu hỏi chưa có lời giải. | `userId` | `{totalPosts, unansweredCount}` | R: `discussions` | |
+| `ReactionService.toggleReaction` | Thả, đổi hoặc bỏ cảm xúc trên bài hay bình luận. | `userId`, `{targetType, targetId, reactionType}` | `ReactionSummary {counts (mỗi loại bao nhiêu), total, myReaction}` | W: `reactions`, `vote_score` của bài/bình luận | **Không kiểm tra quyền** (lỗi S1) |
+| `ReactionService.summariseAll` | Đếm cảm xúc cho nhiều bài hay bình luận trong một lần. | `targetType`, danh sách `targetIds`, `userId` | Map `id → ReactionSummary` | R: `reactions` | Dùng nội bộ để nạp theo lô |
+| `BookmarkService.toggle` | Lưu hoặc bỏ lưu một bài. | `userId`, `discussionId` | `true` nếu vừa lưu, `false` nếu vừa bỏ lưu | W: `bookmarks` | Không kiểm tra thành viên (lỗi S10) |
+| `PostAttachmentService.attach` | Đính kèm ảnh hoặc tài liệu vào bài; tài liệu được đưa vào thư viện nhóm. | `workspaceId`, `discussionId`, `userId`, tệp | `PostAttachmentResponse {id, kind, originalName, mediaType, byteSize, documentId, aiSummary, summaryState}` | W: kho tệp, `post_attachments`; với tài liệu: `documents` + job RabbitMQ | 403 không phải tác giả; 400 quá 20 MiB, quá 10 tệp, sai định dạng |
+| `PostAttachmentService.remove` | Gỡ một tệp đính kèm khỏi bài. | …, `attachmentId` | Không trả gì | W: xóa dòng `post_attachments` (không xóa tệp, lỗi S8) | |
+| `PostAttachmentService.read` | Trả nội dung một tệp đính kèm. | …, `attachmentId` | `{bytes, mediaType, fileName}` | R: kho tệp | |
+| `PostReadService.markRead` | Ghi nhận người dùng đã đọc một bài Thông báo. | `workspaceId`, `discussionId`, `userId` | Không trả gì | W: `post_reads` (nếu chưa có) | |
+| `PostReadService.summarise` | Thống kê ai đã đọc, ai chưa đọc bài Thông báo. | như trên | `PostReadSummary {readCount, memberCount, hasRead, readers[], notYetRead[]}`. Danh sách tên chỉ có với OWNER/EDITOR và nhóm ≤ 40 người | R: `post_reads`, `workspace_members`, `users` | |
+| `MentionResolver.resolve` | Tìm các thành viên được nhắc tên trong một đoạn văn bản. | `workspaceId`, đoạn văn bản, người cần loại trừ | Danh sách `userId` được nhắc (tối đa 20) | R: `workspace_members`, `users` | Handle lấy từ email (lỗi S7) |
+| `NotificationEventListener` | Tạo thông báo khi có bình luận mới hoặc khi ai đó bị nhắc tên. | Nghe `NewReplyEvent`, `MentionEvent` | Không trả; tạo dòng thông báo | W: `notifications` | Chạy `@Async`, không đợi commit (lỗi S9) |
+| `NotificationService` | Đọc, đếm và đánh dấu đã đọc thông báo trên chuông. | `userId` (+ `limit` hoặc `notificationId`) | `getRecentNotifications` → danh sách `NotificationResponse {id, type, workspaceId, payload, isRead, createdAt}`; `getUnreadCount` → số; `markAsRead`, `markAllAsRead` → không trả | R/W: `notifications` | |
+| `UnifiedSearchService.search` | Tìm chung bài viết và tài liệu trong các nhóm đã tham gia. | `userId`, `q`, `limit` | `SearchResults` gồm bài viết và tài liệu khớp | R: `discussions`, `documents` | |
+| `ComposeSuggestionService.suggest` | Gợi ý bài cũ giống nội dung đang soạn để tránh hỏi trùng. | `workspaceId`, `userId`, `q` (≥ 5 ký tự) | Tối đa 5 `ComposeSuggestion` (bài cũ giống nội dung đang gõ) | R: `discussions` | Không gọi AI |
 
 ### 3.3. Danh sách API
 
@@ -648,29 +688,29 @@ Controller: [DiscussionController.java](../../core-api/src/main/java/com/unichat
 
 Tiền tố `D = /api/v1/workspaces/{workspaceId}/discussions`.
 
-| Method & đường dẫn | Service | Quyền |
-|---|---|---|
-| `GET D?label&sort=NEW\|HOT\|TOP&q&page&size` | `DiscussionService.listDiscussions` | Thành viên |
-| `POST D` `{title, body, label, backgroundKey}` | `createDiscussion` | Thành viên; ANNOUNCEMENT: OWNER/EDITOR |
-| `GET D/{id}` | `getDiscussion` (+1 lượt xem) | Thành viên |
-| `PUT D/{id}` | `updateDiscussion` | Tác giả |
-| `DELETE D/{id}` | `deleteDiscussion` (xóa mềm) | Tác giả hoặc OWNER/EDITOR |
-| `PUT D/{id}/pinned?pinned=` | `setPinned` | OWNER/EDITOR |
-| `GET D/{id}/replies` | `getReplies` | Thành viên |
-| `POST D/{id}/replies` `{body, parentReplyId}` | `addReply` | Thành viên |
-| `PUT D/{id}/accept-reply/{replyId}`, `DELETE D/{id}/accept-reply` | `acceptReply / clearAcceptedReply` | Tác giả bài |
-| `POST D/{id}/read`, `GET D/{id}/readers` | `PostReadService` | Thành viên; xem tên người đã đọc: OWNER/EDITOR |
-| `POST D/{id}/attachments` (multipart) | `PostAttachmentService.attach` | Tác giả |
-| `DELETE D/{id}/attachments/{aid}` | `remove` | Tác giả |
-| `GET D/{id}/attachments/{aid}/content` | `read` | Thành viên |
-| `GET D/mentionable-members` | `MentionResolver.listMentionable` | Thành viên |
-| `GET D/suggestions?q` | `ComposeSuggestionService.suggest` | Thành viên |
-| `GET /feed?sort=HOT\|NEW\|TOP\|UNANSWERED\|MINE&scope=JOINED\|SAVED&q&range&page&size` | `FeedService.getFeed` | Đăng nhập; chỉ đọc nhóm mình tham gia |
-| `GET /feed/stats` | `FeedService.getStats` | Đăng nhập |
-| `POST /reactions` `{targetType, targetId, reactionType}` | `ReactionService.toggleReaction` | **Chỉ cần đăng nhập** (lỗi S1) |
-| `POST /bookmarks/{discussionId}` | `BookmarkService.toggle` | **Chỉ cần đăng nhập** (lỗi S10) |
-| `GET /notifications?limit`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | `NotificationService` | Chủ thông báo |
-| `GET /search?q&limit` | `UnifiedSearchService.search` | Đăng nhập; chỉ nhóm mình tham gia |
+| Method & đường dẫn | Chức năng | Service | Quyền |
+|---| --- |---|---|
+| `GET D?label&sort=NEW\|HOT\|TOP&q&page&size` | Danh sách bài trong nhóm. | `DiscussionService.listDiscussions` | Thành viên |
+| `POST D` `{title, body, label, backgroundKey}` | Đăng bài. | `createDiscussion` | Thành viên; ANNOUNCEMENT: OWNER/EDITOR |
+| `GET D/{id}` | Xem chi tiết bài. | `getDiscussion` (+1 lượt xem) | Thành viên |
+| `PUT D/{id}` | Sửa bài. | `updateDiscussion` | Tác giả |
+| `DELETE D/{id}` | Xóa bài. | `deleteDiscussion` (xóa mềm) | Tác giả hoặc OWNER/EDITOR |
+| `PUT D/{id}/pinned?pinned=` | Ghim hoặc bỏ ghim bài. | `setPinned` | OWNER/EDITOR |
+| `GET D/{id}/replies` | Lấy bình luận của bài. | `getReplies` | Thành viên |
+| `POST D/{id}/replies` `{body, parentReplyId}` | Gửi bình luận hoặc trả lời một bình luận. | `addReply` | Thành viên |
+| `PUT D/{id}/accept-reply/{replyId}`, `DELETE D/{id}/accept-reply` | Chọn hoặc bỏ chọn lời giải. | `acceptReply / clearAcceptedReply` | Tác giả bài |
+| `POST D/{id}/read`, `GET D/{id}/readers` | Đánh dấu đã đọc; xem ai đã đọc bài Thông báo. | `PostReadService` | Thành viên; xem tên người đã đọc: OWNER/EDITOR |
+| `POST D/{id}/attachments` (multipart) | Đính kèm tệp vào bài. | `PostAttachmentService.attach` | Tác giả |
+| `DELETE D/{id}/attachments/{aid}` | Gỡ tệp đính kèm. | `remove` | Tác giả |
+| `GET D/{id}/attachments/{aid}/content` | Xem hoặc tải tệp đính kèm. | `read` | Thành viên |
+| `GET D/mentionable-members` | Danh sách người có thể nhắc tên. | `MentionResolver.listMentionable` | Thành viên |
+| `GET D/suggestions?q` | Gợi ý bài tương tự khi đang soạn. | `ComposeSuggestionService.suggest` | Thành viên |
+| `GET /feed?sort=HOT\|NEW\|TOP\|UNANSWERED\|MINE&scope=JOINED\|SAVED&q&range&page&size` | Bảng tin tổng hợp. | `FeedService.getFeed` | Đăng nhập; chỉ đọc nhóm mình tham gia |
+| `GET /feed/stats` | Số liệu đầu bảng tin. | `FeedService.getStats` | Đăng nhập |
+| `POST /reactions` `{targetType, targetId, reactionType}` | Thả, đổi hoặc bỏ cảm xúc. | `ReactionService.toggleReaction` | **Chỉ cần đăng nhập** (lỗi S1) |
+| `POST /bookmarks/{discussionId}` | Lưu hoặc bỏ lưu bài. | `BookmarkService.toggle` | **Chỉ cần đăng nhập** (lỗi S10) |
+| `GET /notifications?limit`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | Đọc, đếm và đánh dấu đã đọc thông báo. | `NotificationService` | Chủ thông báo |
+| `GET /search?q&limit` | Tìm kiếm chung bài viết và tài liệu. | `UnifiedSearchService.search` | Đăng nhập; chỉ nhóm mình tham gia |
 
 ### 3.4. Luồng hoạt động chi tiết
 
@@ -784,20 +824,20 @@ Mở bài `ANNOUNCEMENT` → frontend gọi `POST D/{id}/read` (ghi `post_reads`
 
 | # | Mức | Vấn đề | Chi tiết |
 |---|---|---|---|
-| S1 | **Nghiêm trọng** | **Thả cảm xúc không kiểm tra quyền (IDOR)** | `toggleReaction` ([ReactionService.java:55](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java#L55)) không kiểm tra người gọi có thuộc nhóm chứa bài không, cũng không kiểm tra bài có tồn tại không. Biết ID bài (vd. từ link được chia sẻ) là thả được cảm xúc vào bài của nhóm riêng tư, và response làm lộ số cảm xúc. Gửi `targetId` ngẫu nhiên thì vẫn tạo được dòng rác. **Sửa:** từ `targetId` tìm bài (hoặc bài cha của reply), lấy `workspaceId`, rồi `verifyMembership`; bài không tồn tại hoặc đã xóa thì trả 404 |
-| S2 | **Cao** | **Thông báo nhắc tên không lưu được** | Code ghi `type = "MENTION"` ([NotificationEventListener.java:71](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationEventListener.java#L71)), nhưng CHECK của bảng `notifications` ([V8__community_chat.sql:81-86](../../core-api/src/main/resources/db/migration/V8__community_chat.sql#L81-L86)) chỉ nhận `COMMUNITY_MENTION`, và không migration nào sửa ràng buộc này. Lệnh INSERT sẽ ném `DataIntegrityViolationException` trong luồng `@Async`, ngoại lệ chỉ được ghi log, người dùng **không bao giờ** nhận thông báo được nhắc tên. **Sửa:** thêm migration bổ sung `'MENTION'` vào CHECK (hoặc đổi mã sang `COMMUNITY_MENTION`), và thêm integration test với Testcontainers |
-| S3 | **Cao** (cần kiểm chứng) | **Đổi cảm xúc (LIKE → LOVE) có khả năng lỗi 500** | Nhánh "đổi loại" gọi `delete(cũ)` rồi `save(mới)` trong cùng giao dịch ([ReactionService.java:69](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java#L69)). Khi flush, Hibernate chạy **INSERT trước DELETE**, nên dòng mới đụng `UNIQUE(user_id, target_type, target_id)` ([V8:74](../../core-api/src/main/resources/db/migration/V8__community_chat.sql#L74)) trước khi dòng cũ kịp bị xóa. Hiện không có test nào chạy trên DB thật cho trường hợp này. **Sửa:** cập nhật `reaction_type` ngay trên dòng cũ thay vì xóa rồi chèn |
+| S1 | **Nghiêm trọng** | **Thả cảm xúc không kiểm tra quyền (IDOR)** <br>✅ *đã sửa 22/11, đợt 1* | `toggleReaction` ([ReactionService.java:55](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java#L55)) không kiểm tra người gọi có thuộc nhóm chứa bài không, cũng không kiểm tra bài có tồn tại không. Biết ID bài (vd. từ link được chia sẻ) là thả được cảm xúc vào bài của nhóm riêng tư, và response làm lộ số cảm xúc. Gửi `targetId` ngẫu nhiên thì vẫn tạo được dòng rác. **Sửa:** từ `targetId` tìm bài (hoặc bài cha của reply), lấy `workspaceId`, rồi `verifyMembership`; bài không tồn tại hoặc đã xóa thì trả 404 |
+| S2 | **Cao** | **Thông báo nhắc tên không lưu được** <br>✅ *đã sửa 22/11, đợt 1 (migration V50)* | Code ghi `type = "MENTION"` ([NotificationEventListener.java:71](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationEventListener.java#L71)), nhưng CHECK của bảng `notifications` ([V8__community_chat.sql:81-86](../../core-api/src/main/resources/db/migration/V8__community_chat.sql#L81-L86)) chỉ nhận `COMMUNITY_MENTION`, và không migration nào sửa ràng buộc này. Lệnh INSERT sẽ ném `DataIntegrityViolationException` trong luồng `@Async`, ngoại lệ chỉ được ghi log, người dùng **không bao giờ** nhận thông báo được nhắc tên. **Sửa:** thêm migration bổ sung `'MENTION'` vào CHECK (hoặc đổi mã sang `COMMUNITY_MENTION`), và thêm integration test với Testcontainers |
+| S3 | **Cao** (cần kiểm chứng) | **Đổi cảm xúc (LIKE → LOVE) có khả năng lỗi 500** <br>✅ *đã sửa 22/11, đợt 1* | Nhánh "đổi loại" gọi `delete(cũ)` rồi `save(mới)` trong cùng giao dịch ([ReactionService.java:69](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java#L69)). Khi flush, Hibernate chạy **INSERT trước DELETE**, nên dòng mới đụng `UNIQUE(user_id, target_type, target_id)` ([V8:74](../../core-api/src/main/resources/db/migration/V8__community_chat.sql#L74)) trước khi dòng cũ kịp bị xóa. Hiện không có test nào chạy trên DB thật cho trường hợp này. **Sửa:** cập nhật `reaction_type` ngay trên dòng cũ thay vì xóa rồi chèn |
 | S4 | **Trung bình** | Bài đã xóa vẫn đọc và bình luận được qua API | `getReplies`, `addReply`, `acceptReply` ([DiscussionService.java:222](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L222), [251](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L251), [300](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L300)), đọc tệp đính kèm và `PostReadService` dùng `findById` thay vì `requirePost`, nên bỏ qua kiểm tra `DELETED`. `acceptReply` còn không kiểm tra bài có thuộc đúng `workspaceId` không. **Sửa:** dùng `requirePost` ở mọi nơi |
 | S5 | **Trung bình** | Bộ đếm bị mất cập nhật khi ghi đồng thời | `Discussion` không có `@Version`; `view_count`, `reply_count`, `vote_score` đều theo kiểu đọc, cộng trong Java, rồi ghi lại. Hai người bình luận cùng lúc, hoặc một người bình luận đúng lúc trợ lý AI ghi câu trả lời (giao dịch riêng), có thể làm mất một lần cộng. Riêng `view_count` còn tăng ở **mỗi** lần gọi GET, kể cả F5. **Sửa:** `UPDATE discussions SET reply_count = reply_count + 1 WHERE id = ?` (`@Modifying`), và chống tăng lượt xem trùng (vd. dựa trên `post_reads` hoặc cửa sổ thời gian) |
 | S6 | **Trung bình** | Sửa bài thì thông báo nhắc tên bị gửi lại | `updateDiscussion` gọi lại `publishMentions` với toàn bộ nội dung ([DiscussionService.java:388](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L388)). Sửa một lỗi chính tả là những người đã được nhắc nhận thêm một thông báo. **Sửa:** chỉ thông báo cho handle mới xuất hiện so với bản cũ |
-| S7 | **Trung bình** | Handle nhắc tên lấy từ email: trùng và lộ thông tin | `handleOf` = phần trước `@` của email ([MentionResolver.java:79](../../core-api/src/main/java/com/unichat/core/communitychat/service/MentionResolver.java#L79)). `an@gmail.com` và `an@hust.edu.vn` cùng handle `an`, nên cả hai bị nhắc. Handle cũng làm lộ một phần email của mọi thành viên. Chú thích trong mã nói "user chưa có display name", nhưng V25 đã thêm `display_name`. **Sửa:** thêm cột `username` duy nhất, hoặc mention theo `userId` (frontend chèn token `@[Tên](userId)`) |
+| S7 | **Trung bình** | Handle nhắc tên lấy từ email: trùng và lộ thông tin <br>⏸️ *để sau (23/11): cần chốt hướng sửa, xem mục 0.3* | `handleOf` = phần trước `@` của email ([MentionResolver.java:79](../../core-api/src/main/java/com/unichat/core/communitychat/service/MentionResolver.java#L79)). `an@gmail.com` và `an@hust.edu.vn` cùng handle `an`, nên cả hai bị nhắc. Handle cũng làm lộ một phần email của mọi thành viên. Chú thích trong mã nói "user chưa có display name", nhưng V25 đã thêm `display_name`. **Sửa:** thêm cột `username` duy nhất, hoặc mention theo `userId` (frontend chèn token `@[Tên](userId)`) |
 | S8 | **Trung bình** | Xóa tệp đính kèm để lại rác; tệp tài liệu lưu hai lần | `remove()` ([PostAttachmentService.java:124](../../core-api/src/main/java/com/unichat/core/communitychat/service/PostAttachmentService.java#L124)) chỉ xóa dòng DB: blob trên storage còn nguyên, và tài liệu đã đưa vào thư viện nhóm vẫn ở đó. Lúc tải lên, tài liệu được lưu một bản cho `documents` và một bản cho `posts/…` ([storeBlob, dòng 187](../../core-api/src/main/java/com/unichat/core/communitychat/service/PostAttachmentService.java#L187)). Nếu lần lưu thứ hai lỗi, giao dịch DB rollback nhưng tệp đã ghi lên storage vẫn còn |
 | S9 | **Trung bình** | Thông báo tạo cả khi giao dịch rollback; không realtime; "đọc tất cả" không hết | Listener dùng `@EventListener` chứ không phải `AFTER_COMMIT` ([dòng 30, 59](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationEventListener.java#L30)). `markAllAsRead` chỉ xử lý 100 thông báo mới nhất ([NotificationService.java:50](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationService.java#L50)), nên người có hơn 100 thông báo chưa đọc vẫn còn số trên chuông. Chuông hỏi lại mỗi 30 giây dù đã có hạ tầng STOMP. **Sửa:** `AFTER_COMMIT`; `UPDATE … SET is_read = true WHERE user_id = ?`; đẩy thông báo qua `/user/queue/notifications` |
 | S10 | **Thấp** | Lưu bài không kiểm tra thành viên | `BookmarkService.toggle` ([dòng 38](../../core-api/src/main/java/com/unichat/core/communitychat/service/BookmarkService.java#L38)) chỉ kiểm tra bài tồn tại. Nội dung bài không lộ (danh sách đã lưu có lọc theo nhóm), nhưng API cho phép dò ID bài nào tồn tại |
-| S11 | **Thấp** | Đầu vào chưa giới hạn đủ | `body` của bài và bình luận không giới hạn độ dài (cột TEXT). `label` là chuỗi tùy ý ≤ 20 ký tự: giá trị lạ đi tới tận CHECK của DB và thành lỗi 500 thay vì 400. `parentReplyId` không được kiểm tra có thuộc cùng bài không. Thông điệp lỗi kiểm tra input còn bằng tiếng Anh ("Title is required") |
+| S11 | **Thấp** | Đầu vào chưa giới hạn đủ <br>🟡 *22/11, đợt 1: đã dịch thông điệp lỗi sang tiếng Việt; giới hạn độ dài, `label`, `parentReplyId` chưa* | `body` của bài và bình luận không giới hạn độ dài (cột TEXT). `label` là chuỗi tùy ý ≤ 20 ký tự: giá trị lạ đi tới tận CHECK của DB và thành lỗi 500 thay vì 400. `parentReplyId` không được kiểm tra có thuộc cùng bài không. Thông điệp lỗi kiểm tra input còn bằng tiếng Anh ("Title is required") |
 | S12 | **Thấp** | Trạng thái CLOSED/ARCHIVED không có đường vào | Code chặn bình luận khi bài `CLOSED`/`ARCHIVED`, nhưng không có API nào đóng hay lưu trữ bài, nên đây là logic chết |
 | S13 | **Thấp** | "Nổi bật" (HOT) chỉ là nhiều cảm xúc nhất | Không có suy giảm theo thời gian, nên bài cũ nhiều cảm xúc đứng đầu mãi. Trong một nhóm, HOT và TOP cho cùng kết quả. Lọc theo nhãn thì bỏ qua cách sắp xếp, tìm kiếm thì bỏ qua cả nhãn lẫn ghim |
-| S14 | **Thấp** | Frontend upload và tải tệp đi đường riêng | `uploadPostAttachment` (XHR) và `fetchAttachmentObjectUrl` ([community-api.ts:260](../../frontend/src/features/community/community-api.ts#L260), [317](../../frontend/src/features/community/community-api.ts#L317)) viết cứng `/api/v1`, bỏ qua `getApiBaseUrl()`, và **không tự refresh token khi gặp 401**. Sau 15 phút không thao tác, lần upload hoặc xem ảnh đầu tiên sẽ lỗi. Khi frontend và API khác domain thì hỏng hẳn |
+| S14 | **Thấp** | Frontend upload và tải tệp đi đường riêng <br>✅ *đã sửa 23/11, đợt 2 (cả upload tài liệu và tệp Work Chat)* | `uploadPostAttachment` (XHR) và `fetchAttachmentObjectUrl` ([community-api.ts:260](../../frontend/src/features/community/community-api.ts#L260), [317](../../frontend/src/features/community/community-api.ts#L317)) viết cứng `/api/v1`, bỏ qua `getApiBaseUrl()`, và **không tự refresh token khi gặp 401**. Sau 15 phút không thao tác, lần upload hoặc xem ảnh đầu tiên sẽ lỗi. Khi frontend và API khác domain thì hỏng hẳn |
 | S15 | **Thấp** | Gợi ý khi soạn bài tải toàn bộ ID tài liệu chỉ để đếm | `ComposeSuggestionService` gọi `findAllowedDocumentIdsForWorkspaces(...).size()` ở mỗi lần gõ. Nên dùng `COUNT(*)` |
 | S16 | **Thấp** | Cột và giá trị thừa | `discussions.tags` còn trong DB dù tính năng thẻ đã bị gỡ. CHECK của `reactions.target_type` còn `COMMUNITY_MESSAGE`, `AI_ANSWER`; CHECK của `notifications.type` còn `JOIN_REQUEST`, `JOIN_APPROVED`, `AI_MENTION_REPLY` mà mã không tạo. **Sửa:** dọn bằng migration cùng lúc với S2 |
 
@@ -836,18 +876,20 @@ Bảng `documents` có nhiều cột phục vụ thư viện tài liệu. Các c
 
 #### Service nào làm gì: nhận gì, trả gì
 
-| Service.hàm | Chạy khi nào | Input | Output | Đọc / ghi |
-|---|---|---|---|---|
-| `DiscussionService.addReply` | Người dùng gửi bình luận | Bình luận có chứa `@ai` | Phát `AiMentionEvent {workspaceId, discussionId, triggerReplyId, title, body}` | W: `discussion_replies` |
-| `AiReplyService.onAiMention` | Sau khi bình luận được commit, chạy nền (`@Async`) | `AiMentionEvent` | Không trả; ghi một bình luận trả lời | R: `documents`; W: `discussion_replies`, `discussions.reply_count` |
-| `AiRetrievalClient.ask` | Được `onAiMention` và `onDocumentProcessed` gọi | `workspaceId`, `allowedDocumentIds`, `question`, `traceId` | `Map` chứa `answer`, `citations[]`, `refusalReason`. **Lỗi thì trả Map rỗng, không ném lỗi** | Gọi HTTP sang AI Service |
-| `AttachmentSummaryService.onDocumentProcessed` | Khi AI Service báo một tài liệu đã xử lý xong (`DocumentProcessedEvent`) | `documentId` | Không trả; ghi tóm tắt | W: `post_attachments.ai_summary`, `summary_state` |
+| Service.hàm | Chức năng | Chạy khi nào | Input | Output | Đọc / ghi |
+|---| --- |---|---|---|---|
+| `DiscussionService.addReply` | Nhận ra bình luận có @AI và phát sự kiện để trợ lý trả lời. | Người dùng gửi bình luận | Bình luận có chứa `@ai` | Phát `AiMentionEvent {workspaceId, discussionId, triggerReplyId, title, body}` | W: `discussion_replies` |
+| `AiReplyService.onAiMention` | Hỏi AI Service rồi đăng câu trả lời của trợ lý dưới bình luận. | Sau khi bình luận được commit, chạy nền (`@Async`) | `AiMentionEvent` | Không trả; ghi một bình luận trả lời | R: `documents`; W: `discussion_replies`, `discussions.reply_count` |
+| `AiRetrievalClient.ask` | Gửi câu hỏi kèm danh sách tài liệu được phép tới AI Service. | Được `onAiMention` và `onDocumentProcessed` gọi | `workspaceId`, `allowedDocumentIds`, `question`, `traceId` | `Map` chứa `answer`, `citations[]`, `refusalReason`. **Lỗi thì trả Map rỗng, không ném lỗi** | Gọi HTTP sang AI Service |
+| `AttachmentSummaryService.onDocumentProcessed` | Tự tóm tắt tài liệu đính kèm khi xử lý xong. | Khi AI Service báo một tài liệu đã xử lý xong (`DocumentProcessedEvent`) | `documentId` | Không trả; ghi tóm tắt | W: `post_attachments.ai_summary`, `summary_state` |
+
+> **Cập nhật 19/11:** bảng trên mô tả mã lúc rà soát. Sau đó @AI chạy như một chat operation của người bình luận, qua `ChatOperationService` và `ChatOperationRunner`, rồi `AiReplyWriter` lưu câu trả lời ([ADR-0007](../adr/0007-community-ai-mention-through-chat-operation.md)). Tóm tắt tệp đính kèm chuyển sang chạy khi thành viên bấm nút, qua `POST …/attachments/{id}/summary` ([ADR-0008](../adr/0008-attachment-summary-on-request.md)). `AiRetrievalClient` và `onDocumentProcessed` đã bị xóa.
 
 **AI Service** (FastAPI, nội bộ, không mở ra Internet):
 
-| Endpoint | Input (body JSON) | Output | Ai kiểm tra gì |
-|---|---|---|---|
-| `POST /internal/v1/retrieval/answers` | `workspaceId`, `allowedDocumentIds` (≤ 1000), `question`, `strategyVersion`, `requestId`; đường hoàn chỉnh còn cần `cloudAllowed`, `operationId`, `permissionVersion`, `sources` | `answer` (câu trả lời), `citations[]` (trích dẫn), hoặc `refusalReason` (lý do từ chối khi không đủ bằng chứng) | `security.py` kiểm tra service JWT có ràng buộc đúng request; `answer_pipeline.py` kiểm tra đủ trường chính sách; chỉ tìm trong `allowedDocumentIds` |
+| Endpoint | Chức năng | Input (body JSON) | Output | Ai kiểm tra gì |
+|---| --- |---|---|---|
+| `POST /internal/v1/retrieval/answers` | Trả lời câu hỏi chỉ dựa trên các tài liệu được phép, kèm trích dẫn. | `workspaceId`, `allowedDocumentIds` (≤ 1000), `question`, `strategyVersion`, `requestId`; đường hoàn chỉnh còn cần `cloudAllowed`, `operationId`, `permissionVersion`, `sources` | `answer` (câu trả lời), `citations[]` (trích dẫn), hoặc `refusalReason` (lý do từ chối khi không đủ bằng chứng) | `security.py` kiểm tra service JWT có ràng buộc đúng request; `answer_pipeline.py` kiểm tra đủ trường chính sách; chỉ tìm trong `allowedDocumentIds` |
 
 Nguyên tắc quan trọng: **AI Service không tự quyết ai được đọc tài liệu nào.** Core API gửi sẵn danh sách `allowedDocumentIds`; AI Service chỉ tìm trong danh sách đó.
 
@@ -909,6 +951,8 @@ Trợ lý AI dạng hỏi đáp (`POST /api/v1/workspaces/{id}/questions`, có b
 | Token dịch vụ ràng buộc với request (method, path, hash body, requestId, chống dùng lại) | Có (`issueToken(method, path, …)`) | **Dùng token kiểu cũ** |
 | Kiểm tra lại quyền sau khi AI trả lời | Có (operation, lease) | Không |
 
+> **Cập nhật 22/11:** bảng trên là lúc rà soát. Từ `d44a33e` (ADR-0007), @AI chạy qua cùng `ChatOperationService` với Trợ lý AI, nên cột "@AI trong bài viết" giờ giống cột "Trợ lý AI" ở mọi dòng.
+
 ### 4.4. Những gì đã làm tốt
 
 - Thiết kế đúng nguyên tắc "Core API giữ quyền": AI Service chỉ nhận danh sách `allowedDocumentIds` do Core quyết định.
@@ -921,17 +965,19 @@ Trợ lý AI dạng hỏi đáp (`POST /api/v1/workspaces/{id}/questions`, có b
 
 | # | Mức | Vấn đề | Chi tiết |
 |---|---|---|---|
-| A1 | **Nghiêm trọng** | **@AI và tóm tắt tệp đính kèm luôn thất bại: AI Service từ chối token** | `AiRetrievalClient` gắn `serviceTokenIssuer.issueToken()` không tham số ([AiRetrievalClient.java:80](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiRetrievalClient.java#L80)). Hàm này tự ghi chú *"Legacy consumers must migrate to request binding; the AI verifier rejects this token"* và ký token cho path giả `/unsupported-legacy-binding` ([ServiceTokenIssuer.java:45](../../core-api/src/main/java/com/unichat/core/shared/config/ServiceTokenIssuer.java#L45)). Phía AI Service, `_check_binding` ([security.py:18](../../ai-service/app/core/security.py#L18)) so khớp method, path, hash body, header `X-Request-ID` và `Idempotency-Key`. Client không gửi `X-Request-ID` và path không khớp, nên mọi request nhận **401**. `AiRetrievalClient` bắt lỗi và trả Map rỗng, `AiReplyService` đăng câu "Trợ lý chưa trả lời được lúc này. Bạn thử nhắc lại sau ít phút nhé." **Lần nào cũng vậy.** Tóm tắt tệp đính kèm luôn ở trạng thái "không có tóm tắt" vì cùng nguyên nhân. Unit test `AiReplyServiceTest` mock client nên không phát hiện được |
-| A2 | **Nghiêm trọng** | **Sửa token xong vẫn bị từ chối vì thiếu trường chính sách** | `RetrievalAnswerRequest` của AI Service nhận các trường `cloudAllowed`, `operationId`, `permissionVersion`, `sources`. `_policy_refusal` ([answer_pipeline.py:73-82](../../ai-service/app/core/rag/answer_pipeline.py#L73-L82)) trả `REFUSE "Chưa có chính sách xử lý AI hợp lệ."` nếu thiếu một trong số đó. Body hiện tại chỉ có 5 trường, nên trợ lý sẽ đăng đúng câu từ chối đó |
-| A3 | **Cao** | **Bỏ qua chính sách của nhóm và không giới hạn tải** | Không kiểm tra `cloud_allowed`: nhóm đã tắt AI cloud vẫn bị gửi tài liệu đi xử lý (nếu A1, A2 được sửa theo kiểu "cho chạy là được"). Không có admission hay giới hạn tần suất: một thành viên gửi 50 bình luận "@ai" là tạo 50 lời gọi, mỗi lời gọi giữ một luồng trong pool `@Async` dùng chung tới 90 giây, ảnh hưởng cả các tác vụ nền khác (thông báo, tóm tắt) |
-| A4 | **Cao** | **Không kiểm tra lại quyền sau khi AI trả lời** (vi phạm `AGENTS.md`: *"verify authorization … again before persistence/return after AI calls"*) | Trong 90 giây chờ AI, bài có thể đã bị xóa, nhóm đã bị xóa, người hỏi đã bị gỡ, hoặc tài liệu đã bị thu hồi. `onAiMention` ([AiReplyService.java:81](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiReplyService.java#L81)) vẫn lưu câu trả lời và trích dẫn, và đoạn trích có thể đến từ tài liệu vừa bị thu hồi |
-| A5 | **Trung bình** | **@AI trong nội dung bài viết không hoạt động, dù giao diện mời dùng** | Ô soạn bài ghi "Viết nội dung... (@AI để hỏi trợ lý, …)" ([create-post-modal.tsx:223](../../frontend/src/features/community/components/create-post-modal.tsx#L223)), nhưng `createDiscussion` ([DiscussionService.java:148](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L148)) không phát `AiMentionEvent`; chỉ `addReply` có. Người dùng đăng câu hỏi kèm @AI trong bài sẽ không bao giờ nhận trả lời. **Sửa:** hỗ trợ ở `createDiscussion`, hoặc đổi chữ trong ô soạn bài |
-| A6 | **Trung bình** | Nhận diện "@AI" không thống nhất giữa ba chỗ | Backend dùng `contains("@ai")` ([DiscussionService.java:283](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L283)), nên khớp cả "@aiden", "@ai_team", "x@ai.edu.vn". Phần tách câu hỏi dùng `@ai\b`. Frontend dùng `/@ai\b/i` ([await-ai-reply.ts:16](../../frontend/src/features/community/await-ai-reply.ts#L16)). Hậu quả: gõ "@aiden" thì backend gọi AI nhưng frontend không chờ, và thành viên có email bắt đầu bằng "ai…" bị nhắc tên nhầm. **Sửa:** một regex dùng chung `(?<![\w.])@ai\b` và giữ "ai" làm handle dành riêng |
-| A7 | **Trung bình** | Frontend chờ ngắn hơn backend; hỏi lại liên tục | Frontend chờ tối đa 30 × 2 s = 60 s ([await-ai-reply.ts:12](../../frontend/src/features/community/await-ai-reply.ts#L12)), backend cho AI tới 90 s. Câu trả lời đến ở giây 61–90 sẽ bị báo "Trợ lý chưa trả lời". Mỗi lần hỏi lại tải **toàn bộ** bình luận. Tải lại trang thì mất trạng thái "đang trả lời" vì server không lưu trạng thái này. **Sửa:** đẩy sự kiện qua STOMP (đã có `/user/queue/...`) hoặc lưu một bình luận chờ của trợ lý với trạng thái `PENDING` rồi cập nhật thành `DONE/FAILED` |
+| A1 | **Nghiêm trọng** | **@AI và tóm tắt tệp đính kèm luôn thất bại: AI Service từ chối token** <br>✅ *đã sửa 19/11 (`d44a33e`, `c76644b`)* | `AiRetrievalClient` gắn `serviceTokenIssuer.issueToken()` không tham số ([AiRetrievalClient.java:80](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiRetrievalClient.java#L80)). Hàm này tự ghi chú *"Legacy consumers must migrate to request binding; the AI verifier rejects this token"* và ký token cho path giả `/unsupported-legacy-binding` ([ServiceTokenIssuer.java:45](../../core-api/src/main/java/com/unichat/core/shared/config/ServiceTokenIssuer.java#L45)). Phía AI Service, `_check_binding` ([security.py:18](../../ai-service/app/core/security.py#L18)) so khớp method, path, hash body, header `X-Request-ID` và `Idempotency-Key`. Client không gửi `X-Request-ID` và path không khớp, nên mọi request nhận **401**. `AiRetrievalClient` bắt lỗi và trả Map rỗng, `AiReplyService` đăng câu "Trợ lý chưa trả lời được lúc này. Bạn thử nhắc lại sau ít phút nhé." **Lần nào cũng vậy.** Tóm tắt tệp đính kèm luôn ở trạng thái "không có tóm tắt" vì cùng nguyên nhân. Unit test `AiReplyServiceTest` mock client nên không phát hiện được |
+| A2 | **Nghiêm trọng** | **Sửa token xong vẫn bị từ chối vì thiếu trường chính sách** <br>✅ *đã sửa 19/11 (`d44a33e`)* | `RetrievalAnswerRequest` của AI Service nhận các trường `cloudAllowed`, `operationId`, `permissionVersion`, `sources`. `_policy_refusal` ([answer_pipeline.py:73-82](../../ai-service/app/core/rag/answer_pipeline.py#L73-L82)) trả `REFUSE "Chưa có chính sách xử lý AI hợp lệ."` nếu thiếu một trong số đó. Body hiện tại chỉ có 5 trường, nên trợ lý sẽ đăng đúng câu từ chối đó |
+| A3 | **Cao** | **Bỏ qua chính sách của nhóm và không giới hạn tải** <br>✅ *đã sửa 19/11 (`d44a33e`)* | Không kiểm tra `cloud_allowed`: nhóm đã tắt AI cloud vẫn bị gửi tài liệu đi xử lý (nếu A1, A2 được sửa theo kiểu "cho chạy là được"). Không có admission hay giới hạn tần suất: một thành viên gửi 50 bình luận "@ai" là tạo 50 lời gọi, mỗi lời gọi giữ một luồng trong pool `@Async` dùng chung tới 90 giây, ảnh hưởng cả các tác vụ nền khác (thông báo, tóm tắt) |
+| A4 | **Cao** | ✅ *đã sửa 19/11 (`d44a33e`)* <br>**Không kiểm tra lại quyền sau khi AI trả lời** (vi phạm `AGENTS.md`: *"verify authorization … again before persistence/return after AI calls"*) | Trong 90 giây chờ AI, bài có thể đã bị xóa, nhóm đã bị xóa, người hỏi đã bị gỡ, hoặc tài liệu đã bị thu hồi. `onAiMention` ([AiReplyService.java:81](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiReplyService.java#L81)) vẫn lưu câu trả lời và trích dẫn, và đoạn trích có thể đến từ tài liệu vừa bị thu hồi |
+| A5 | **Trung bình** | **@AI trong nội dung bài viết không hoạt động, dù giao diện mời dùng** <br>🟡 *22/11, đợt 1: ô soạn bài không còn mời @AI; @AI trong bài vẫn chưa chạy* | Ô soạn bài ghi "Viết nội dung... (@AI để hỏi trợ lý, …)" ([create-post-modal.tsx:223](../../frontend/src/features/community/components/create-post-modal.tsx#L223)), nhưng `createDiscussion` ([DiscussionService.java:148](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L148)) không phát `AiMentionEvent`; chỉ `addReply` có. Người dùng đăng câu hỏi kèm @AI trong bài sẽ không bao giờ nhận trả lời. **Sửa:** hỗ trợ ở `createDiscussion`, hoặc đổi chữ trong ô soạn bài |
+| A6 | **Trung bình** | Nhận diện "@AI" không thống nhất giữa ba chỗ <br>✅ *đã sửa 19/11 (`d44a33e`)* | Backend dùng `contains("@ai")` ([DiscussionService.java:283](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java#L283)), nên khớp cả "@aiden", "@ai_team", "x@ai.edu.vn". Phần tách câu hỏi dùng `@ai\b`. Frontend dùng `/@ai\b/i` ([await-ai-reply.ts:16](../../frontend/src/features/community/await-ai-reply.ts#L16)). Hậu quả: gõ "@aiden" thì backend gọi AI nhưng frontend không chờ, và thành viên có email bắt đầu bằng "ai…" bị nhắc tên nhầm. **Sửa:** một regex dùng chung `(?<![\w.])@ai\b` và giữ "ai" làm handle dành riêng |
+| A7 | **Trung bình** | Frontend chờ ngắn hơn backend; hỏi lại liên tục <br>🟡 *sửa một phần: chờ 240 s khớp server (19/11); tải lại trang vẫn chờ tiếp (23/11, đợt 3); vẫn polling* | Frontend chờ tối đa 30 × 2 s = 60 s ([await-ai-reply.ts:12](../../frontend/src/features/community/await-ai-reply.ts#L12)), backend cho AI tới 90 s. Câu trả lời đến ở giây 61–90 sẽ bị báo "Trợ lý chưa trả lời". Mỗi lần hỏi lại tải **toàn bộ** bình luận. Tải lại trang thì mất trạng thái "đang trả lời" vì server không lưu trạng thái này. **Sửa:** đẩy sự kiện qua STOMP (đã có `/user/queue/...`) hoặc lưu một bình luận chờ của trợ lý với trạng thái `PENDING` rồi cập nhật thành `DONE/FAILED` |
 | A8 | **Thấp** | Nhóm có hơn 1000 tài liệu sẽ bị lỗi 422 | Hợp đồng giới hạn `allowedDocumentIds: max_length = 1000` ([contracts.py:44](../../ai-service/app/core/rag/contracts.py#L44)) |
 | A9 | **Thấp** | Không có ngữ cảnh luồng thảo luận | Trợ lý chỉ thấy câu hỏi (và tiêu đề nếu câu quá ngắn); không thấy nội dung bài hay các bình luận trước. Câu hỏi nối tiếp kiểu "@AI còn trường hợp kia thì sao?" sẽ trả lời kém |
 
 ### 4.6. Hướng sửa đề xuất
+
+> **Cập nhật 22/11:** hướng 1 và 2 đã làm trong `d44a33e` ([ADR-0007](../adr/0007-community-ai-mention-through-chat-operation.md)). Hướng 3 chưa: vẫn polling, chỉ nâng thời gian chờ lên 240 giây. Hướng 4 mới có unit test (`AiReplyServiceTest`, `AiReplyWriterTest`, `AiMentionsTest`), chưa có integration test dựng AI giả.
 
 1. **Bỏ `AiRetrievalClient` riêng, dùng lại đường của Trợ lý AI**:
    - gọi `ChatAccessService.read(actor, workspaceId)` để có `ChatSourceSnapshot` (kiểm tra nhóm ACTIVE, thành viên, `cloudAllowed`, `permissionVersion`, `sources`);
@@ -1020,23 +1066,23 @@ Giới hạn do service kiểm tra: tối đa 5 tệp mỗi tin, tổng ≤ 20 M
 
 **`DirectMessageService`**: tin nhắn và danh sách hội thoại.
 
-| Hàm | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `openWith` | `callerId`, `otherUserId` | `ConversationSummary` của cuộc 1-1 (tạo mới nếu chưa có) | R: `direct_conversations`; W: `direct_conversations`, 2 dòng `conversation_participants` | 400 nhắn chính mình; 403 không chung nhóm nào |
-| `listConversations` | `callerId`, `page`, `size` | Danh sách `ConversationSummary {id, kind, title, otherUserId, participants[], lastMessage, lastMessageAt, unreadCount, hasAvatar}` | R: `conversation_participants`, `direct_conversations`, `direct_messages`, `users` | |
-| `listMessages` | `callerId`, `conversationId`, `page`, `size` (20) | Danh sách `MessageResponse {id, conversationId, senderId, senderName, body, mine, createdAt, attachments[]}`, mới nhất trước | R: `direct_messages`, `chat_attachments` | 404 không ở trong cuộc trò chuyện |
-| `send` | `callerId`, `conversationId`, `body`, `files?` | `MessageResponse` của tin vừa gửi | W: `direct_messages`, `chat_attachments`, kho tệp, `last_message_at`; phát `DirectMessageSentEvent` | 400 rỗng, quá 4000 ký tự, tệp sai; 404 |
-| `markRead` | `callerId`, `conversationId` | Không trả gì | W: `last_read_at = bây giờ` | 404 |
+| Hàm | Chức năng | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `openWith` | Mở cuộc trò chuyện 1-1 với một người, tạo mới nếu chưa có. | `callerId`, `otherUserId` | `ConversationSummary` của cuộc 1-1 (tạo mới nếu chưa có) | R: `direct_conversations`; W: `direct_conversations`, 2 dòng `conversation_participants` | 400 nhắn chính mình; 403 không chung nhóm nào |
+| `listConversations` | Liệt kê các cuộc trò chuyện kèm tin cuối và số tin chưa đọc. | `callerId`, `page`, `size` | Danh sách `ConversationSummary {id, kind, title, otherUserId, participants[], lastMessage, lastMessageAt, unreadCount, hasAvatar}` | R: `conversation_participants`, `direct_conversations`, `direct_messages`, `users` | |
+| `listMessages` | Lấy tin nhắn của một cuộc trò chuyện theo trang. | `callerId`, `conversationId`, `page`, `size` (20) | Danh sách `MessageResponse {id, conversationId, senderId, senderName, body, mine, createdAt, attachments[]}`, mới nhất trước | R: `direct_messages`, `chat_attachments` | 404 không ở trong cuộc trò chuyện |
+| `send` | Gửi tin nhắn (có thể kèm tệp) và đẩy realtime cho người nhận. | `callerId`, `conversationId`, `body`, `files?` | `MessageResponse` của tin vừa gửi | W: `direct_messages`, `chat_attachments`, kho tệp, `last_message_at`; phát `DirectMessageSentEvent` | 400 rỗng, quá 4000 ký tự, tệp sai; 404 |
+| `markRead` | Đánh dấu đã đọc tới thời điểm hiện tại. | `callerId`, `conversationId` | Không trả gì | W: `last_read_at = bây giờ` | 404 |
 
 **`GroupConversationService`**: nhóm chat.
 
-| Hàm | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `create` | `callerId`, `title` (≤ 120), `memberIds` (1–49 người khác) | `ConversationSummary` | W: `direct_conversations` (`GROUP`), `conversation_participants` | 400 thiếu người, quá 50; 403 có người không trong danh bạ |
-| `rename` | `callerId`, `conversationId`, `title` | `ConversationSummary` | W: `title` | 403 không phải chủ nhóm chat |
-| `addMember` / `removeMember` | `callerId`, `conversationId`, `userId` | Danh sách `ParticipantSummary {userId, name, role, me}` | W: `conversation_participants` | 403; 409 đã có trong nhóm; 400 tự gỡ mình |
-| `leave` | `callerId`, `conversationId` | Không trả gì | W: xóa dòng tham gia; có thể đổi `role` người khác thành OWNER | 400 với cuộc 1-1 |
-| `listParticipants` | `callerId`, `conversationId` | Danh sách `ParticipantSummary` | R: `conversation_participants`, `users` | 404 |
+| Hàm | Chức năng | Input | Output | Đọc / ghi bảng | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `create` | Tạo nhóm chat với các thành viên được chọn. | `callerId`, `title` (≤ 120), `memberIds` (1–49 người khác) | `ConversationSummary` | W: `direct_conversations` (`GROUP`), `conversation_participants` | 400 thiếu người, quá 50; 403 có người không trong danh bạ |
+| `rename` | Đổi tên nhóm chat. | `callerId`, `conversationId`, `title` | `ConversationSummary` | W: `title` | 403 không phải chủ nhóm chat |
+| `addMember` / `removeMember` | Thêm hoặc gỡ người khỏi nhóm chat. | `callerId`, `conversationId`, `userId` | Danh sách `ParticipantSummary {userId, name, role, me}` | W: `conversation_participants` | 403; 409 đã có trong nhóm; 400 tự gỡ mình |
+| `leave` | Rời nhóm chat; chủ rời thì quyền chủ được chuyển. | `callerId`, `conversationId` | Không trả gì | W: xóa dòng tham gia; có thể đổi `role` người khác thành OWNER | 400 với cuộc 1-1 |
+| `listParticipants` | Liệt kê người trong cuộc trò chuyện. | `callerId`, `conversationId` | Danh sách `ParticipantSummary` | R: `conversation_participants`, `users` | 404 |
 
 **Các service hỗ trợ:**
 
@@ -1059,22 +1105,22 @@ Bảng `calls` (lịch sử cuộc gọi) nằm ở [mục 6](#6-cuộc-gọi-g�
 
 Controller: [WorkChatController.java](../../core-api/src/main/java/com/unichat/core/workchat/api/WorkChatController.java), [GroupChatController.java](../../core-api/src/main/java/com/unichat/core/workchat/api/GroupChatController.java). Tiền tố `/api/v1/work-chat`.
 
-| Method & đường dẫn | Service | Ghi chú |
-|---|---|---|
-| `GET /contacts` | `ContactDirectory.listContacts` | Danh bạ |
-| `GET /presence` | `PresenceTracker` | Ai trong danh bạ đang online |
-| `GET /conversations?page&size` | `DirectMessageService.listConversations` | Kèm tin cuối, số chưa đọc, người tham gia |
-| `POST /conversations/with/{userId}` | `openWith` | Mở hoặc tạo cuộc 1-1 |
-| `GET /conversations/{id}/messages?page&size` | `listMessages` | Mới nhất trước, 20 tin mỗi trang |
-| `POST /conversations/{id}/messages` (JSON `{body}` hoặc multipart `body` + `files`) | `send` | ≤ 4000 ký tự; ≤ 5 tệp, tổng ≤ 20 MB |
-| `GET /conversations/{id}/messages/{mid}/attachments/{aid}/content` | `ChatAttachmentService.read` | Chỉ ảnh trong danh sách cho phép mới hiển thị inline, còn lại là tải xuống |
-| `POST /conversations/{id}/read` | `markRead` | |
-| `POST /groups` `{title, memberIds}` | `GroupConversationService.create` | |
-| `PATCH /groups/{id}` `{title}` | `rename` | Chủ nhóm chat |
-| `PUT / DELETE /groups/{id}/avatar`, `GET /conversations/{id}/avatar` | `GroupAvatarService` | |
-| `GET /conversations/{id}/participants` | `listParticipants` | |
-| `POST /groups/{id}/members` `{userId}`, `DELETE /groups/{id}/members/{userId}` | `addMember / removeMember` | Chủ nhóm chat |
-| `POST /groups/{id}/leave` | `leave` | Chủ rời thì quyền chủ chuyển cho người vào sớm nhất |
+| Method & đường dẫn | Chức năng | Service | Ghi chú |
+|---| --- |---|---|
+| `GET /contacts` | Lấy danh bạ. | `ContactDirectory.listContacts` | Danh bạ |
+| `GET /presence` | Xem ai trong danh bạ đang online. | `PresenceTracker` | Ai trong danh bạ đang online |
+| `GET /conversations?page&size` | Danh sách cuộc trò chuyện. | `DirectMessageService.listConversations` | Kèm tin cuối, số chưa đọc, người tham gia |
+| `POST /conversations/with/{userId}` | Mở cuộc trò chuyện 1-1. | `openWith` | Mở hoặc tạo cuộc 1-1 |
+| `GET /conversations/{id}/messages?page&size` | Lấy tin nhắn. | `listMessages` | Mới nhất trước, 20 tin mỗi trang |
+| `POST /conversations/{id}/messages` (JSON `{body}` hoặc multipart `body` + `files`) | Gửi tin nhắn, có thể kèm tệp. | `send` | ≤ 4000 ký tự; ≤ 5 tệp, tổng ≤ 20 MB |
+| `GET /conversations/{id}/messages/{mid}/attachments/{aid}/content` | Xem hoặc tải tệp trong tin nhắn. | `ChatAttachmentService.read` | Chỉ ảnh trong danh sách cho phép mới hiển thị inline, còn lại là tải xuống |
+| `POST /conversations/{id}/read` | Đánh dấu đã đọc. | `markRead` | |
+| `POST /groups` `{title, memberIds}` | Tạo nhóm chat. | `GroupConversationService.create` | |
+| `PATCH /groups/{id}` `{title}` | Đổi tên nhóm chat. | `rename` | Chủ nhóm chat |
+| `PUT / DELETE /groups/{id}/avatar`, `GET /conversations/{id}/avatar` | Đặt, gỡ hoặc xem ảnh nhóm chat. | `GroupAvatarService` | |
+| `GET /conversations/{id}/participants` | Xem thành viên cuộc trò chuyện. | `listParticipants` | |
+| `POST /groups/{id}/members` `{userId}`, `DELETE /groups/{id}/members/{userId}` | Thêm hoặc gỡ thành viên nhóm chat. | `addMember / removeMember` | Chủ nhóm chat |
+| `POST /groups/{id}/leave` | Rời nhóm chat. | `leave` | Chủ rời thì quyền chủ chuyển cho người vào sớm nhất |
 
 | Kênh STOMP | Chiều | Nội dung |
 |---|---|---|
@@ -1150,13 +1196,13 @@ Người gửi nhận ngay `MessageResponse` từ HTTP và tự chèn tin vào l
 
 | # | Mức | Vấn đề | Chi tiết |
 |---|---|---|---|
-| C1 | **Cao** | **Web không xem được tin nhắn cũ hơn 20 tin gần nhất** | `fetchMessages(activeId)` chỉ gọi trang 0 ([work-chat-page.tsx:119](../../frontend/src/features/work-chat/work-chat-page.tsx#L119)); không có nút hay cơ chế cuộn để tải thêm. Backend đã hỗ trợ `page`, chỉ thiếu phần frontend |
+| C1 | **Cao** | **Web không xem được tin nhắn cũ hơn 20 tin gần nhất** <br>✅ *đã sửa 23/11, đợt 2* | `fetchMessages(activeId)` chỉ gọi trang 0 ([work-chat-page.tsx:119](../../frontend/src/features/work-chat/work-chat-page.tsx#L119)); không có nút hay cơ chế cuộn để tải thêm. Backend đã hỗ trợ `page`, chỉ thiếu phần frontend |
 | C2 | **Trung bình** | Quyền nhắn tin chỉ kiểm tra lúc mở cuộc trò chuyện | `canMessage` chỉ được gọi trong `openWith` và khi thêm người vào nhóm chat. `send` chỉ kiểm tra người gửi có trong cuộc trò chuyện. Hai người không còn chung nhóm nào (bị gỡ, nhóm bị xóa) vẫn nhắn cho nhau mãi. Cần quyết định nghiệp vụ: chặn gửi, hay cho đọc mà không cho gửi |
 | C3 | **Trung bình** | Nhóm PUBLIC lớn biến mọi thành viên thành danh bạ | Ai tham gia một nhóm công khai 500 người là nhắn được cho cả 500, và không có chặn hay báo cáo. `listContacts` chạy **một truy vấn cho mỗi nhóm** và nạp hết thành viên ([ContactDirectory.java:66](../../core-api/src/main/java/com/unichat/core/workchat/service/ContactDirectory.java#L66)) |
 | C4 | **Trung bình** | WebSocket chỉ xác thực một lần lúc kết nối | Interceptor chỉ xử lý `CONNECT` ([StompAuthChannelInterceptor.java:49](../../core-api/src/main/java/com/unichat/core/workchat/ws/StompAuthChannelInterceptor.java#L49)). Access token hết hạn sau 15 phút, hoặc phiên bị thu hồi (đăng xuất mọi nơi, tài khoản bị khóa), thì socket đang mở vẫn tiếp tục nhận tin. Lệnh `SUBSCRIBE` không bị kiểm tra đích. **Sửa:** kiểm tra phiên định kỳ hoặc đóng socket khi phiên bị thu hồi; chỉ cho `SUBSCRIBE` vào `/user/queue/**` |
 | C5 | **Trung bình** | Broker và presence nằm trong bộ nhớ, không chạy được nhiều instance | `enableSimpleBroker("/queue")` ([WebSocketConfig.java:49](../../core-api/src/main/java/com/unichat/core/workchat/ws/WebSocketConfig.java#L49)) và `PresenceTracker` dùng map trong RAM. Chạy hai instance Core API thì người nối vào instance A không nhận được tin gửi qua instance B, và trạng thái online sai. Điều này trái quy tắc "giữ tiến trình stateless" trong `AGENTS.md`. **Sửa:** dùng STOMP broker relay qua RabbitMQ (hạ tầng đã có), presence lưu Redis hoặc DB |
-| C6 | **Trung bình** | Mất tin khi rớt mạng | Khi socket kết nối lại, frontend không tải lại tin của cuộc đang mở; tin gửi trong lúc rớt mạng chỉ hiện khi đổi cuộc trò chuyện hoặc tải lại trang. Chưa thấy cơ chế bù khi kết nối lại (nên gọi lại `fetchMessages` khi `connected` chuyển từ false sang true) |
-| C7 | **Thấp** | Đang xem cuộc trò chuyện mà vẫn tăng số chưa đọc | `onPushed` ([work-chat-page.tsx:95](../../frontend/src/features/work-chat/work-chat-page.tsx#L95)) thêm tin vào luồng nhưng không gọi `markConversationRead`, nên danh sách hiện chấm chưa đọc trên chính cuộc đang mở. Mỗi tin đến còn gọi lại toàn bộ `GET /conversations` |
+| C6 | **Trung bình** | Mất tin khi rớt mạng <br>✅ *đã sửa 22/11, đợt 1* | Khi socket kết nối lại, frontend không tải lại tin của cuộc đang mở; tin gửi trong lúc rớt mạng chỉ hiện khi đổi cuộc trò chuyện hoặc tải lại trang. Chưa thấy cơ chế bù khi kết nối lại (nên gọi lại `fetchMessages` khi `connected` chuyển từ false sang true) |
+| C7 | **Thấp** | Đang xem cuộc trò chuyện mà vẫn tăng số chưa đọc <br>✅ *đã sửa 22/11, đợt 1 (phần chấm chưa đọc; mỗi tin đến vẫn tải lại danh sách)* | `onPushed` ([work-chat-page.tsx:95](../../frontend/src/features/work-chat/work-chat-page.tsx#L95)) thêm tin vào luồng nhưng không gọi `markConversationRead`, nên danh sách hiện chấm chưa đọc trên chính cuộc đang mở. Mỗi tin đến còn gọi lại toàn bộ `GET /conversations` |
 | C8 | **Thấp** | Hai người cùng bấm mở cuộc 1-1 cùng lúc | Cả hai cùng không tìm thấy rồi cùng tạo; người sau đụng `uq_direct_conversations_pair` và nhận lỗi 500 thay vì được trả cuộc đã có |
 | C9 | **Thấp** | Người cuối cùng rời nhóm chat thì nhóm rỗng tồn tại mãi | Không có bước dọn dẹp |
 | C10 | **Thấp** | Thiếu tính năng cơ bản của ứng dụng chat | Chưa có sửa, thu hồi, xóa tin; chưa có "đã xem" cho người gửi; chưa có "đang nhập…"; chưa tìm được trong cuộc trò chuyện |
@@ -1260,15 +1306,15 @@ DB tự kiểm tra cột thời gian khớp với trạng thái bằng 5 ràng b
 
 Controller: [CallController.java](../../core-api/src/main/java/com/unichat/core/workchat/call/api/CallController.java) (REST), [CallSignalController.java](../../core-api/src/main/java/com/unichat/core/workchat/call/ws/CallSignalController.java) (STOMP). Tiền tố `/api/v1`.
 
-| Method & đường dẫn | Ai được gọi | Body gửi lên | Trả về |
-|---|---|---|---|
-| `POST /conversations/{conversationId}/calls` | Người trong cuộc 1-1 | `{media: "AUDIO" \| "VIDEO"}` | **201** + `CallResponse`. Kể cả khi người kia offline hoặc bận: khi đó `status = MISSED` và có `endReason` |
-| `POST /calls/{callId}/accept` | Chỉ người được gọi | (không) | `CallResponse` với `status = ACTIVE` |
-| `POST /calls/{callId}/decline` | Chỉ người được gọi | (không) | `CallResponse` với `status = DECLINED` |
-| `POST /calls/{callId}/end` | Một trong hai bên | (không) | `CallResponse` với `ENDED` hoặc `MISSED` |
-| `POST /calls/{callId}/failed` | Một trong hai bên | (không) | `CallResponse` với `status = FAILED` |
-| `GET /calls/ice-servers` | Đã đăng nhập | (không) | `IceServersResponse {iceServers: [{urls, username, credential}], ttlSeconds}`. Không cache, vì mật khẩu TURN hết hạn sau 10 phút |
-| `GET /conversations/{conversationId}/calls?page&size` | Người trong cuộc trò chuyện | (không) | Trang `CallHistoryEntry {id, outgoing, media, status, startedAt, talkSeconds}` nhìn từ phía người đọc (`outgoing = true` nếu mình là người gọi) |
+| Method & đường dẫn | Chức năng | Ai được gọi | Body gửi lên | Trả về |
+|---| --- |---|---|---|
+| `POST /conversations/{conversationId}/calls` | Bắt đầu một cuộc gọi. | Người trong cuộc 1-1 | `{media: "AUDIO" \| "VIDEO"}` | **201** + `CallResponse`. Kể cả khi người kia offline hoặc bận: khi đó `status = MISSED` và có `endReason` |
+| `POST /calls/{callId}/accept` | Nhận cuộc gọi. | Chỉ người được gọi | (không) | `CallResponse` với `status = ACTIVE` |
+| `POST /calls/{callId}/decline` | Từ chối cuộc gọi. | Chỉ người được gọi | (không) | `CallResponse` với `status = DECLINED` |
+| `POST /calls/{callId}/end` | Cúp máy. | Một trong hai bên | (không) | `CallResponse` với `ENDED` hoặc `MISSED` |
+| `POST /calls/{callId}/failed` | Báo cuộc gọi không kết nối được. | Một trong hai bên | (không) | `CallResponse` với `status = FAILED` |
+| `GET /calls/ice-servers` | Lấy máy chủ STUN/TURN để hai trình duyệt kết nối với nhau. | Đã đăng nhập | (không) | `IceServersResponse {iceServers: [{urls, username, credential}], ttlSeconds}`. Không cache, vì mật khẩu TURN hết hạn sau 10 phút |
+| `GET /conversations/{conversationId}/calls?page&size` | Xem lịch sử cuộc gọi trong cuộc trò chuyện. | Người trong cuộc trò chuyện | (không) | Trang `CallHistoryEntry {id, outgoing, media, status, startedAt, talkSeconds}` nhìn từ phía người đọc (`outgoing = true` nếu mình là người gọi) |
 
 `CallResponse` gồm: `id, conversationId, callerId, calleeId, media, status, startedAt, answeredAt, endedAt, endReason`.
 
@@ -1282,20 +1328,20 @@ Controller: [CallController.java](../../core-api/src/main/java/com/unichat/core/
 
 **Backend** (gói [workchat/call](../../core-api/src/main/java/com/unichat/core/workchat/call/)):
 
-| Service.hàm | Input | Output | Đọc / ghi | Lỗi có thể gặp |
-|---|---|---|---|---|
-| `CallService.start` | `callerId`, `conversationId`, `media` | `Call` (thành `CallResponse`) | R: `direct_conversations`, `calls` (người gọi/được gọi có đang bận?), `PresenceTracker`; W: `calls` | 404 không ở trong cuộc trò chuyện; 400 "Hiện chỉ hỗ trợ gọi giữa hai người" (nhóm chat); 400 "Bạn đang có một cuộc gọi khác" |
-| `CallService.answer` | `calleeId`, `callId` | `Call` | W: `status = ACTIVE`, `answered_at` | 404; 403 không phải người được gọi; 409 "Cuộc gọi không còn đổ chuông" |
-| `CallService.decline` | `calleeId`, `callId` | `Call` | W: `DECLINED`, `ended_at`, `end_reason` | như trên |
-| `CallService.hangUp` | `actorId`, `callId` | `Call` | W: `ENDED`/`MISSED`, `ended_at`, `end_reason = HUNG_UP` | 403 không ở trong cuộc gọi; 409 "Cuộc gọi đã kết thúc" |
-| `CallService.reportFailed` | `actorId`, `callId` | `Call` | W: `FAILED`, `end_reason = CONNECTION_FAILED` | như trên |
-| `CallService.history` | `userId`, `conversationId`, trang | Trang `Call` (thành `CallHistoryEntry`) | R: `calls` | 404 |
-| `CallService.requireSignalling` | `actorId`, `callId` | `Call` | R: `calls` | Gọi cho **mỗi gói signalling** để chắc người gửi thuộc cuộc gọi và cuộc gọi còn sống |
-| `CallStateMachine` | `Call`, `actorId` | Không trả; sai thì ném lỗi | Không chạm DB | "Bộ luật": `requireCanAnswer`, `requireCanDecline`, `requireCanHangUp`, `requireCanSignal`. Sai **người** → 403; sai **trạng thái** → 409 |
-| `RingingCallSweeper.sweep` | Chạy mỗi 10 giây (`@Scheduled`) | Không trả | R/W: `calls` đang `RINGING` quá 45 giây → `MISSED` + `NO_ANSWER`; báo cả hai bên | Chạy theo lịch chứ không hẹn giờ trong RAM, nên khởi động lại server không làm sót |
-| `IceServerProvider.forCaller` | (không) | `IceServersResponse` | Đọc cấu hình `unichat.calls.stun-urls`, `turn-urls`, `turn-secret` | Mật khẩu TURN sinh mới mỗi lần, hết hạn sau 10 phút; secret không bao giờ rời server |
-| `CallBroadcaster.onCallChanged` | `CallChangedEvent {recipientId, call}` (sau commit) | Đẩy `CallEventMessage` tới `/user/queue/calls` | R: `users` (tên người kia) | Đợi commit để không đổ chuông cho cuộc gọi đã bị rollback |
-| `CallSignalController.relay` | `callId` (trong đích), `CallSignal`, người gửi | Chuyển `RelayedSignal` tới người kia | Gọi `requireSignalling` | Gói không hợp lệ bị **bỏ im lặng**, chỉ ghi log, để người dò không biết `callId` nào tồn tại |
+| Service.hàm | Chức năng | Input | Output | Đọc / ghi | Lỗi có thể gặp |
+|---| --- |---|---|---|---|
+| `CallService.start` | Tạo cuộc gọi và đổ chuông cho người kia, hoặc ghi cuộc gọi nhỡ nếu họ bận hay offline. | `callerId`, `conversationId`, `media` | `Call` (thành `CallResponse`) | R: `direct_conversations`, `calls` (người gọi/được gọi có đang bận?), `PresenceTracker`; W: `calls` | 404 không ở trong cuộc trò chuyện; 400 "Hiện chỉ hỗ trợ gọi giữa hai người" (nhóm chat); 400 "Bạn đang có một cuộc gọi khác" |
+| `CallService.answer` | Nhận một cuộc gọi đang đổ chuông. | `calleeId`, `callId` | `Call` | W: `status = ACTIVE`, `answered_at` | 404; 403 không phải người được gọi; 409 "Cuộc gọi không còn đổ chuông" |
+| `CallService.decline` | Từ chối một cuộc gọi đang đổ chuông. | `calleeId`, `callId` | `Call` | W: `DECLINED`, `ended_at`, `end_reason` | như trên |
+| `CallService.hangUp` | Kết thúc cuộc gọi. | `actorId`, `callId` | `Call` | W: `ENDED`/`MISSED`, `ended_at`, `end_reason = HUNG_UP` | 403 không ở trong cuộc gọi; 409 "Cuộc gọi đã kết thúc" |
+| `CallService.reportFailed` | Ghi nhận cuộc gọi hỏng vì không kết nối được. | `actorId`, `callId` | `Call` | W: `FAILED`, `end_reason = CONNECTION_FAILED` | như trên |
+| `CallService.history` | Lấy lịch sử cuộc gọi của một cuộc trò chuyện. | `userId`, `conversationId`, trang | Trang `Call` (thành `CallHistoryEntry`) | R: `calls` | 404 |
+| `CallService.requireSignalling` | Kiểm tra người gửi gói signalling thuộc một cuộc gọi còn sống. | `actorId`, `callId` | `Call` | R: `calls` | Gọi cho **mỗi gói signalling** để chắc người gửi thuộc cuộc gọi và cuộc gọi còn sống |
+| `CallStateMachine` | Kiểm tra một thao tác có hợp lệ với người làm và trạng thái cuộc gọi. | `Call`, `actorId` | Không trả; sai thì ném lỗi | Không chạm DB | "Bộ luật": `requireCanAnswer`, `requireCanDecline`, `requireCanHangUp`, `requireCanSignal`. Sai **người** → 403; sai **trạng thái** → 409 |
+| `RingingCallSweeper.sweep` | Chuyển cuộc gọi đổ chuông quá 45 giây thành cuộc gọi nhỡ. | Chạy mỗi 10 giây (`@Scheduled`) | Không trả | R/W: `calls` đang `RINGING` quá 45 giây → `MISSED` + `NO_ANSWER`; báo cả hai bên | Chạy theo lịch chứ không hẹn giờ trong RAM, nên khởi động lại server không làm sót |
+| `IceServerProvider.forCaller` | Cấp địa chỉ STUN/TURN và mật khẩu TURN tạm thời. | (không) | `IceServersResponse` | Đọc cấu hình `unichat.calls.stun-urls`, `turn-urls`, `turn-secret` | Mật khẩu TURN sinh mới mỗi lần, hết hạn sau 10 phút; secret không bao giờ rời server |
+| `CallBroadcaster.onCallChanged` | Báo realtime cho hai bên mỗi khi trạng thái cuộc gọi đổi. | `CallChangedEvent {recipientId, call}` (sau commit) | Đẩy `CallEventMessage` tới `/user/queue/calls` | R: `users` (tên người kia) | Đợi commit để không đổ chuông cho cuộc gọi đã bị rollback |
+| `CallSignalController.relay` | Chuyển gói signalling WebRTC sang bên kia. | `callId` (trong đích), `CallSignal`, người gửi | Chuyển `RelayedSignal` tới người kia | Gọi `requireSignalling` | Gói không hợp lệ bị **bỏ im lặng**, chỉ ghi log, để người dò không biết `callId` nào tồn tại |
 
 **Frontend** (thư mục [features/calls](../../frontend/src/features/calls/)):
 
@@ -1396,7 +1442,7 @@ Mobile có nút gọi trên đầu khung chat nhưng chỉ hiện thông báo "G
 
 | # | Mức | Vấn đề | Chi tiết |
 |---|---|---|---|
-| K1 | **Cao** | **Cuộc gọi `ACTIVE` có thể treo mãi, khóa cả hai người** | `RingingCallSweeper` chỉ dọn cuộc gọi `RINGING` ([RingingCallSweeper.java](../../core-api/src/main/java/com/unichat/core/workchat/call/service/RingingCallSweeper.java)). Không có gì dọn cuộc gọi `ACTIVE`: server không nghe sự kiện ngắt WebSocket để kết thúc cuộc gọi, frontend không gửi `end` khi đóng tab (`beforeunload`/`sendBeacon`). Cuộc gọi chỉ được đóng khi một trình duyệt còn mở và tự báo `end` hoặc `failed`. **Tái hiện:** đang gọi, cả hai cùng đóng tab (hoặc một bên mất mạng và bên kia đóng tab trước khi trình duyệt kịp báo `failed`). Dòng `calls` nằm mãi ở `ACTIVE`; `hasLiveCall` khiến cả hai không gọi được ai nữa ("Bạn đang có một cuộc gọi khác"), và ai gọi tới họ đều nhận `BUSY`. Chỉ sửa được bằng tay trong DB. **Sửa:** sweeper thứ hai cho `ACTIVE` quá lâu không có tín hiệu (vd. client gửi nhịp "còn sống" mỗi 15 giây, quá 60 giây không có thì `FAILED`); và/hoặc khi người dùng mất hết phiên WebSocket (`PresenceTracker`) thì kết thúc cuộc gọi của họ |
+| K1 | **Cao** | **Cuộc gọi `ACTIVE` có thể treo mãi, khóa cả hai người** <br>✅ *đã sửa 23/11, đợt 3* | `RingingCallSweeper` chỉ dọn cuộc gọi `RINGING` ([RingingCallSweeper.java](../../core-api/src/main/java/com/unichat/core/workchat/call/service/RingingCallSweeper.java)). Không có gì dọn cuộc gọi `ACTIVE`: server không nghe sự kiện ngắt WebSocket để kết thúc cuộc gọi, frontend không gửi `end` khi đóng tab (`beforeunload`/`sendBeacon`). Cuộc gọi chỉ được đóng khi một trình duyệt còn mở và tự báo `end` hoặc `failed`. **Tái hiện:** đang gọi, cả hai cùng đóng tab (hoặc một bên mất mạng và bên kia đóng tab trước khi trình duyệt kịp báo `failed`). Dòng `calls` nằm mãi ở `ACTIVE`; `hasLiveCall` khiến cả hai không gọi được ai nữa ("Bạn đang có một cuộc gọi khác"), và ai gọi tới họ đều nhận `BUSY`. Chỉ sửa được bằng tay trong DB. **Sửa:** sweeper thứ hai cho `ACTIVE` quá lâu không có tín hiệu (vd. client gửi nhịp "còn sống" mỗi 15 giây, quá 60 giây không có thì `FAILED`); và/hoặc khi người dùng mất hết phiên WebSocket (`PresenceTracker`) thì kết thúc cuộc gọi của họ |
 | K2 | **Trung bình** (cần kiểm chứng) | Hai người gọi nhau cùng lúc | `start()` kiểm tra "có bận không" rồi mới chèn dòng, không khóa. A gọi B và B gọi A trong cùng tích tắc: cả hai đều thấy người kia rảnh, tạo ra **hai** cuộc gọi `RINGING`, mỗi bên vừa đổ chuông vừa chờ. Hai người bấm gọi cùng một người thứ ba cũng tương tự. **Sửa:** khóa dòng theo người dùng, hoặc unique index một phần trên `(caller_id)`/`(callee_id)` với `status IN ('RINGING','ACTIVE')` (cần gộp cả hai cột vì một người có thể là người gọi hoặc người nghe) |
 | K3 | **Trung bình** | Không có TURN server mặc định | Cấu hình mặc định chỉ có STUN của Google. Hai máy sau NAT chặt (4G, mạng công ty, ký túc xá) sẽ không nối thẳng được và cuộc gọi kết thúc `FAILED`. **Sửa:** dựng `coturn` hoặc thuê dịch vụ TURN, đặt `UNICHAT_CALLS_TURN_URLS` và `UNICHAT_CALLS_TURN_SECRET` |
 | K4 | **Trung bình** | Presence và broker trong RAM | Giống lỗi C5: `PresenceTracker` và simple broker nằm trong bộ nhớ một instance. Chạy hai instance Core API thì người đang online ở instance kia bị coi là `OFFLINE`, gọi tới thành nhỡ ngay; gói signalling cũng không tới được |
@@ -1443,12 +1489,13 @@ Mobile có nút gọi trên đầu khung chat nhưng chỉ hiện thông báo "G
    - Không có test Testcontainers nào chạy endpoint bài viết, cảm xúc, thông báo, link mời. Vì vậy ba lỗi S2 (CHECK constraint), S3 (thứ tự flush) và A1 (hợp đồng token) đều lọt.
    - E2E Playwright có `08-group-chat`, `07-work-chat-attachments`, `02-workspace-navigation`, nhưng **chưa có** kịch bản đăng bài → bình luận @AI → nhận trả lời, cũng như mời bằng link → chấp nhận.
    - Cuộc gọi cũng chỉ có unit test mock; lỗi "luôn báo bận" từng lọt tới trình duyệt vì vậy (K9).
+   - 🟡 *Cập nhật 22/11:* đã có E2E `invite-link.spec.ts` (tạo và sao chép link mời) và `member-directory.spec.ts` (tab Thành viên của người xem), cùng test controller `WorkspaceMemberControllerTest`. Vẫn chưa có Testcontainers, chưa có E2E chấp nhận link mời và đăng bài + @AI.
 2. **Kiểm tra "là thành viên" bị chép ít nhất 6 lần** (`DiscussionService.verifyMembership`, `PostReadService`, `PostAttachmentService`, `ComposeSuggestionService`, `WorkspaceService.checkAccess`, `WorkspaceInviteService`…). Bản nào cũng không kiểm tra trạng thái nhóm, và mã lỗi không thống nhất: workspace trả 404 để giấu, bài viết trả 403 "Bạn không phải thành viên của nhóm này", làm lộ sự tồn tại. **Đề xuất:** một bean `WorkspaceAccess` với `requireActiveMember(wsId, userId)` và `requireRole(...)`, dùng ở mọi nơi.
 3. **Bộ đếm phi chuẩn hóa không an toàn khi ghi đồng thời** (S5). Nên dùng `UPDATE … SET x = x + 1` hoặc tính lại định kỳ.
 4. **Sự kiện nền dùng lẫn `@EventListener` và `@TransactionalEventListener`**. Nên thống nhất: mọi tác dụng phụ ra ngoài (thông báo, AI, đẩy socket) chạy `AFTER_COMMIT`.
 5. **Polling ở nhiều nơi dù đã có STOMP**: chuông thông báo (30 giây), chờ trợ lý (2 giây). Gom về một kênh `/user/queue/events`.
 6. **Ngôn ngữ thông báo lỗi lẫn lộn**: nhiều chuỗi tiếng Anh ("Discussion not found", "Only the post author can accept an answer", "Title is required") hiện thẳng ra giao diện tiếng Việt.
-7. **Frontend có vài lời gọi bỏ qua `fetchAuthorized`** (S14, upload ảnh bìa, gửi tin có tệp): mỗi nơi tự xử lý token, và một số nơi không refresh khi gặp 401.
+7. **Frontend có vài lời gọi bỏ qua `fetchAuthorized`** (S14, upload ảnh bìa, gửi tin có tệp): mỗi nơi tự xử lý token, và một số nơi không refresh khi gặp 401. 🟡 *23/11, đợt 2: upload tệp bài viết, tài liệu và tệp Work Chat đã gom về `uploadWithProgress`; upload ảnh bìa chưa kiểm tra lại.*
 8. **Trạng thái realtime nằm trong RAM của một instance** (C5, K4): simple broker và `PresenceTracker` khiến Work Chat lẫn cuộc gọi không chạy đúng khi có hai instance Core API trở lên.
 9. **Cột và giá trị thừa trong DB** (W10, S16): còn dấu vết của các thiết kế cũ (`category`, `join_policy`, `tags`, `CONTRIBUTOR`, `PENDING_APPROVAL`, `COMMUNITY_MESSAGE`…). Nên dọn bằng một migration có ADR đi kèm, để người mới đọc DB không hiểu nhầm.
 
@@ -1458,28 +1505,28 @@ Mobile có nút gọi trên đầu khung chat nhưng chỉ hiện thông báo "G
 
 ### P0: sửa ngay (ảnh hưởng demo và bảo mật)
 
-- [ ] **A1 + A2 + A3**: viết lại đường gọi AI cho @AI và tóm tắt tệp theo [mục 4.6](#46-hướng-sửa-đề-xuất); thêm test hợp đồng.
-- [ ] **S1**: `toggleReaction` kiểm tra thành viên và bài tồn tại.
-- [ ] **S2**: migration bổ sung `MENTION` vào CHECK của `notifications`, kèm integration test.
-- [ ] **S3**: đổi cảm xúc bằng UPDATE tại chỗ, kèm integration test.
-- [ ] **W1**: `accept()` kiểm tra mức hiển thị; chuyển sang PRIVATE thì thu hồi link.
-- [ ] **W2**: endpoint danh bạ nhóm chỉ đọc cho mọi thành viên; tab Thành viên dùng endpoint này khi không phải OWNER.
-- [ ] **K1**: dọn cuộc gọi `ACTIVE` bị treo (nhịp "còn sống" từ client + sweeper, hoặc kết thúc khi người dùng mất hết phiên WebSocket).
+- [x] **A1 + A2 + A3**: viết lại đường gọi AI cho @AI và tóm tắt tệp theo [mục 4.6](#46-hướng-sửa-đề-xuất); thêm test hợp đồng. *(Đã sửa 19/11: `d44a33e`, `c76644b`, ADR-0007, ADR-0008. Test hợp đồng mới ở mức unit test.)*
+- [x] **S1**: `toggleReaction` kiểm tra thành viên và bài tồn tại. *(Đã sửa 22/11, đợt 1.)*
+- [x] **S2**: migration bổ sung `MENTION` vào CHECK của `notifications`, kèm integration test. *(Đã sửa 22/11, đợt 1: V50; thay integration test bằng test đối chiếu loại thông báo với CHECK, vì Docker không chạy.)*
+- [x] **S3**: đổi cảm xúc bằng UPDATE tại chỗ, kèm integration test. *(Đã sửa 22/11, đợt 1; mới có unit test.)*
+- [x] **W1**: `accept()` kiểm tra mức hiển thị; chuyển sang PRIVATE thì thu hồi link. *(Đã sửa 2026-11-22: `accept()` và `preview()` trả 404 "link chết" cho nhóm PRIVATE; `WorkspaceService.applyVisibility` gọi `revokeRedeemable` khi hạ xuống PRIVATE, cả đường chủ nhóm lẫn admin.)*
+- [x] **W2**: endpoint danh bạ nhóm chỉ đọc cho mọi thành viên; tab Thành viên dùng endpoint này khi không phải OWNER. *(Đã sửa 2026-11-22: `GET /workspaces/{id}/members/directory`, không trả email; web dùng khi không phải OWNER. App mobile vẫn chỉ nạp danh sách cho OWNER.)*
+- [x] **K1**: dọn cuộc gọi `ACTIVE` bị treo (nhịp "còn sống" từ client + sweeper, hoặc kết thúc khi người dùng mất hết phiên WebSocket). *(Đã sửa 23/11, đợt 3: sweeper theo thời điểm mất kết nối, khoảng chờ 30 giây.)*
 
 ### P1: sửa trong vòng lặp kế tiếp
 
-- [ ] **W3**: kiểm tra `workspace.status = ACTIVE` ở mọi module qua `WorkspaceAccess`; thiết kế job xóa nhóm.
-- [ ] **A4**: kiểm tra lại quyền trước khi lưu câu trả lời AI.
-- [ ] **A5, A6, A7**: hỗ trợ @AI trong bài viết, thống nhất regex, đẩy kết quả qua WebSocket.
+- [ ] **W3**: kiểm tra `workspace.status = ACTIVE` ở mọi module qua `WorkspaceAccess`; thiết kế job xóa nhóm. *(🟡 23/11, đợt 3: lọc `ACTIVE` ngay trong hai truy vấn thành viên dùng chung thay vì bean mới; job xóa nhóm còn.)*
+- [x] **A4**: kiểm tra lại quyền trước khi lưu câu trả lời AI. *(Đã sửa 19/11: checkpoint chat operation + `AiReplyWriter`.)*
+- [ ] **A5, A6, A7**: hỗ trợ @AI trong bài viết, thống nhất regex, đẩy kết quả qua WebSocket. *(A6 ✅ đã sửa 19/11; A7 🟡 mới nâng thời gian chờ lên 240 s, chưa WebSocket; A5 🟡 22/11, đợt 1: đã đổi chữ gợi ý, @AI trong bài chưa chạy.)*
 - [ ] **S4, S5, S6**: `requirePost` ở mọi nơi; bộ đếm nguyên tử; chỉ thông báo nhắc tên mới.
-- [ ] **C1, C6, C7**: tải tin cũ, bù tin khi kết nối lại, đánh dấu đã đọc khi đang mở cuộc trò chuyện.
-- [ ] **W4, W5**: chức năng rời nhóm; chuyển quyền sở hữu đúng nghĩa.
+- [ ] **C1, C6, C7**: tải tin cũ, bù tin khi kết nối lại, đánh dấu đã đọc khi đang mở cuộc trò chuyện. *(C6, C7 ✅ đã sửa 22/11, đợt 1; C1 ✅ đã sửa 23/11, đợt 2.)*
+- [ ] **W4, W5**: chức năng rời nhóm; chuyển quyền sở hữu đúng nghĩa. *(W4 ✅ đã sửa 23/11, đợt 2 trên web; W5 còn.)*
 - [ ] **K2, K3**: chặn hai cuộc gọi sống cùng lúc bằng ràng buộc DB; dựng TURN server cho môi trường triển khai.
-- [ ] Integration test (Testcontainers) cho mọi endpoint trong mục 2.3, 3.3, 5.3, 6.3; E2E cho đăng bài + @AI, mời bằng link, gọi 1-1 (hai trình duyệt).
+- [ ] Integration test (Testcontainers) cho mọi endpoint trong mục 2.3, 3.3, 5.3, 6.3; E2E cho đăng bài + @AI, mời bằng link, gọi 1-1 (hai trình duyệt). *(🟡 22/11: có E2E tạo link mời và tab Thành viên; phần còn lại chưa.)*
 
 ### P2: cải thiện
 
-- [ ] **S7**: handle nhắc tên riêng, không suy từ email.
+- [ ] **S7**: handle nhắc tên riêng, không suy từ email. *(⏸️ Để sau theo quyết định 23/11; hai hướng sửa ghi ở mục 0.3.)*
 - [ ] **S8, S9**: dọn tệp khi xóa đính kèm; thông báo `AFTER_COMMIT`, đẩy realtime, "đọc tất cả" bằng một câu UPDATE.
 - [ ] **C4, C5**: kiểm tra phiên trên WebSocket; broker relay qua RabbitMQ.
 - [ ] **C2, C3**: chốt chính sách nhắn tin khi không còn chung nhóm; chặn hoặc báo cáo người dùng.
@@ -1494,7 +1541,7 @@ Mobile có nút gọi trên đầu khung chat nhưng chỉ hiện thông báo "G
 | Lớp | Workspace | Mạng xã hội / @AI | Work Chat | Cuộc gọi |
 |---|---|---|---|---|
 | Controller | [workspace/api](../../core-api/src/main/java/com/unichat/core/workspace/api/) | [communitychat/api](../../core-api/src/main/java/com/unichat/core/communitychat/api/) | [workchat/api](../../core-api/src/main/java/com/unichat/core/workchat/api/), [workchat/ws](../../core-api/src/main/java/com/unichat/core/workchat/ws/) | [CallController](../../core-api/src/main/java/com/unichat/core/workchat/call/api/CallController.java), [CallSignalController](../../core-api/src/main/java/com/unichat/core/workchat/call/ws/CallSignalController.java) |
-| Service | [WorkspaceService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceService.java), [WorkspaceMemberService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceMemberService.java), [WorkspaceInviteService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceInviteService.java), [WorkspaceVisibilityPolicy](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceVisibilityPolicy.java), [WorkspaceStatsLoader](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceStatsLoader.java), [WorkspaceCoverService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceCoverService.java) | [DiscussionService](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java), [FeedService](../../core-api/src/main/java/com/unichat/core/communitychat/service/FeedService.java), [ReactionService](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java), [MentionResolver](../../core-api/src/main/java/com/unichat/core/communitychat/service/MentionResolver.java), [NotificationEventListener](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationEventListener.java), [PostAttachmentService](../../core-api/src/main/java/com/unichat/core/communitychat/service/PostAttachmentService.java), [AiReplyService](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiReplyService.java), [AiRetrievalClient](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiRetrievalClient.java), [AttachmentSummaryService](../../core-api/src/main/java/com/unichat/core/communitychat/service/AttachmentSummaryService.java) | [DirectMessageService](../../core-api/src/main/java/com/unichat/core/workchat/service/DirectMessageService.java), [GroupConversationService](../../core-api/src/main/java/com/unichat/core/workchat/service/GroupConversationService.java), [ConversationAccess](../../core-api/src/main/java/com/unichat/core/workchat/service/ConversationAccess.java), [ContactDirectory](../../core-api/src/main/java/com/unichat/core/workchat/service/ContactDirectory.java), [ConversationSummaryAssembler](../../core-api/src/main/java/com/unichat/core/workchat/service/ConversationSummaryAssembler.java) | [CallService](../../core-api/src/main/java/com/unichat/core/workchat/call/service/CallService.java), [CallStateMachine](../../core-api/src/main/java/com/unichat/core/workchat/call/service/CallStateMachine.java), [RingingCallSweeper](../../core-api/src/main/java/com/unichat/core/workchat/call/service/RingingCallSweeper.java), [IceServerProvider](../../core-api/src/main/java/com/unichat/core/workchat/call/service/IceServerProvider.java), [CallBroadcaster](../../core-api/src/main/java/com/unichat/core/workchat/call/ws/CallBroadcaster.java) |
+| Service | [WorkspaceService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceService.java), [WorkspaceMemberService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceMemberService.java), [WorkspaceInviteService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceInviteService.java), [WorkspaceVisibilityPolicy](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceVisibilityPolicy.java), [WorkspaceStatsLoader](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceStatsLoader.java), [WorkspaceCoverService](../../core-api/src/main/java/com/unichat/core/workspace/service/WorkspaceCoverService.java) | [DiscussionService](../../core-api/src/main/java/com/unichat/core/communitychat/service/DiscussionService.java), [FeedService](../../core-api/src/main/java/com/unichat/core/communitychat/service/FeedService.java), [ReactionService](../../core-api/src/main/java/com/unichat/core/communitychat/service/ReactionService.java), [MentionResolver](../../core-api/src/main/java/com/unichat/core/communitychat/service/MentionResolver.java), [NotificationEventListener](../../core-api/src/main/java/com/unichat/core/communitychat/service/NotificationEventListener.java), [PostAttachmentService](../../core-api/src/main/java/com/unichat/core/communitychat/service/PostAttachmentService.java), [AiReplyService](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiReplyService.java), ~~AiRetrievalClient~~ (đã xóa 19/11), [AiReplyWriter](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiReplyWriter.java), [AiMentions](../../core-api/src/main/java/com/unichat/core/communitychat/service/AiMentions.java), [AttachmentSummaryService](../../core-api/src/main/java/com/unichat/core/communitychat/service/AttachmentSummaryService.java) | [DirectMessageService](../../core-api/src/main/java/com/unichat/core/workchat/service/DirectMessageService.java), [GroupConversationService](../../core-api/src/main/java/com/unichat/core/workchat/service/GroupConversationService.java), [ConversationAccess](../../core-api/src/main/java/com/unichat/core/workchat/service/ConversationAccess.java), [ContactDirectory](../../core-api/src/main/java/com/unichat/core/workchat/service/ContactDirectory.java), [ConversationSummaryAssembler](../../core-api/src/main/java/com/unichat/core/workchat/service/ConversationSummaryAssembler.java) | [CallService](../../core-api/src/main/java/com/unichat/core/workchat/call/service/CallService.java), [CallStateMachine](../../core-api/src/main/java/com/unichat/core/workchat/call/service/CallStateMachine.java), [RingingCallSweeper](../../core-api/src/main/java/com/unichat/core/workchat/call/service/RingingCallSweeper.java), [IceServerProvider](../../core-api/src/main/java/com/unichat/core/workchat/call/service/IceServerProvider.java), [CallBroadcaster](../../core-api/src/main/java/com/unichat/core/workchat/call/ws/CallBroadcaster.java) |
 | Repository | [workspace/domain](../../core-api/src/main/java/com/unichat/core/workspace/domain/) | [communitychat/domain](../../core-api/src/main/java/com/unichat/core/communitychat/domain/) | [workchat/domain](../../core-api/src/main/java/com/unichat/core/workchat/domain/) | [workchat/call/domain](../../core-api/src/main/java/com/unichat/core/workchat/call/domain/) |
 | Migration | V1, V4, V27, V41, V43 | V8, V9, V13, V17, V18, V19, V20, V21, V28, V42 | V22, V32–V49 (`read_at`), V36, V37, V39 | V44 |
 | Frontend API | [workspace-api.ts](../../frontend/src/features/workspaces/workspace-api.ts), [invite-api.ts](../../frontend/src/features/workspaces/invite-api.ts), [member-api.ts](../../frontend/src/features/members/member-api.ts) | [community-api.ts](../../frontend/src/features/community/community-api.ts), [feed-api.ts](../../frontend/src/features/community/feed-api.ts), [await-ai-reply.ts](../../frontend/src/features/community/await-ai-reply.ts) | [work-chat-api.ts](../../frontend/src/features/work-chat/work-chat-api.ts), [group-api.ts](../../frontend/src/features/work-chat/group-api.ts), [stomp-connection.ts](../../frontend/src/lib/stomp-connection.ts) | [call-api.ts](../../frontend/src/features/calls/call-api.ts), [call-signalling.ts](../../frontend/src/features/calls/call-signalling.ts), [peer-connection.ts](../../frontend/src/features/calls/peer-connection.ts) |

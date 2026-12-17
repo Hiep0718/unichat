@@ -41,7 +41,7 @@ export function FeedSidebar({
           Cách hoạt động
         </h3>
         <p className="feed-sidebar__body">
-          Bảng tin gom bài viết từ các nhóm bạn tham gia. Khi tệp của nhóm chưa đủ
+          Bảng tin gom bài viết từ các Workspace bạn tham gia. Khi tệp của Workspace chưa đủ
           căn cứ để trợ lý AI trả lời, bạn có thể đưa câu hỏi ra hỏi mọi người.
         </p>
         <button
@@ -50,7 +50,7 @@ export function FeedSidebar({
           onClick={() => onNavigate('/workspaces')}
         >
           <Icon name="workspaces" size={16} />
-          Xem các nhóm của bạn
+          Xem các Workspace của bạn
         </button>
       </section>
     </aside>

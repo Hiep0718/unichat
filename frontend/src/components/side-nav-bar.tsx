@@ -1,5 +1,6 @@
 /**
- * Desktop left navigation rail (68px resting, 248px elevated overlay on hover/focus).
+ * Desktop left navigation rail: 68px resting, 260px on hover/focus, with the page
+ * moving aside so the open rail covers none of it.
  *
  * Layout hierarchy:
  *  1. Fixed brand header
@@ -16,8 +17,8 @@ import { NotificationBell } from '../features/community/notification-bell';
 import { useOptionalWorkspace } from '../features/workspaces/workspace-context';
 import { useWorkspaces } from '../features/workspaces/workspace-hooks';
 import logoWhite from '../assets/logo-white.png';
-import { EntityAvatar } from './entity-avatar';
 import { Icon } from './icon';
+import { MyAvatar } from './my-avatar';
 import {
   isAuthoritativeAdmin,
   isNavPathActive,
@@ -27,6 +28,7 @@ import {
 import { SideNavGroups } from './side-nav-groups';
 import { SideNavWorkspaceContext } from './side-nav-workspace-context';
 import { ThemeToggle } from './theme-toggle';
+import './side-nav-account.css';
 import './side-nav-bar.css';
 
 interface PrimaryNavConfig {
@@ -44,7 +46,7 @@ const PRIMARY_NAV_CONFIG: readonly PrimaryNavConfig[] = [
   { icon: 'forum', label: 'Tin nhắn', href: '/work-chat' },
 ];
 
-/** Renders the fixed desktop overlay sidebar navigation. */
+/** Renders the fixed desktop sidebar navigation. */
 export function SideNavBar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -171,12 +173,9 @@ export function SideNavBar() {
             aria-current={isNavPathActive(location.pathname, '/account') ? 'page' : undefined}
             onClick={collapseAfterClick}
           >
-            <EntityAvatar
-              name={user?.displayName || user?.email || '?'}
-              {...(user?.id ? { userId: user.id } : {})}
-              shape="circle"
-              size={32}
-            />
+            {/* The picture or colour chosen in settings, not just the
+                session's initial, so the menu matches every other face. */}
+            <MyAvatar size={32} />
             <div className="side-nav__user-text">
               <p className="side-nav__user-name">
                 {user?.displayName || user?.email?.split('@')[0] || '—'}

@@ -45,7 +45,7 @@ describe('Group screen loading and errors', () => {
     api.getWorkspacePosts.mockResolvedValue({ content: [] } as never);
     const screen = await render(<WorkspaceDetailScreen />);
 
-    expect(await screen.findByText('Không tải được nhóm')).toBeTruthy();
+    expect(await screen.findByText('Không tải được Workspace')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('group-retry'));
 
     expect(await screen.findByText('Mongodb')).toBeTruthy();
@@ -55,7 +55,7 @@ describe('Group screen loading and errors', () => {
     api.getWorkspace.mockRejectedValueOnce(new ApiError(404, 'Not found'));
     const screen = await render(<WorkspaceDetailScreen />);
 
-    expect(await screen.findByText('Không tìm thấy nhóm này')).toBeTruthy();
+    expect(await screen.findByText('Không tìm thấy Workspace này')).toBeTruthy();
     expect(screen.queryByTestId('group-retry')).toBeNull();
   });
 });

@@ -55,6 +55,8 @@ Change-password yêu cầu mật khẩu hiện tại và mật khẩu mới (12�
 | PATCH | /workspaces/{workspaceId} | OWNER/EDITOR theo field |
 | DELETE | /workspaces/{workspaceId} | OWNER |
 | GET | /workspaces/{workspaceId}/members | OWNER |
+| GET | /workspaces/{workspaceId}/members/directory | Thành viên ACTIVE (mọi vai trò) |
+| DELETE | /workspaces/{workspaceId}/members/me | Thành viên ACTIVE, trừ chủ sở hữu (`owner_id`) |
 | POST | /workspaces/{workspaceId}/members | OWNER |
 | PATCH | /workspaces/{workspaceId}/members/{userId} | OWNER |
 | DELETE | /workspaces/{workspaceId}/members/{userId} | OWNER |
@@ -107,6 +109,15 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 `clay`, `slate`), `null` nghĩa là suy màu từ tên. `invitedById` có thể là `null`
 (kiểu TS trước đây khai là `string`, không đúng).
 
+`GET /members/directory` là danh bạ chỉ đọc cho mọi thành viên: mỗi phần tử
+`{userId, displayName, hasAvatar, avatarColor, role}`, **không** có `email` hay
+`invitedById`. Sắp chủ sở hữu trước, rồi biên tập viên, rồi người xem, theo tên
+trong mỗi nhóm. Người ngoài nhóm nhận **404** như workspace không tồn tại. Tab
+Thành viên của EDITOR/VIEWER đọc endpoint này; `GET /members` vẫn chỉ cho OWNER
+(trước đây tab gọi nó cho mọi người nên EDITOR/VIEWER chỉ thấy lỗi).
+
+`DELETE /members/me` để thành viên tự rời nhóm: membership chuyển `REVOKED`, tăng `permissionVersion`, trả **204**. Chủ sở hữu ghi trong `workspaces.owner_id` nhận **409** (nhóm không có chủ thì không ai quản trị được); người không phải thành viên nhận **404**. Đường dẫn chữ `/me` được Spring ưu tiên hơn mẫu `/{userId}` nên không rơi vào hàm gỡ thành viên của chủ nhóm.
+
 ### Link mời (ADR-025)
 
 | Method | Route | Quyền | Ghi chú |
@@ -117,7 +128,7 @@ lấy email. `avatarColor` là khóa chữ thường (`navy`, `teal`, `plum`, `m
 | GET | /invites/{token} | **không cần đăng nhập** | Preview: chỉ `workspaceId`, tên nhóm, tên người mời, vai trò. `Cache-Control: no-store` |
 | POST | /invites/{token}/accept | Đã đăng nhập | Tạo membership ACTIVE, tăng `used_count` và `permissionVersion` |
 
-Token sai, hết hạn, hết lượt hoặc đã thu hồi đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
+Token sai, hết hạn, hết lượt, đã thu hồi, hoặc trỏ tới workspace đang PRIVATE đều trả **404** với cùng một thông báo, để người lạ không phân biệt được. `accept` kiểm tra lại mức hiển thị lúc dùng link, không chỉ lúc tạo. Hạ workspace xuống PRIVATE (qua `PATCH /workspaces/{id}` hoặc `PATCH /admin/workspaces/{id}/visibility`) thu hồi mọi link còn dùng được; link đã hết hạn, hết lượt hoặc đã thu hồi giữ nguyên trạng thái. Lượt dùng chỉ tăng ở `accept`, không tăng ở preview — bot xem trước link của ứng dụng chat tự gọi endpoint đó.
 
 ## 4. Tài liệu
 
@@ -233,8 +244,8 @@ Mã chuẩn: VALIDATION_ERROR, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, 
 | POST | /conversations/{id}/calls | Thành viên hội thoại 1:1 | Bắt đầu gọi. **201 kể cả khi máy bận hoặc offline** — khi đó `status` là `MISSED`, vì "không ai nghe" là kết quả của việc gọi chứ không phải lỗi khi gọi |
 | POST | /calls/{id}/accept | Chỉ người được gọi | 409 nếu không còn đổ chuông |
 | POST | /calls/{id}/decline | Chỉ người được gọi | 409 nếu không còn đổ chuông |
-| POST | /calls/{id}/end | Hai bên | Cúp được cả lúc đang đổ chuông lẫn đang nói |
-| POST | /calls/{id}/failed | Hai bên | Client báo peer connection không lên được; server không biết vì media không đi qua nó |
+| POST | /calls/{id}/end | Hai bên | Cúp được cả lúc đang đổ chuông lẫn đang nói. Gọi lại khi cuộc gọi đã đóng vẫn trả 200, không đổi gì đã ghi, và báo cho bên kia lần nữa để họ dừng |
+| POST | /calls/{id}/failed | Hai bên | Client báo peer connection không lên được; server không biết vì media không đi qua nó. Cuộc gọi đã đóng: như `/end` |
 | GET | /calls/ice-servers | Đăng nhập | STUN công cộng + credential TURN ngắn hạn (TTL 10 phút). **Không cache** vì credential hết hạn |
 | GET | /conversations/{id}/calls | Thành viên hội thoại | Lịch sử, mặc định 20 tối đa 100 |
 
@@ -243,7 +254,7 @@ Mã chuẩn: VALIDATION_ERROR, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, 
 | Hướng | Destination | Nội dung |
 |---|---|---|
 | Client gửi | `/app/calls/{callId}/signal` | `{kind: OFFER\|ANSWER\|ICE, payload}` — server **không đọc** payload, chỉ chuyển tiếp. Kiểm tra quyền **mỗi frame** vì callId do client ghi vào destination |
-| Server đẩy | `/user/queue/calls` | Thay đổi vòng đời: `{callId, conversationId, peerId, incoming, media, status, endReason}` |
+| Server đẩy | `/user/queue/calls` | Thay đổi vòng đời: `{callId, conversationId, peerId, incoming, media, status, endReason}`. Nghe máy và từ chối được báo cho cả hai bên: người được gọi có thể đang mở UniChat ở tab hoặc thiết bị khác, nơi đó cũng phải ngừng đổ chuông |
 | Server đẩy | `/user/queue/calls/signal` | Frame được chuyển tiếp: `{callId, kind, payload}` |
 | GET | /work-chat/conversations | Participant | page/size, mặc định 20, tối đa 100 |
 | POST | /work-chat/conversations/with/{userId} | Cùng nhóm | Tạo ở lần liên hệ đầu |
@@ -272,9 +283,9 @@ Nhóm: tên tối đa 120 ký tự, tối đa 50 người kể cả người t�
 
 Gửi và đọc tin nhắn, cùng tệp đính kèm, dùng **chung** các route `/conversations/{id}/...` cho cả hai loại hội thoại.
 
-`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt` và `unreadCount`. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
+`ConversationSummary` trả `kind`, `title` (tên nhóm, hoặc tên người còn lại), `otherUserId` (null với nhóm), `participants[]`, `lastMessage`, `lastMessageAt`, `lastCall` và `unreadCount`. `lastCall` là cuộc gọi đã kết thúc mới nhất, cùng dạng với một dòng của `GET /conversations/{id}/calls`, và chỉ có khi nó bắt đầu sau tin nhắn cuối; ngược lại là `null`. Danh sách xếp theo hoạt động mới nhất, tính cả cuộc gọi đã kết thúc; cuộc đang đổ chuông hoặc đang nói thì chưa tính. `unreadCount` chỉ đếm tin nhắn. Tin nhắn **không** mang trạng thái đã đọc: đó là mốc nước của từng người, và `unreadCount` là hình thức duy nhất UI nhận được.
 
-Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, hoặc nhóm đổi ảnh. Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
+Đẩy tin nhắn trực tiếp qua STOMP tại `/ws/work-chat`, destination `/user/queue/messages`; token đi trên CONNECT frame. Tin nhắn nhóm được fan-out tới từng destination của từng người chứ không qua topic chung (ADR-023). `/user/queue/conversations` báo rằng danh sách hội thoại đã đổi khi không có tin nhắn nào — được thêm vào nhóm, bị xóa, nhóm đổi tên, nhóm đổi ảnh, hoặc một cuộc gọi vừa kết thúc (báo cho cả hai bên). Thân frame là id của hội thoại đã đổi, để client bỏ ảnh đã cache trước khi tải lại.
 
 ## 13. Hive generation và admission — ADR-028
 
@@ -297,3 +308,53 @@ Private RAG response thêm nullable provider chứa model thực để tương t
 - Operation status includes task type, count-based progress and a canonical summary result when complete.
 - `GET /api/v1/workspaces/{workspaceId}/workspace-summaries/{summaryId}/documents?page=0&size=20` returns at most 100 per-document summaries with citations.
 - Private worker routes claim, report progress and complete a summary job. Each request is bound to the request ID and source fingerprint.
+
+## 14. Cảm xúc trên bài viết và bình luận
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| POST | /reactions | Thành viên ACTIVE của nhóm chứa bài | `{targetType: DISCUSSION \| DISCUSSION_REPLY, targetId, reactionType}`. Chọn lại đúng loại đang có thì gỡ; chọn loại khác thì đổi loại ngay trên dòng cũ |
+
+Bài hoặc bình luận không tồn tại, bài đã xóa, hoặc người gọi không thuộc nhóm chứa bài đều trả **404** với cùng thông báo "Bài viết không tồn tại hoặc đã bị xóa", để không lộ bài nào tồn tại. Trước đây ai đăng nhập cũng thả được cảm xúc và đọc được số đếm của bài trong nhóm riêng tư nếu biết ID.
+
+## 15. Thông báo
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /notifications | Người đăng nhập, chỉ thông báo của mình | `limit` mặc định 20, giữ trong khoảng 1–50; mới trước |
+| GET | /notifications/unread-count | Người đăng nhập | `{unreadCount}` |
+| POST | /notifications/{id}/read | Chủ thông báo | 404 khi không tồn tại; thông báo của người khác thì không đổi gì |
+| POST | /notifications/read-all | Người đăng nhập | Đánh dấu trong 100 thông báo mới nhất |
+
+Mỗi thông báo gồm `{id, type, workspaceId, payload, isRead, createdAt, actorName, discussionId, replyId, replyExcerpt, discussionTitle, workspaceName}`. Sáu trường cuối được tra lúc đọc danh sách chứ không lưu cùng thông báo. Cả sáu đều `null` khi bài đã xóa, Workspace không còn ACTIVE, hoặc người nhận không còn là thành viên ACTIVE: thông báo sống lâu hơn quyền truy cập, nên không được giữ lại tiêu đề hay bình luận của bài trong Workspace riêng tư. `replyId` là `null` khi thông báo nói về chính bài viết; `replyExcerpt` là mấy chữ đầu của bình luận, văn bản thuần một dòng, tối đa 140 ký tự (kết thúc bằng `…` khi bị cắt), `null` khi bình luận không còn hoặc không có chữ; `actorName` là `null` khi tài khoản không còn.
+
+Backend hiện chỉ tạo hai loại: `DISCUSSION_REPLY` (gửi tác giả bài) và `MENTION`.
+
+## 16. Sửa và xoá bình luận
+
+| Method | Route | Quyền | Ghi chú |
+|---|---|---|---|
+| PUT | /workspaces/{workspaceId}/discussions/{discussionId}/replies/{replyId} | Chỉ người viết bình luận; không ai sửa được câu trả lời của trợ lý AI | Body `{body}`, không được rỗng. Trả **200** với `ReplyResponse` đã sửa |
+| DELETE | /workspaces/{workspaceId}/discussions/{discussionId}/replies/{replyId} | Người viết bình luận, hoặc OWNER/EDITOR của nhóm | Trả **204**. Xoá luôn mọi trả lời bên dưới, ở mọi tầng |
+
+### Sửa
+
+Chỉ đổi nội dung; vị trí trong luồng bình luận giữ nguyên. OWNER/EDITOR gỡ được bình luận của người khác nhưng không sửa được, để không ai bị gán lời mình không viết. Bình luận đã sửa có `editedAt` (cột `discussion_replies.edited_at`, migration V51) và web hiện "đã chỉnh sửa". Gửi lại đúng nội dung cũ thì không đổi gì và không đánh dấu đã sửa.
+
+Bản sửa chỉ gửi thông báo nhắc tên cho người **mới** được nhắc; người đã được nhắc từ trước không bị báo lại. Thêm `@AI` khi sửa **không** hỏi trợ lý.
+
+Mã lỗi: không phải thành viên ACTIVE, không phải người viết, hoặc là câu trả lời của trợ lý: **403**. Nội dung rỗng: **422**. Bài đã đóng (`CLOSED`/`ARCHIVED`): **409**. Bài hoặc bình luận không có, đã xoá hoặc ở nơi khác: **404**.
+
+### Xoá
+
+Bình luận bị xoá hẳn khỏi cơ sở dữ liệu, không chỉ ẩn đi. Cùng lúc đó máy chủ:
+
+- xoá cảm xúc trên các bình luận bị xoá;
+- gỡ lời giải đã chấp nhận nếu lời giải nằm trong nhánh bị xoá, câu hỏi trở lại "chưa giải đáp";
+- trừ `replyCount` của bài đúng số bình luận đã xoá, không xuống dưới 0.
+
+Thông báo cũ trỏ tới bình luận đã xoá vẫn còn, nhưng `replyExcerpt` thành `null`. Trợ lý AI chưa kịp trả lời một bình luận đã xoá thì bỏ câu trả lời.
+
+Mã lỗi: người không phải thành viên ACTIVE, hoặc VIEWER xoá bình luận của người khác, nhận **403**. Bài không tồn tại, đã xoá hoặc thuộc nhóm khác, và bình luận không tồn tại hoặc thuộc bài khác, đều nhận **404**. ID sai định dạng nhận **422**.
+
+`ReplyResponse` có thêm `editedAt`, `canEdit` và `canDelete`. Hai cờ cho biết người đang đọc có được sửa, xoá bình luận này không, tính bằng đúng quy tắc trên. Web chỉ hiện nút "Sửa", "Xoá" khi cờ là `true`; máy chủ vẫn kiểm tra lại khi nhận lệnh. Máy chủ cũ không trả các trường này thì client coi là `false`.

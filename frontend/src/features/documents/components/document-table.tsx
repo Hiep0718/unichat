@@ -26,8 +26,13 @@ import './document-table.css';
 
 interface DocumentTableProps {
   workspaceId: string;
-  /** May manage existing documents (delete). OWNER and EDITOR only. */
+  /** May publish without approval and resync documents. OWNER and EDITOR. */
   canEdit: boolean;
+  /**
+   * May delete documents. OWNER only, matching the server: a deleted document
+   * leaves every member's answers and its citations leave past ones.
+   */
+  canDelete?: boolean;
   /**
    * May upload. Every active member can contribute; a contribution from a
    * member without {@link canEdit} is held for approval before the AI can use it.
@@ -57,6 +62,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   workspaceId,
   canEdit,
   canContribute = canEdit,
+  canDelete = false,
   reloadToken = 0,
 }) => {
   // The list lives in the query cache, so reopening this tab paints from it
@@ -425,13 +431,13 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
 
       <header className="document-management__header">
         <div className="document-management__title-zone">
-          <h2 className="document-management__title">Tài liệu của nhóm</h2>
+          <h2 className="document-management__title">Tài liệu của Workspace</h2>
           {/* Counted from the list already loaded: a file still being ingested
               is not one the assistant can read, so the total alone would
               overstate what it knows. */}
           <p className="document-management__subtitle">
             {total === 0
-              ? 'Chưa có tệp nào trong nhóm.'
+              ? 'Chưa có tệp nào trong Workspace.'
               : `${ready}/${total} tệp đã sẵn sàng cho Trợ lý AI`}
           </p>
         </div>
@@ -440,7 +446,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
             type="button"
             className="document-management__sync-btn"
             onClick={handleSyncVector}
-            title="Nạp lại toàn bộ tài liệu của nhóm cho trợ lý"
+            title="Nạp lại toàn bộ tài liệu của Workspace cho trợ lý"
           >
             <Icon name="sync" size={18} />
             Đồng bộ lại
@@ -469,7 +475,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
           documents={paginatedDocs}
           uploading={uploadingDocs}
           duplicates={duplicates}
-          canEdit={canEdit}
+          canDelete={canDelete}
           deleting={deletingDocumentId !== null}
           onDelete={handleDelete}
           onPreview={setPreviewDocument}

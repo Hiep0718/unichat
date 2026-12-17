@@ -2,7 +2,7 @@
  * Discussion Page — workspace-scoped discussion list with Reddit-style mechanics.
  * Route: /workspaces/:workspaceId/discussions
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 
@@ -13,6 +13,9 @@ import { GroupRail } from '../workspaces/components/group-rail';
 import { fetchDiscussions, DiscussionResponse } from './community-api';
 import type { FeedPostResponse } from './feed-api';
 import type { WorkspaceFace } from '../workspaces/workspace-schema';
+import { applyPostChange, usePostChanges } from './post-changes';
+import { useOpenPost } from './post-link';
+import { POST_COLUMN } from './use-post-column';
 import { FeedCard } from './components/feed-card';
 import { DiscussionControls } from './components/discussion-controls';
 import { NewDiscussionModal } from './components/new-discussion-modal';
@@ -42,8 +45,7 @@ function toFeedPost(d: DiscussionResponse): FeedPostResponse {
     reactions: d.reactions,
     backgroundKey: d.backgroundKey,
     acceptedReplyId: d.acceptedReplyId,
-    // Bookmarks are a feed concept; the group list neither shows nor sets them.
-    isBookmarked: false,
+    isBookmarked: d.isBookmarked,
     createdAt: d.createdAt,
     attachments: d.attachments ?? [],
     hasAiAnswer: d.hasAiAnswer,
@@ -78,6 +80,14 @@ const DiscussionPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // The search row stays in view while scrolled, so a search can start halfway
+  // down; its results are read from the first one.
+  const mainRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    if (query && main && main.getBoundingClientRect().top < 0) main.scrollIntoView();
+  }, [query]);
+
   // Cached per filter combination, so returning to this tab — or stepping
   // back to a filter already seen — paints immediately instead of refetching
   // and flashing an empty list, which is what made tab switching stutter.
@@ -99,15 +109,19 @@ const DiscussionPage: React.FC = () => {
   });
 
 
-  const navigateToPost = (discussionId: string) => {
-    navigate(`/feed/posts/${discussionId}?workspaceId=${workspaceId}`);
-  };
+  const openPost = useOpenPost();
+  usePostChanges((change) => {
+    const lists = { queryKey: ['workspaces', workspaceId, 'discussions'] };
+    queryClient.setQueriesData<DiscussionResponse[]>(lists, (shown) => shown && applyPostChange(shown, change));
+    // A pin moves the post in the list, an order only the server knows.
+    if (change.patch?.pinned !== undefined) void queryClient.invalidateQueries(lists);
+  });
 
   return (
     <div className="disc-list">
       {/* Rendered as the "Bài viết" tab of the group page, which already carries
           the group name, so only the controls remain here. */}
-      <div className="disc-list__main">
+      <div className="disc-list__main" ref={mainRef} {...POST_COLUMN}>
         <DiscussionControls
           searchInput={searchInput}
           onSearch={setSearchInput}
@@ -126,7 +140,7 @@ const DiscussionPage: React.FC = () => {
               <FeedCard
                 key={d.id}
                 post={toFeedPost(d)}
-                onOpen={() => navigateToPost(d.id)}
+                onOpen={(commenting) => openPost(workspaceId, d.id, commenting)}
                 onNavigate={navigate}
                 hideGroup
                 pinned={d.pinned}
@@ -164,7 +178,7 @@ function DiscussionEmptyState() {
         <Icon name="forum" size={32} />
       </div>
       <h3>Chưa có bài thảo luận</h3>
-      <p>Hãy là người đầu tiên tạo chủ đề thảo luận trong nhóm này.</p>
+      <p>Hãy là người đầu tiên tạo chủ đề thảo luận trong Workspace này.</p>
     </div>
   );
 }

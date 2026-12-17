@@ -240,6 +240,35 @@ class WorkspaceInviteServiceTest {
         assertThrows(ConflictError.class, () -> service.accept(guestId, token));
     }
 
+    @Test
+    void shouldNotAdmitAnyoneThroughALinkOnceTheGroupHasBecomePrivate() {
+        // Arrange: issued while SHARED, then the owner made the group theirs alone.
+        String token = givenIssuedToken(WorkspaceRole.VIEWER, 200);
+        workspaceRepository.findById(workspaceId).orElseThrow()
+                .setVisibility(WorkspaceVisibility.PRIVATE);
+        clearInvocations(memberRepository, inviteRepository, workspaceRepository);
+
+        // Act
+        var error = assertThrows(NotFoundError.class, () -> service.accept(guestId, token));
+
+        // Assert: answered like a dead link, and nothing was written.
+        assertTrue(error.getMessage().contains("không hợp lệ hoặc đã hết hạn"));
+        verify(memberRepository, never()).save(any());
+        verify(inviteRepository, never()).save(any());
+        verify(workspaceRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldNotDescribeAPrivateGroupToSomeoneHoldingAnOldLink() {
+        // Arrange
+        String token = givenIssuedToken(WorkspaceRole.VIEWER, 5);
+        workspaceRepository.findById(workspaceId).orElseThrow()
+                .setVisibility(WorkspaceVisibility.PRIVATE);
+
+        // Act and Assert
+        assertThrows(NotFoundError.class, () -> service.preview(token));
+    }
+
     /* ---------- Fixtures ---------- */
 
     private WorkspaceInvite issuedInvite;

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,6 +26,7 @@ import com.unichat.core.workspace.api.CreateWorkspaceRequest;
 import com.unichat.core.workspace.api.UpdateWorkspaceRequest;
 import com.unichat.core.workspace.api.WorkspaceCardStats;
 import com.unichat.core.workspace.domain.Workspace;
+import com.unichat.core.workspace.domain.WorkspaceInviteRepository;
 import com.unichat.core.workspace.domain.WorkspaceMember;
 import com.unichat.core.workspace.domain.WorkspaceMemberRepository;
 import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
@@ -39,6 +41,7 @@ class WorkspaceServiceTest {
     private WorkspaceMemberRepository workspaceMemberRepository;
     private WorkspaceStatsLoader statsLoader;
     private WorkspaceTopicRepository topicRepository;
+    private WorkspaceInviteRepository inviteRepository;
     private Clock clock;
     private WorkspaceService workspaceService;
 
@@ -50,8 +53,9 @@ class WorkspaceServiceTest {
         when(statsLoader.loadOne(any())).thenReturn(WorkspaceCardStats.empty());
         clock = Clock.fixed(Instant.parse("2026-07-16T00:00:00Z"), ZoneOffset.UTC);
         topicRepository = mock(WorkspaceTopicRepository.class);
+        inviteRepository = mock(WorkspaceInviteRepository.class);
         workspaceService = new WorkspaceService(workspaceRepository, workspaceMemberRepository,
-                statsLoader, topicRepository, clock);
+                statsLoader, topicRepository, inviteRepository, clock);
     }
 
     @Test
@@ -158,6 +162,69 @@ class WorkspaceServiceTest {
     }
 
     @Test
+    void shouldRevokeOutstandingInviteLinksWhenTheOwnerMakesTheGroupPrivate() {
+        // Arrange: a link issued while SHARED must not keep admitting people.
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        var workspace = givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.SHARED);
+        givenActiveMembers(workspaceId, 1);
+        var request = new UpdateWorkspaceRequest(
+                null, null, WorkspaceVisibility.PRIVATE, null, null, workspace.getVersion());
+
+        // Act
+        workspaceService.updateWorkspace(ownerId, workspaceId, request);
+
+        // Assert
+        verify(inviteRepository).revokeRedeemable(workspaceId, Instant.now(clock));
+    }
+
+    @Test
+    void shouldRevokeOutstandingInviteLinksWhenAnAdministratorMakesTheGroupPrivate() {
+        // Arrange
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.PUBLIC);
+        givenActiveMembers(workspaceId, 1);
+
+        // Act
+        workspaceService.setVisibilityAsAdmin(workspaceId, WorkspaceVisibility.PRIVATE);
+
+        // Assert
+        verify(inviteRepository).revokeRedeemable(workspaceId, Instant.now(clock));
+    }
+
+    @Test
+    void shouldKeepInviteLinksWhenTheGroupOpensUp() {
+        // Arrange
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.SHARED);
+        givenActiveMembers(workspaceId, 3);
+
+        // Act
+        workspaceService.setVisibilityAsAdmin(workspaceId, WorkspaceVisibility.PUBLIC);
+
+        // Assert
+        verify(inviteRepository, never()).revokeRedeemable(any(), any());
+    }
+
+    @Test
+    void shouldNotRevokeAnyLinkWhenDroppingToPrivateIsRefused() {
+        // Arrange
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.SHARED);
+        givenActiveMembers(workspaceId, 3);
+
+        // Act
+        assertThrows(ConflictError.class,
+                () -> workspaceService.setVisibilityAsAdmin(workspaceId, WorkspaceVisibility.PRIVATE));
+
+        // Assert
+        verify(inviteRepository, never()).revokeRedeemable(any(), any());
+    }
+
+    @Test
     void shouldApplyTheSameRuleWhenAnAdministratorChangesVisibility() {
         var ownerId = UUID.randomUUID();
         var workspaceId = UUID.randomUUID();
@@ -181,6 +248,19 @@ class WorkspaceServiceTest {
         assertEquals(WorkspaceVisibility.PUBLIC, response.visibility());
         assertEquals(1L, workspace.getPermissionVersion());
         verify(workspaceRepository).save(workspace);
+    }
+
+    @Test
+    void shouldAnswerADeletedPublicGroupAsMissing() {
+        // Arrange: the public branch reads no membership, so it needs its own check.
+        var ownerId = UUID.randomUUID();
+        var workspaceId = UUID.randomUUID();
+        var workspace = givenOwnedWorkspace(workspaceId, ownerId, WorkspaceVisibility.PUBLIC);
+        workspace.setStatus(com.unichat.core.workspace.domain.WorkspaceStatus.DELETING);
+
+        // Act and Assert
+        assertThrows(NotFoundError.class,
+                () -> workspaceService.getWorkspace(UUID.randomUUID(), workspaceId));
     }
 
     /** A workspace whose owner is an ACTIVE member, as every workspace has. */

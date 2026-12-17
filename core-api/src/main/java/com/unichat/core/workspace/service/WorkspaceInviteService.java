@@ -34,6 +34,7 @@ import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 import com.unichat.core.workspace.domain.WorkspaceRepository;
 import com.unichat.core.workspace.domain.WorkspaceRole;
 import com.unichat.core.workspace.domain.WorkspaceStatus;
+import com.unichat.core.workspace.domain.WorkspaceVisibility;
 
 /**
  * Invite links: issuing them, showing what they lead to, and redeeming them.
@@ -60,6 +61,7 @@ public class WorkspaceInviteService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String UNKNOWN_NAME = "Người dùng";
+    private static final String DEAD_LINK = "Link mời không hợp lệ hoặc đã hết hạn";
 
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository memberRepository;
@@ -152,7 +154,7 @@ public class WorkspaceInviteService {
      */
     public InvitePreview preview(String token) {
         WorkspaceInvite invite = requireUsable(token);
-        Workspace workspace = requireActiveWorkspace(invite.getWorkspaceId());
+        Workspace workspace = requireAdmittingWorkspace(invite.getWorkspaceId());
 
         return new InvitePreview(
                 workspace.getId(),
@@ -168,13 +170,18 @@ public class WorkspaceInviteService {
      * is public and chat clients fetch it by themselves: counting there would
      * let an unfurl bot spend the invitation before its recipient opened it.
      *
+     * <p>The workspace's visibility is checked again here, not only when the
+     * link was issued: a link created while the group was SHARED must not
+     * admit anyone once the owner has made it PRIVATE.
+     *
      * @return the workspace that was joined
      * @throws ConflictError if the caller is already an active member
+     * @throws NotFoundError if the link is dead or its workspace is PRIVATE
      */
     @Transactional
     public InvitePreview accept(UUID callerId, String token) {
         WorkspaceInvite invite = requireUsable(token);
-        Workspace workspace = requireActiveWorkspace(invite.getWorkspaceId());
+        Workspace workspace = requireAdmittingWorkspace(invite.getWorkspaceId());
         requireNotAlreadyIn(workspace.getId(), callerId);
 
         memberRepository.save(new WorkspaceMember(
@@ -211,13 +218,32 @@ public class WorkspaceInviteService {
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
     }
 
+    /**
+     * The workspace a link leads to, provided it may still take members.
+     *
+     * <p>A PRIVATE workspace is answered exactly like a dead link rather than
+     * with the owner-facing message of {@link WorkspaceVisibilityPolicy}: the
+     * person holding the link cannot change the group's level, and telling a
+     * stranger that the group exists but is private says more than a dead link
+     * should.
+     */
+    private Workspace requireAdmittingWorkspace(UUID workspaceId) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .filter(candidate -> WorkspaceStatus.ACTIVE.equals(candidate.getStatus()))
+                .orElseThrow(() -> new NotFoundError(DEAD_LINK));
+        if (WorkspaceVisibility.PRIVATE.equals(workspace.getVisibility())) {
+            throw new NotFoundError(DEAD_LINK);
+        }
+        return workspace;
+    }
+
     private WorkspaceInvite requireUsable(String token) {
         if (token == null || token.isBlank()) {
-            throw new NotFoundError("Link mời không hợp lệ hoặc đã hết hạn");
+            throw new NotFoundError(DEAD_LINK);
         }
         return inviteRepository.findByTokenHash(hash(token))
                 .filter(invite -> invite.isUsable(Instant.now(clock)))
-                .orElseThrow(() -> new NotFoundError("Link mời không hợp lệ hoặc đã hết hạn"));
+                .orElseThrow(() -> new NotFoundError(DEAD_LINK));
     }
 
     private void requireNotAlreadyIn(UUID workspaceId, UUID userId) {

@@ -138,7 +138,7 @@ export default function LoginScreen() {
           <UCTextInput
             label="Email"
             icon="mail-outline"
-            placeholder="ban@truong.edu.vn"
+            placeholder="Nhập địa chỉ email"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"

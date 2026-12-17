@@ -51,4 +51,18 @@ public class Reaction {
     public UUID getTargetId() { return targetId; }
     public String getReactionType() { return reactionType; }
     public Instant getCreatedAt() { return createdAt; }
+
+    /**
+     * Swaps this reaction for another kind, keeping the row.
+     *
+     * <p>Updated in place rather than deleted and re-inserted: Hibernate
+     * flushes inserts before deletes, so the new row met
+     * {@code UNIQUE(user_id, target_type, target_id)} while the old one was
+     * still there, and changing Thích to Yêu thích could fail.
+     *
+     * @param reactionType the new kind, as {@link ReactionType#name()}
+     */
+    public void changeType(String reactionType) {
+        this.reactionType = reactionType;
+    }
 }

@@ -37,7 +37,7 @@ public class BookmarkService {
     @Transactional
     public boolean toggle(UUID userId, UUID discussionId) {
         discussionRepository.findById(discussionId)
-                .orElseThrow(() -> new NotFoundError("Discussion not found"));
+                .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
 
         return bookmarkRepository.findByUserIdAndDiscussionId(userId, discussionId)
                 .map(existing -> {

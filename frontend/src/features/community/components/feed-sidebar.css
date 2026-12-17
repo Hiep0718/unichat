@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 14px;
   position: sticky;
-  top: 22px;
+  top: var(--feed-header-height);
   align-self: start;
 }
 

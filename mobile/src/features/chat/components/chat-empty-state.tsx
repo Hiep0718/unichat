@@ -4,13 +4,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { UCIcon } from '../../../components/uc-icon';
 import { dock, radii, workplace, palette } from '../../../design/tokens';
 import { shadows } from '../../../design/shadows';
-import { WorkspaceCover } from '../../workspaces/components/workspace-cover';
+import { COVER_ASPECT, WorkspaceCover } from '../../workspaces/components/workspace-cover';
 import { fonts } from '../../../design/typography';
 
 interface ChatEmptyStateProps {
   readonly workspaceId: string;
   readonly workspaceName: string;
   readonly topics?: readonly string[];
+  readonly hasCover?: boolean;
+  /** Lần nhóm được cập nhật, để ảnh bìa vừa thay được tải lại. */
+  readonly coverVersion?: string;
   /** Số tài liệu trợ lý đọc được trên tổng số; null khi chưa tải xong. */
   readonly readiness: { readonly ready: number; readonly total: number } | null;
   readonly suggestions: readonly string[];
@@ -41,7 +44,7 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
   return (
     <View style={styles.container}>
       <View style={styles.cover}>
-        <WorkspaceCover workspaceId={workspaceId} name={workspaceName} topics={topics} />
+        <WorkspaceCover workspaceId={workspaceId} name={workspaceName} topics={topics} hasCover={props.hasCover} version={props.coverVersion} />
         <View style={styles.coverIcon}>
           <UCIcon name="auto-awesome" size={26} color={palette.trenAnh} />
         </View>
@@ -77,11 +80,11 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', paddingTop: 8 },
-  cover: { width: 240, height: 146, borderRadius: 20, overflow: 'hidden', marginBottom: 18, ...shadows.card },
+  cover: { width: 240, aspectRatio: COVER_ASPECT, borderRadius: 20, overflow: 'hidden', marginBottom: 18, ...shadows.card },
   coverIcon: {
     position: 'absolute',
     alignSelf: 'center',
-    top: 49,
+    top: 58,
     width: 48,
     height: 48,
     borderRadius: 24,

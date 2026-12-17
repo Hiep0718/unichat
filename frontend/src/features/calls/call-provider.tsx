@@ -11,11 +11,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 
 import { useRealtime } from '../realtime/realtime-provider';
 import { acceptCall, declineCall, endCall, getIceServers, reportCallFailed, startCall, toRtcIceServers } from './call-api';
+import { isAlreadyOver, microphoneAvailable, NO_MICROPHONE, NOT_REPORTED, setupErrorText } from './call-failure';
 import { callReducer, IDLE, isBusy } from './call-machine';
 import { onCallEvents, onCallSignals, sendSignal } from './call-signalling';
 import { CallPeer } from './peer-connection';
+import { useCallTimers } from './use-call-timers';
+import { useRingtone } from './use-ringtone';
 
 import type { ReactNode } from 'react';
+import type { CallEndReason } from './call-api';
 import type { CallState } from './call-machine';
 import type { RelayedSignal, SignalKind } from './call-signalling';
 
@@ -23,6 +27,11 @@ interface CallContextValue {
   readonly state: CallState;
   /** Why the last attempt could not start, for a message the user reads. */
   readonly error: string | null;
+  /**
+   * Goes up each time the server has recorded the end of a call, which is when
+   * its history is worth reading again. The panel closes before that.
+   */
+  readonly recordedCalls: number;
   /** `peerName` labels the panel; incoming calls get it from the server. */
   readonly placeCall: (conversationId: string, peerName: string) => Promise<void>;
   readonly answer: () => Promise<void>;
@@ -33,34 +42,26 @@ interface CallContextValue {
 
 const CallContext = createContext<CallContextValue | null>(null);
 
-/** How long the reason for an ended call stays on screen. */
-const ENDED_NOTICE_MS = 4000;
-
-/**
- * Shown when the page cannot reach a microphone at all.
- *
- * Almost always the secure-context rule rather than a missing device:
- * `getUserMedia` is absent on plain HTTP except on localhost, which is
- * exactly what happens when this is opened over a LAN address for testing.
- */
-const NO_MICROPHONE = 'Trình duyệt chặn micro vì trang không chạy trên HTTPS.';
-
-/** Whether this page may open a microphone at all. */
-function microphoneAvailable(): boolean {
-  return typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
-}
-
 export function CallProvider({ children }: { readonly children: ReactNode }) {
   const connection = useRealtime();
   const [state, dispatch] = useReducer(callReducer, IDLE);
 
   const peer = useRef<CallPeer | null>(null);
+  /**
+   * The call this browser is setting up or on, cleared the moment it ends.
+   *
+   * Setting a call up waits on the network and on a permission prompt, and the
+   * call can end during either. Every step checks this before going on, or the
+   * microphone would open for a call that is already over.
+   */
+  const activeCall = useRef<string | null>(null);
   /** Frames that arrived before there was a peer to give them to. */
   const buffered = useRef<RelayedSignal[]>([]);
   const audio = useRef<HTMLAudioElement | null>(null);
   // State, not a ref: a message held in a ref never reaches the screen,
   // because nothing re-renders when it changes.
   const [error, setError] = useState<string | null>(null);
+  const [recordedCalls, setRecordedCalls] = useState(0);
   /** Read inside callbacks that must not re-subscribe when the call changes. */
   const current = useRef(state);
   useEffect(() => {
@@ -70,22 +71,50 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
   const teardown = useCallback(() => {
     peer.current?.close();
     peer.current = null;
+    activeCall.current = null;
     buffered.current = [];
     if (audio.current) audio.current.srcObject = null;
   }, []);
 
-  const buildPeer = useCallback(async (callId: string): Promise<CallPeer> => {
+  /**
+   * Ends the call on this screen first, then tells the server.
+   *
+   * The server informs the other side only, on the understanding that this one
+   * already knows.
+   */
+  const finish = useCallback(
+    async (callId: string, reason: CallEndReason, report: (id: string) => Promise<unknown>) => {
+      teardown();
+      dispatch({ type: 'finished', callId, reason });
+      try {
+        await report(callId);
+      } catch (failure) {
+        if (!isAlreadyOver(failure)) setError(NOT_REPORTED);
+      }
+      setRecordedCalls((count) => count + 1);
+    },
+    [teardown],
+  );
+
+  /** Gives up on a call that could not be set up, unless it is already over. */
+  const failCall = useCallback((callId: string, cause?: unknown) => {
+    if (activeCall.current !== callId) return;
+    setError(setupErrorText(cause));
+    // Only this browser knows the media never came up, so it has to say so.
+    void finish(callId, 'CONNECTION_FAILED', reportCallFailed);
+  }, [finish]);
+
+  /** Returns null when the call ended while the servers were being fetched. */
+  const buildPeer = useCallback(async (callId: string): Promise<CallPeer | null> => {
     const iceServers = toRtcIceServers(await getIceServers());
+    if (activeCall.current !== callId) return null;
     const send = (kind: SignalKind, payload: string) => {
       if (connection) sendSignal(connection, callId, kind, payload);
     };
 
     return new CallPeer({ iceServers }, send, {
       onConnected: () => dispatch({ type: 'connected' }),
-      onFailed: () => {
-        // Only this browser knows the media never came up, so it has to say so.
-        void reportCallFailed(callId).catch(() => undefined);
-      },
+      onFailed: () => failCall(callId),
       onRemoteStream: (stream) => {
         if (audio.current) {
           audio.current.srcObject = stream;
@@ -93,7 +122,7 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
         }
       },
     });
-  }, [connection]);
+  }, [connection, failCall]);
 
   const applySignal = useCallback(async (signal: RelayedSignal) => {
     const active = peer.current;
@@ -103,39 +132,66 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
       buffered.current.push(signal);
       return;
     }
-    if (signal.kind === 'ANSWER') await active.acceptAnswer(signal.payload);
+    // A frame still in flight from an earlier call.
+    if (signal.callId !== activeCall.current) return;
+
+    // The caller is still fetching servers and opening a microphone while the
+    // phone rings, so whoever answers quickly has a peer before the offer.
+    if (signal.kind === 'OFFER') await active.answer(signal.payload);
+    if (signal.kind === 'ANSWER') {
+      dispatch({ type: 'picked-up' });
+      await active.acceptAnswer(signal.payload);
+    }
     if (signal.kind === 'ICE') await active.addCandidate(signal.payload);
   }, []);
+
+  const receive = useCallback(async (signal: RelayedSignal) => {
+    try {
+      await applySignal(signal);
+    } catch (failure) {
+      // One unusable candidate is one path fewer; without a description there
+      // is no call.
+      if (signal.kind !== 'ICE') failCall(signal.callId, failure);
+    }
+  }, [applySignal, failCall]);
 
   // Lifecycle frames. Subscribed once for the session, not per call.
   useEffect(() => {
     if (!connection) return;
     return onCallEvents(connection, (event) => {
       dispatch({ type: 'server', event });
+      if (event.callId !== current.current.callId) return;
+      // Told to every tab of the person who answered; the one that did has the
+      // call in hand, and the others stop ringing.
+      if (event.status === 'ACTIVE' && event.incoming && activeCall.current !== event.callId) {
+        buffered.current = [];
+        dispatch({ type: 'answered-elsewhere', callId: event.callId });
+      }
       const terminal = event.status !== 'RINGING' && event.status !== 'ACTIVE';
-      if (terminal && event.callId === current.current.callId) teardown();
+      // A call this browser ended itself is already closed and recorded here.
+      if (!terminal || !isBusy(current.current)) return;
+      teardown();
+      setRecordedCalls((count) => count + 1);
     });
   }, [connection, teardown]);
 
   useEffect(() => {
     if (!connection) return;
     return onCallSignals(connection, (signal) => {
-      void applySignal(signal);
+      void receive(signal);
     });
-  }, [connection, applySignal]);
+  }, [connection, receive]);
 
   // A call outlives a route change but not the tab, so release the microphone
   // if this unmounts for any reason.
   useEffect(() => teardown, [teardown]);
 
-  // The panel says why the call ended, then goes away on its own. Waiting for
-  // a dismissal would leave "Người này đang bận" on screen until noticed, and
-  // block the next call, since a visible call is a busy one.
-  useEffect(() => {
-    if (state.phase !== 'ended') return;
-    const timer = window.setTimeout(() => dispatch({ type: 'cleared' }), ENDED_NOTICE_MS);
-    return () => window.clearTimeout(timer);
-  }, [state.phase, state.callId]);
+  const clear = useCallback(() => {
+    dispatch({ type: 'cleared' });
+    setError(null);
+  }, []);
+  useCallTimers(state, clear, failCall);
+  useRingtone(state);
 
   const placeCall = useCallback(async (conversationId: string, peerName: string) => {
     if (isBusy(current.current)) return;
@@ -161,11 +217,21 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
     });
 
     // Offline or busy comes back already finished; there is nothing to negotiate.
-    if (call.status !== 'RINGING') return;
+    if (call.status !== 'RINGING') {
+      setRecordedCalls((count) => count + 1);
+      return;
+    }
 
-    peer.current = await buildPeer(call.id);
-    await peer.current.offer();
-  }, [buildPeer]);
+    activeCall.current = call.id;
+    try {
+      const created = await buildPeer(call.id);
+      if (!created) return;
+      peer.current = created;
+      await created.offer();
+    } catch (failure) {
+      failCall(call.id, failure);
+    }
+  }, [buildPeer, failCall]);
 
   const answer = useCallback(async () => {
     const { callId } = current.current;
@@ -176,32 +242,34 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
     }
     setError(null);
 
-    await acceptCall(callId);
-    dispatch({ type: 'answered' });
+    activeCall.current = callId;
+    try {
+      await acceptCall(callId);
+      dispatch({ type: 'answered' });
 
-    const created = await buildPeer(callId);
-    peer.current = created;
+      const created = await buildPeer(callId);
+      if (!created) return;
+      peer.current = created;
 
-    // The offer arrived while it was ringing; everything after it is ICE.
-    const offer = buffered.current.find((signal) => signal.kind === 'OFFER');
-    const rest = buffered.current.filter((signal) => signal.kind === 'ICE');
-    buffered.current = [];
-
-    if (offer) await created.answer(offer.payload);
-    for (const candidate of rest) await created.addCandidate(candidate.payload);
-  }, [buildPeer]);
+      // Whatever arrived while it was ringing. The offer may not be among it
+      // yet, in which case it is answered when it comes.
+      const early = buffered.current;
+      buffered.current = [];
+      for (const signal of early) await receive(signal);
+    } catch (failure) {
+      failCall(callId, failure);
+    }
+  }, [buildPeer, failCall, receive]);
 
   const decline = useCallback(async () => {
     const { callId } = current.current;
-    teardown();
-    if (callId) await declineCall(callId);
-  }, [teardown]);
+    if (callId) await finish(callId, 'DECLINED', declineCall);
+  }, [finish]);
 
   const hangUp = useCallback(async () => {
     const { callId } = current.current;
-    teardown();
-    if (callId) await endCall(callId);
-  }, [teardown]);
+    if (callId) await finish(callId, 'HUNG_UP', endCall);
+  }, [finish]);
 
   const toggleMute = useCallback(() => {
     const muted = !current.current.muted;
@@ -210,8 +278,8 @@ export function CallProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const value = useMemo<CallContextValue>(
-    () => ({ state, error, placeCall, answer, decline, hangUp, toggleMute }),
-    [state, error, placeCall, answer, decline, hangUp, toggleMute],
+    () => ({ state, error, recordedCalls, placeCall, answer, decline, hangUp, toggleMute }),
+    [state, error, recordedCalls, placeCall, answer, decline, hangUp, toggleMute],
   );
 
   return (

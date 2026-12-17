@@ -4,7 +4,7 @@
  * Messages arrive newest-first from the server and are reversed for display,
  * so paging back through history stays a matter of appending to the array.
  */
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { Icon } from '../../../components/icon';
 import { CallButton } from '../../calls/components/call-button';
@@ -12,6 +12,7 @@ import { CallLogEntry } from '../../calls/components/call-log-entry';
 import { ConversationAvatar } from './conversation-avatar';
 import { ChatComposer } from './chat-composer';
 import { MessageBubble } from './message-bubble';
+import { useThreadScroll } from '../use-thread-scroll';
 import type { CallHistoryEntryDto } from '../../calls/call-api';
 import type { Conversation, DirectMessage } from '../work-chat-api';
 import './message-thread.css';
@@ -30,6 +31,11 @@ interface MessageThreadProps {
   readonly onToggleSettings: () => void;
   /** Whether that panel is currently open, so the button can say so. */
   readonly settingsOpen: boolean;
+  /** Whether older messages remain on the server, beyond those loaded. */
+  readonly hasOlder?: boolean;
+  readonly loadingOlder?: boolean;
+  /** Loads the next page back; the button is drawn only when this is given. */
+  readonly onLoadOlder?: () => void;
 }
 
 export function MessageThread({
@@ -39,6 +45,9 @@ export function MessageThread({
   onSend,
   onToggleSettings,
   settingsOpen,
+  hasOlder = false,
+  loadingOlder = false,
+  onLoadOlder,
 }: MessageThreadProps) {
   // Messages and calls are interleaved by time rather than stacked in two
   // groups: a call that happened mid-conversation belongs where it happened.
@@ -52,6 +61,9 @@ export function MessageThread({
     return entries.reverse();
   }, [messages, calls]);
   const isGroup = conversation.kind === 'GROUP';
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const handleScroll = useThreadScroll(scrollerRef, contentRef, conversation.id, messages);
 
   return (
     <section className="message-thread">
@@ -81,25 +93,40 @@ export function MessageThread({
         )}
       </header>
 
-      <div className="message-thread__messages">
-        {ordered.length === 0 ? (
-          <p className="message-thread__empty">
-            Chưa có tin nhắn. Gửi lời chào trước nhé.
-          </p>
-        ) : (
-          ordered.map((entry) =>
-            entry.call ? (
-              <CallLogEntry key={`call-${entry.call.id}`} entry={entry.call} />
-            ) : (
-              <MessageBubble
-                key={entry.message!.id}
-                conversationId={conversation.id}
-                message={entry.message!}
-                showSender={isGroup}
-              />
-            ),
-          )
-        )}
+      <div className="message-thread__messages" ref={scrollerRef} onScroll={handleScroll}>
+        <div className="message-thread__list" ref={contentRef}>
+          {/* A button rather than loading on scroll: a short thread opens with
+              its top already in view, so a scroll trigger would fire at once. */}
+          {hasOlder && onLoadOlder && (
+            <button
+              type="button"
+              className="message-thread__older"
+              onClick={onLoadOlder}
+              disabled={loadingOlder}
+            >
+              <Icon name="history" size={16} />
+              {loadingOlder ? 'Đang tải…' : 'Xem tin cũ hơn'}
+            </button>
+          )}
+          {ordered.length === 0 ? (
+            <p className="message-thread__empty">
+              Chưa có tin nhắn. Gửi lời chào trước nhé.
+            </p>
+          ) : (
+            ordered.map((entry) =>
+              entry.call ? (
+                <CallLogEntry key={`call-${entry.call.id}`} entry={entry.call} />
+              ) : (
+                <MessageBubble
+                  key={entry.message!.id}
+                  conversationId={conversation.id}
+                  message={entry.message!}
+                  showSender={isGroup}
+                />
+              ),
+            )
+          )}
+        </div>
       </div>
 
       <ChatComposer onSend={onSend} />

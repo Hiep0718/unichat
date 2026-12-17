@@ -35,6 +35,7 @@ import com.unichat.core.workchat.api.MessageResponse;
 import com.unichat.core.workchat.domain.ChatAttachmentKind;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.domain.ConversationParticipant;
+import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.domain.ConversationParticipantRepository;
 import com.unichat.core.workchat.domain.DirectConversationRepository;
 import com.unichat.core.workchat.domain.DirectMessage;
@@ -77,7 +78,8 @@ class DirectMessageAttachmentTest {
                 mock(ContactDirectory.class),
                 new ConversationAccess(conversationRepository, participantRepository),
                 new ConversationSummaryAssembler(
-                        participantRepository, messageRepository, userRepository),
+                        participantRepository, messageRepository,
+                        mock(CallRepository.class), userRepository),
                 attachmentService,
                 userRepository,
                 mock(ApplicationEventPublisher.class),

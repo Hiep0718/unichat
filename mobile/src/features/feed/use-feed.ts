@@ -16,6 +16,9 @@ import type { FeedFilter, FeedPage, FeedPost } from './feed-types';
 
 export const FEED_KEY = ['feed'] as const;
 
+/** Số liệu ở dải đầu bảng tin. */
+export const FEED_STATS_KEY = ['feed-stats'] as const;
+
 /** Trang kế, hoặc undefined khi đã hết. */
 export function nextPageOf(last: FeedPage): number | undefined {
   if (last.last === true) return undefined;

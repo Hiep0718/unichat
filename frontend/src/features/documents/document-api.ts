@@ -5,7 +5,8 @@
  * @see api-contracts.md §4 (Tài liệu)
  */
 
-import { fetchJson, getAccessToken, getApiBaseUrl } from '../../lib/api-client';
+import { fetchJson } from '../../lib/api-client';
+import { uploadWithProgress } from '../../lib/upload-with-progress';
 
 export type DocumentStatus =
   | 'PENDING_APPROVAL'
@@ -92,47 +93,20 @@ export async function uploadWorkspaceDocument(
     formData.append('contributionReason', contribution.reason);
   }
 
-  const token = getAccessToken();
-
-  return new Promise<IngestionJobResponse>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const baseUrl = getApiBaseUrl();
-    xhr.open('POST', `${baseUrl}/api/v1/workspaces/${workspaceId}/documents`);
-
-    if (token) {
-      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    }
-
-    if (xhr.upload && onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          const percent = Math.round((event.loaded / event.total) * 100);
-          onProgress(percent);
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          const data = JSON.parse(xhr.responseText);
-          resolve(Array.isArray(data) ? data[0] : data);
-        } catch {
-          reject(new Error('Phản hồi từ máy chủ không hợp lệ'));
-        }
-      } else {
-        try {
-          const errorData = JSON.parse(xhr.responseText);
-          reject(new Error(errorData.detail || errorData.title || 'Lỗi khi tải lên tài liệu'));
-        } catch {
-          reject(new Error(`Tải lên thất bại với mã lỗi HTTP ${xhr.status}`));
-        }
-      }
-    };
-
-    xhr.onerror = () => reject(new Error('Lỗi kết nối mạng khi tải lên tài liệu'));
-    xhr.send(formData);
-  });
+  // The shared helper refreshes an expired access token and sends again; this
+  // hand-written XHR used to fail the first upload after a quiet spell.
+  const data = await uploadWithProgress<IngestionJobResponse | IngestionJobResponse[]>(
+    `/workspaces/${workspaceId}/documents`,
+    formData,
+    {
+      onProgress,
+      fallbackMessage: 'Lỗi khi tải lên tài liệu',
+      networkMessage: 'Lỗi kết nối mạng khi tải lên tài liệu',
+    },
+  );
+  const job = Array.isArray(data) ? data[0] : data;
+  if (!job) throw new Error('Phản hồi từ máy chủ không hợp lệ');
+  return job;
 }
 
 export async function uploadWorkspaceDocuments(

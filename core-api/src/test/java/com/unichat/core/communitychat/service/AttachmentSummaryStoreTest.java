@@ -103,7 +103,7 @@ class AttachmentSummaryStoreTest {
         // Act & Assert
         ConflictError error = assertThrows(ConflictError.class,
                 () -> store.readSummarisable(workspaceId, discussionId, unapproved.getId(), memberId));
-        assertTrue(error.getMessage().contains("chờ trưởng nhóm duyệt"));
+        assertTrue(error.getMessage().contains("chờ chủ Workspace duyệt"));
     }
 
     @Test

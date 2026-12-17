@@ -218,7 +218,7 @@ public class GroupConversationService {
 
     private void requireContact(UUID callerId, UUID userId) {
         if (!contactDirectory.canMessage(callerId, userId)) {
-            throw new AuthorizationError("Chỉ thêm được thành viên cùng nhóm với bạn");
+            throw new AuthorizationError("Chỉ thêm được thành viên cùng Workspace với bạn");
         }
     }
 

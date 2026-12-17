@@ -1,5 +1,6 @@
 package com.unichat.core.workchat.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -12,6 +13,9 @@ import com.unichat.core.user.domain.User;
 import com.unichat.core.user.domain.UserRepository;
 import com.unichat.core.workchat.api.ConversationSummary;
 import com.unichat.core.workchat.api.ParticipantSummary;
+import com.unichat.core.workchat.call.api.CallHistoryEntry;
+import com.unichat.core.workchat.call.domain.Call;
+import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.domain.ConversationParticipant;
 import com.unichat.core.workchat.domain.ConversationParticipantRepository;
 import com.unichat.core.workchat.domain.DirectConversation;
@@ -21,9 +25,9 @@ import com.unichat.core.workchat.domain.DirectMessageRepository;
 /**
  * Turns conversations into the rows the list shows.
  *
- * <p>A row needs four things that live in four places — the newest message, the
- * caller's unread count, who is taking part, and their names — so this gathers
- * each for the whole page in one query rather than per row.
+ * <p>A row needs five things that live in five places — the newest message, the
+ * newest call, the caller's unread count, who is taking part, and their names —
+ * so this gathers each for the whole page in one query rather than per row.
  *
  * <p>Separate from {@link DirectMessageService} because assembling a row is not
  * the same job as sending and reading messages, and keeping both in one class
@@ -38,13 +42,16 @@ public class ConversationSummaryAssembler {
 
     private final ConversationParticipantRepository participantRepository;
     private final DirectMessageRepository messageRepository;
+    private final CallRepository callRepository;
     private final UserRepository userRepository;
 
     public ConversationSummaryAssembler(ConversationParticipantRepository participantRepository,
                                         DirectMessageRepository messageRepository,
+                                        CallRepository callRepository,
                                         UserRepository userRepository) {
         this.participantRepository = participantRepository;
         this.messageRepository = messageRepository;
+        this.callRepository = callRepository;
         this.userRepository = userRepository;
     }
 
@@ -56,18 +63,15 @@ public class ConversationSummaryAssembler {
         }
         List<UUID> ids = conversations.stream().map(DirectConversation::getId).toList();
         Map<UUID, List<ConversationParticipant>> members = participantsByConversation(ids);
-        Map<UUID, DirectMessage> latest = latestByConversation(ids);
-        Map<UUID, Long> unread = unreadByConversation(ids, callerId);
-        Map<UUID, String> names = namesOf(members);
+        PageData data = new PageData(
+                members,
+                namesOf(members),
+                latestByConversation(ids),
+                latestCallByConversation(ids),
+                unreadByConversation(ids, callerId));
 
         return conversations.stream()
-                .map(conversation -> toSummary(
-                        conversation,
-                        callerId,
-                        latest.get(conversation.getId()),
-                        unread.getOrDefault(conversation.getId(), 0L),
-                        members.getOrDefault(conversation.getId(), List.of()),
-                        names))
+                .map(conversation -> toSummary(conversation, callerId, data))
                 .toList();
     }
 
@@ -88,25 +92,48 @@ public class ConversationSummaryAssembler {
 
     /* ---------- Private helpers ---------- */
 
-    private ConversationSummary toSummary(DirectConversation conversation, UUID callerId,
-                                          DirectMessage latest, long unreadCount,
-                                          List<ConversationParticipant> members,
-                                          Map<UUID, String> names) {
+    /** What a page of rows draws on, gathered once, by conversation or by user. */
+    private record PageData(
+            Map<UUID, List<ConversationParticipant>> members,
+            Map<UUID, String> names,
+            Map<UUID, DirectMessage> latestMessages,
+            Map<UUID, Call> latestCalls,
+            Map<UUID, Long> unread) {
+    }
+
+    private ConversationSummary toSummary(DirectConversation conversation, UUID callerId, PageData data) {
+        UUID id = conversation.getId();
+        DirectMessage latest = data.latestMessages().get(id);
         UUID otherUserId = conversation.isGroup() ? null : conversation.otherThan(callerId);
         return new ConversationSummary(
-                conversation.getId(),
+                id,
                 conversation.getKind(),
                 conversation.isGroup()
                         ? conversation.getTitle()
-                        : names.getOrDefault(otherUserId, UNKNOWN_NAME),
+                        : data.names().getOrDefault(otherUserId, UNKNOWN_NAME),
                 otherUserId,
-                members.stream()
-                        .map(member -> toParticipant(member, callerId, names))
+                data.members().getOrDefault(id, List.of()).stream()
+                        .map(member -> toParticipant(member, callerId, data.names()))
                         .toList(),
                 latest == null ? null : preview(latest.getBody()),
                 conversation.getLastMessageAt(),
-                unreadCount,
+                callSinceLastMessage(conversation, data.latestCalls().get(id), callerId),
+                data.unread().getOrDefault(id, 0L),
                 conversation.hasAvatarImage());
+    }
+
+    /**
+     * The call to show in place of the last message, or null when the message
+     * is newer. Compared by when the call started, as the thread orders them.
+     */
+    private static CallHistoryEntry callSinceLastMessage(DirectConversation conversation,
+                                                         Call call, UUID callerId) {
+        if (call == null) {
+            return null;
+        }
+        Instant lastMessageAt = conversation.getLastMessageAt();
+        boolean messageIsNewer = lastMessageAt != null && !call.getStartedAt().isAfter(lastMessageAt);
+        return messageIsNewer ? null : CallHistoryEntry.forReader(call, callerId);
     }
 
     private static ParticipantSummary toParticipant(ConversationParticipant participant,
@@ -130,6 +157,14 @@ public class ConversationSummaryAssembler {
                         message -> message,
                         // Two messages can share the newest timestamp; either
                         // serves as the preview.
+                        (first, second) -> first));
+    }
+
+    private Map<UUID, Call> latestCallByConversation(List<UUID> conversationIds) {
+        return callRepository.findLatestFinishedPerConversation(conversationIds).stream()
+                .collect(Collectors.toMap(
+                        Call::getConversationId,
+                        call -> call,
                         (first, second) -> first));
     }
 

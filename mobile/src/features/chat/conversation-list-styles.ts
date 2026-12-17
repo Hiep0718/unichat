@@ -3,48 +3,12 @@ import { spacing, radii, palette } from '../../design/tokens';
 import { typography } from '../../design/typography';
 
 export const conversationListStyles = StyleSheet.create({
-  header: {
-    backgroundColor: palette.nen,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.ke,
-    paddingHorizontal: spacing.md,
-    paddingBottom: 10,
-    zIndex: 10,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  headerCircleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.full,
-    backgroundColor: palette.ke,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitleWrap: {
-    flex: 1,
-  },
-  headerTitle: {
-    ...typography.labelMd,
-    fontSize: 16,
-    fontWeight: '700',
-    color: palette.muc,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: palette.mucMo,
-    fontWeight: '500',
-  },
   newChatBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: palette.nhan,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    height: 40,
     borderRadius: radii.full,
     gap: 4,
     shadowColor: palette.nhan,
@@ -61,10 +25,12 @@ export const conversationListStyles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: palette.beMat,
+    backgroundColor: palette.nen,
     borderRadius: radii.full,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.md,
+    paddingHorizontal: 14,
+    minHeight: 44,
     borderWidth: 1,
     borderColor: palette.vien,
     gap: 8,

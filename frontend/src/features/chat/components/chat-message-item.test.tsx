@@ -104,6 +104,15 @@ describe('ChatMessageItem', () => {
     expect(screen.queryByRole('button', { name: 'Sao chép câu trả lời' })).not.toBeInTheDocument();
   });
 
+  it('should show the asker the face it is given beside their question', () => {
+    const message: MessageItem = { id: 'user-2', role: 'USER', content: 'Index là gì?' };
+    const { container } = render(
+      <ChatMessageItem message={message} askerAvatar={<span data-testid="asker-face" />} />,
+    );
+
+    expect(container.querySelector('.chat-msg--user .chat-msg__avatar')).toContainElement(screen.getByTestId('asker-face'));
+  });
+
   it('should render the animated thinking bubble with the latest step title when streaming', () => {
     const message: MessageItem = { id: 'assistant-pending', role: 'ASSISTANT', content: '', isStreaming: true };
     const { container, rerender } = render(<ChatMessageItem message={message} />);

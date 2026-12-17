@@ -11,15 +11,19 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.unichat.core.common.error.NotFoundError;
 import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.communitychat.api.ReactionRequest;
 import com.unichat.core.communitychat.api.ReactionSummary;
+import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionReplyRepository;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
 import com.unichat.core.communitychat.domain.Reaction;
 import com.unichat.core.communitychat.domain.ReactionRepository;
 import com.unichat.core.communitychat.domain.ReactionType;
 import com.unichat.core.shared.util.UuidGenerator;
+import com.unichat.core.workspace.domain.WorkspaceMemberRepository;
+import com.unichat.core.workspace.domain.WorkspaceMemberStatus;
 
 /**
  * Reactions on posts and replies.
@@ -33,28 +37,43 @@ public class ReactionService {
 
     private static final String DISCUSSION = "DISCUSSION";
     private static final String DISCUSSION_REPLY = "DISCUSSION_REPLY";
+    private static final String DELETED = "DELETED";
+    private static final String NOT_FOUND = "Bài viết không tồn tại hoặc đã bị xóa";
 
     private final ReactionRepository reactionRepository;
     private final DiscussionRepository discussionRepository;
     private final DiscussionReplyRepository discussionReplyRepository;
+    private final WorkspaceMemberRepository memberRepository;
 
     public ReactionService(ReactionRepository reactionRepository,
                            DiscussionRepository discussionRepository,
-                           DiscussionReplyRepository discussionReplyRepository) {
+                           DiscussionReplyRepository discussionReplyRepository,
+                           WorkspaceMemberRepository memberRepository) {
         this.reactionRepository = reactionRepository;
         this.discussionRepository = discussionRepository;
         this.discussionReplyRepository = discussionReplyRepository;
+        this.memberRepository = memberRepository;
     }
 
     /**
      * Applies a reaction and returns the target's new summary.
      *
+     * <p>Only an active member of the group the post belongs to may react.
+     * Anyone signed in used to be able to, given a post's id: react to a
+     * private group's post and read its counts back, or leave rows against an
+     * id that matched nothing.
+     *
      * @return counts per type plus the caller's own reaction
+     * @throws NotFoundError if the post or comment does not exist, was
+     *                       deleted, or belongs to a group the caller is not
+     *                       in; one answer for all three, so the response does
+     *                       not reveal which posts exist
      */
     @Transactional
     public ReactionSummary toggleReaction(UUID userId, ReactionRequest request) {
         String targetType = requireTargetType(request.targetType());
         ReactionType requested = parseType(request.reactionType());
+        requireReachable(userId, targetType, request.targetId());
 
         Optional<Reaction> existing = reactionRepository
                 .findByUserIdAndTargetTypeAndTargetId(userId, targetType, request.targetId());
@@ -66,8 +85,8 @@ public class ReactionService {
             mine = null;
         } else if (existing.isPresent()) {
             // Swapping one reaction for another leaves the total unchanged.
-            reactionRepository.delete(existing.get());
-            reactionRepository.save(newReaction(userId, targetType, request.targetId(), requested));
+            existing.get().changeType(requested.name());
+            reactionRepository.save(existing.get());
             mine = requested;
         } else {
             reactionRepository.save(newReaction(userId, targetType, request.targetId(), requested));
@@ -134,6 +153,26 @@ public class ReactionService {
             return raw;
         }
         throw new ValidationError("Đối tượng nhận cảm xúc không hợp lệ: " + raw);
+    }
+
+    /**
+     * Confirms the target is a live post, or a comment on one, in a group the
+     * caller belongs to.
+     */
+    private void requireReachable(UUID userId, String targetType, UUID targetId) {
+        UUID discussionId = DISCUSSION.equals(targetType)
+                ? targetId
+                : discussionReplyRepository.findById(targetId)
+                        .orElseThrow(() -> new NotFoundError(NOT_FOUND))
+                        .getDiscussionId();
+        Discussion discussion = discussionRepository.findById(discussionId)
+                .filter(found -> !DELETED.equals(found.getStatus()))
+                .orElseThrow(() -> new NotFoundError(NOT_FOUND));
+        boolean member = memberRepository.findByWorkspaceIdAndUserIdAndStatus(
+                discussion.getWorkspaceId(), userId, WorkspaceMemberStatus.ACTIVE).isPresent();
+        if (!member) {
+            throw new NotFoundError(NOT_FOUND);
+        }
     }
 
     private void adjustScore(String targetType, UUID targetId, int delta) {

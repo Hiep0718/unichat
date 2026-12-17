@@ -40,11 +40,16 @@ const owner = member({
 });
 
 let getMembers: ReturnType<typeof vi.spyOn>;
+let fetchDirectory: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   // getMembers is typed by the response, which also carries workspaceId.
   getMembers = vi.spyOn(memberApi, 'getMembers')
     .mockResolvedValue([owner, member()].map((m) => ({ ...m, workspaceId: WORKSPACE_ID })));
+  // The directory every non-owner reads: the same people, no email, no inviter.
+  fetchDirectory = vi.spyOn(memberApi, 'fetchMemberDirectory').mockResolvedValue(
+    [owner, member()].map(({ userId, displayName, hasAvatar, avatarColor, role }) => (
+      { userId, displayName, hasAvatar, avatarColor, role })));
   vi.spyOn(authContext, 'useAuth').mockReturnValue({
     user: { id: ME },
   } as ReturnType<typeof authContext.useAuth>);
@@ -102,8 +107,8 @@ describe('MemberPanel', () => {
 
     // Assert
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
-    expect(screen.queryByLabelText(`Gỡ ${owner.email} khỏi nhóm`)).toBeNull();
-    expect(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm')).toBeTruthy();
+    expect(screen.queryByLabelText(`Gỡ ${owner.email} khỏi Workspace`)).toBeNull();
+    expect(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace')).toBeTruthy();
   });
 
   it('should leave a non-owner no way to change anyone', async () => {
@@ -113,7 +118,36 @@ describe('MemberPanel', () => {
     // Assert
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
     expect(screen.queryByRole('button', { name: /Mời thành viên/ })).toBeNull();
-    expect(screen.queryByLabelText(/khỏi nhóm$/)).toBeNull();
+    expect(screen.queryByLabelText(/khỏi Workspace$/)).toBeNull();
+  });
+
+  it('should show an editor or viewer who is in the group instead of an error', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: false });
+
+    // Assert: the directory is read, the owner-only list never asked for.
+    await waitFor(() => expect(screen.getByText('taolahieptqn122')).toBeTruthy());
+    expect(screen.getByText('(2)')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(getMembers).not.toHaveBeenCalled();
+  });
+
+  it('should not show other members’ email addresses to a non-owner', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: false });
+
+    // Assert
+    await waitFor(() => expect(screen.getByText('hungdz1372004')).toBeTruthy());
+    expect(screen.queryByText(/@gmail\.com/)).toBeNull();
+  });
+
+  it('should keep reading the management list for the owner', async () => {
+    // Arrange, Act
+    renderPanel({ isOwner: true });
+
+    // Assert
+    await waitFor(() => expect(getMembers).toHaveBeenCalled());
+    expect(fetchDirectory).not.toHaveBeenCalled();
   });
 
   it('should ask before removing someone, and do nothing if refused', async () => {
@@ -124,7 +158,7 @@ describe('MemberPanel', () => {
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
 
     // Act
-    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm'));
+    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace'));
 
     // Assert
     expect(window.confirm).toHaveBeenCalled();
@@ -141,7 +175,7 @@ describe('MemberPanel', () => {
     await waitFor(() => expect(screen.getByText('Chủ sở hữu')).toBeTruthy());
 
     // Act
-    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi nhóm'));
+    await userEvent.click(screen.getByLabelText('Gỡ taolahieptqn122@gmail.com khỏi Workspace'));
 
     // Assert
     await waitFor(() => expect(screen.getByRole('alert').textContent)
@@ -176,7 +210,7 @@ describe('MemberPanel visibility guidance', () => {
     renderPanel({ isOwner: false, visibility: 'PRIVATE' });
 
     // Assert
-    await waitFor(() => expect(getMembers).toHaveBeenCalled());
+    await waitFor(() => expect(fetchDirectory).toHaveBeenCalled());
     expect(screen.queryByText(/chỉ mình bạn truy cập được/)).toBeNull();
   });
 
@@ -188,5 +222,37 @@ describe('MemberPanel visibility guidance', () => {
     // Assert
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Mời thành viên/ })).toBeTruthy());
+  });
+});
+
+describe('MemberPanel invite dialog', () => {
+  it('should open one dialog offering both email and link invites', async () => {
+    // Arrange
+    renderPanel({ visibility: 'SHARED' });
+    const button = await screen.findByRole('button', { name: /Mời thành viên/ });
+
+    // Act
+    await userEvent.click(button);
+
+    // Assert
+    expect(screen.getByRole('dialog', { name: 'Mời thành viên' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Qua email/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Qua link/ })).toBeTruthy();
+  });
+
+  it('should close the dialog after an email invite succeeds', async () => {
+    // Arrange
+    vi.spyOn(memberApi, 'inviteMember').mockResolvedValue(
+      { ...member({ userId: 'u-new' }), workspaceId: WORKSPACE_ID },
+    );
+    renderPanel({ visibility: 'SHARED' });
+    await userEvent.click(await screen.findByRole('button', { name: /Mời thành viên/ }));
+
+    // Act
+    await userEvent.type(screen.getByLabelText('Email'), 'ban@example.com');
+    await userEvent.click(screen.getByRole('button', { name: /Gửi lời mời/ }));
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

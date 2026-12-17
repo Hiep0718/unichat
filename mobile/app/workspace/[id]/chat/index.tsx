@@ -12,7 +12,7 @@ export default function NewWorkspaceChatScreen() {
   if (!isValidUuid(id)) {
     return (
       <View style={styles.center}>
-        <Text style={styles.text}>Nhóm không tồn tại.</Text>
+        <Text style={styles.text}>Workspace không tồn tại.</Text>
       </View>
     );
   }

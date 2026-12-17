@@ -128,6 +128,23 @@
   color: var(--ws-ok-ink);
 }
 
+.reply-node__link--danger {
+  color: var(--color-error);
+}
+
+.reply-node__edited {
+  font-style: normal;
+}
+
+/* The question that stands in for "Xoá" until it is answered. */
+.reply-node__confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--color-on-surface);
+}
+
 .reply-node__link:focus-visible {
   outline: 2px solid var(--nhan);
   outline-offset: 2px;

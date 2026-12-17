@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { UCTabHero } from '../../../components/uc-tab-hero';
+import { HERO_SLOT_HEIGHT, UCTabHero } from '../../../components/uc-tab-hero';
 
 import { MemberAvatar } from './member-avatar';
 import { palette } from '../../../design/tokens';
@@ -32,11 +32,11 @@ export function AccountHero({
   avatarVersion,
 }: AccountHeroProps) {
   return (
-    <UCTabHero title="Tài khoản">
+    <UCTabHero title="Tài khoản" subtitle="Hồ sơ, giao diện và bảo mật của bạn." testID="account-hero">
       <View style={styles.identity}>
         <MemberAvatar
           name={displayName}
-          size={58}
+          size={HERO_SLOT_HEIGHT}
           userId={userId}
           hasAvatar={hasAvatar}
           avatarColor={avatarColor}
@@ -57,7 +57,7 @@ export function AccountHero({
 }
 
 const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', marginTop: 20 },
+  identity: { flexDirection: 'row', alignItems: 'center' },
   avatarRing: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.28)' },
   identityText: { flex: 1, marginLeft: 14 },
   name: {

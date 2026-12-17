@@ -97,14 +97,14 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
 
   return (
     <form
-      className={`chat-composer ${dragging ? 'chat-composer--dragging' : ''}`}
+      className={`message-composer ${dragging ? 'message-composer--dragging' : ''}`}
       onSubmit={submit}
       onDragOver={onDragOver}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
       {error && (
-        <p className="chat-composer__error" role="alert">
+        <p className="message-composer__error" role="alert">
           {error}
         </p>
       )}
@@ -112,16 +112,16 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
       <ComposerChips files={files} disabled={sending} onRemove={removeAt} />
 
       {sending && files.length > 0 && (
-        <p className="chat-composer__progress" role="status">
+        <p className="message-composer__progress" role="status">
           Đang gửi {files.length} tệp… {progress}%
         </p>
       )}
 
-      <div className="chat-composer__row">
+      <div className="message-composer__row">
         <input
           ref={fileInput}
           type="file"
-          className="chat-composer__file-input"
+          className="message-composer__file-input"
           multiple
           accept={ACCEPT}
           aria-label="Chọn tệp để gửi"
@@ -129,7 +129,7 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
         />
         <button
           type="button"
-          className="chat-composer__attach"
+          className="message-composer__attach"
           onClick={() => fileInput.current?.click()}
           disabled={sending || files.length >= MAX_CHAT_FILES}
           aria-label="Đính kèm tệp"
@@ -138,7 +138,7 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
         </button>
 
         <input
-          className="chat-composer__input"
+          className="message-composer__input"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onPaste={(event) => accept(Array.from(event.clipboardData.files))}
@@ -149,7 +149,7 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
 
         <button
           type="submit"
-          className="chat-composer__send"
+          className="message-composer__send"
           disabled={!canSend}
           aria-label="Gửi"
         >
@@ -182,15 +182,15 @@ function ComposerChips({ files, disabled, onRemove }: ComposerChipsProps) {
   if (files.length === 0) return null;
 
   return (
-    <ul className="chat-composer__chips">
+    <ul className="message-composer__chips">
       {files.map((file, index) => (
-        <li className="chat-composer__chip" key={`${file.name}-${index}`}>
+        <li className="message-composer__chip" key={`${file.name}-${index}`}>
           <Icon name={file.type.startsWith('image/') ? 'image' : 'description'} size={16} />
-          <span className="chat-composer__chip-name">{file.name}</span>
-          <span className="chat-composer__chip-size">{formatBytes(file.size)}</span>
+          <span className="message-composer__chip-name">{file.name}</span>
+          <span className="message-composer__chip-size">{formatBytes(file.size)}</span>
           <button
             type="button"
-            className="chat-composer__chip-remove"
+            className="message-composer__chip-remove"
             onClick={() => onRemove(index)}
             disabled={disabled}
             aria-label={`Bỏ ${file.name}`}

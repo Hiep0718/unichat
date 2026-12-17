@@ -114,6 +114,32 @@ describe('callReducer', () => {
     });
   });
 
+  it('should end a call this browser finished, and only that one', () => {
+    const ringing = given(RINGING_IN);
+
+    const other = callReducer(ringing, { type: 'finished', callId: 'call-2', reason: 'HUNG_UP' });
+    expect(other.phase).toBe('incoming');
+
+    const ended = callReducer(ringing, { type: 'finished', callId: 'call-1', reason: 'DECLINED' });
+    expect(ended.phase).toBe('ended');
+    expect(ended.endReason).toBe('DECLINED');
+  });
+
+  it('should ring for a new call while the last one is closing, but not for the same one', () => {
+    const ended = callReducer(given(RINGING_IN), {
+      type: 'finished', callId: 'call-1', reason: 'DECLINED',
+    });
+
+    // A late copy of the ring that was just declined must not bring it back.
+    expect(callReducer(ended, { type: 'server', event: RINGING_IN }).phase).toBe('ended');
+
+    const next = callReducer(ended, {
+      type: 'server', event: { ...RINGING_IN, callId: 'call-2' },
+    });
+    expect(next.phase).toBe('incoming');
+    expect(next.callId).toBe('call-2');
+  });
+
   it('should return to idle only once the call has ended', () => {
     const ringing = given(RINGING_IN);
     expect(callReducer(ringing, { type: 'cleared' }).phase).toBe('incoming');

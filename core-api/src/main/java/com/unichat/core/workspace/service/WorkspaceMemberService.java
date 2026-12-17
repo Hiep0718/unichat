@@ -1,5 +1,6 @@
 package com.unichat.core.workspace.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import com.unichat.core.user.domain.User;
 import com.unichat.core.user.domain.UserRepository;
 import com.unichat.core.workspace.api.AddWorkspaceMemberRequest;
 import com.unichat.core.workspace.api.UpdateWorkspaceMemberRequest;
+import com.unichat.core.workspace.api.WorkspaceMemberDirectoryEntry;
 import com.unichat.core.workspace.api.WorkspaceMemberResponse;
 import com.unichat.core.workspace.domain.Workspace;
 import com.unichat.core.workspace.domain.WorkspaceMember;
@@ -29,6 +31,12 @@ import com.unichat.core.workspace.domain.WorkspaceRole;
  */
 @Service
 public class WorkspaceMemberService {
+
+    /** Role in declaration order (OWNER, EDITOR, VIEWER), then name. */
+    private static final Comparator<WorkspaceMemberDirectoryEntry> DIRECTORY_ORDER =
+            Comparator.comparing(WorkspaceMemberDirectoryEntry::role)
+                    .thenComparing(entry -> entry.displayName() == null ? "" : entry.displayName(),
+                            String.CASE_INSENSITIVE_ORDER);
 
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository workspaceMemberRepository;
@@ -61,6 +69,39 @@ public class WorkspaceMemberService {
 
         return members.stream()
                 .map(m -> toResponse(m, userMap.get(m.getUserId())))
+                .toList();
+    }
+
+    /**
+     * Lists who is in a workspace, for any of its members.
+     *
+     * <p>The Thành viên tab is shown to everyone in a group, but
+     * {@link #getMembers} is the owner's management view and refused everyone
+     * else, so an editor or viewer opened the tab to an error and an empty
+     * list beside a member count. This answers what the tab shows and nothing
+     * the owner's view adds: no email addresses, no inviter.
+     *
+     * <p>Owners first, then editors, then viewers, alphabetical within each,
+     * so the people to ask about the group head the list.
+     *
+     * @throws NotFoundError if the caller is not an active member, the same
+     *                       answer as for a workspace that does not exist
+     */
+    @Transactional(readOnly = true)
+    public List<WorkspaceMemberDirectoryEntry> getDirectory(UUID currentUserId, UUID workspaceId) {
+        workspaceMemberRepository
+                .findByWorkspaceIdAndUserIdAndStatus(workspaceId, currentUserId, WorkspaceMemberStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
+
+        List<WorkspaceMember> members = workspaceMemberRepository
+                .findByWorkspaceIdAndStatus(workspaceId, WorkspaceMemberStatus.ACTIVE);
+        Map<UUID, User> users = userRepository
+                .findAllById(members.stream().map(WorkspaceMember::getUserId).toList()).stream()
+                .collect(Collectors.toMap(User::getId, user -> user));
+
+        return members.stream()
+                .map(member -> toDirectoryEntry(member, users.get(member.getUserId())))
+                .sorted(DIRECTORY_ORDER)
                 .toList();
     }
 
@@ -148,6 +189,36 @@ public class WorkspaceMemberService {
         workspaceRepository.save(workspace);
     }
 
+    /**
+     * Takes the caller out of a workspace they belong to.
+     *
+     * <p>Removing a member used to be the owner's alone, so someone who had
+     * joined a public group could only leave by asking its owner. The owner of
+     * record cannot leave: a group with no owner is one nobody can administer,
+     * and handing it over is a separate act that does not exist yet.
+     *
+     * @throws NotFoundError if the caller is not an active member, the same
+     *                       answer as for a workspace that does not exist
+     * @throws ConflictError if the caller is the workspace's owner
+     */
+    @Transactional
+    public void leave(UUID currentUserId, UUID workspaceId) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
+        WorkspaceMember member = workspaceMemberRepository
+                .findByWorkspaceIdAndUserIdAndStatus(workspaceId, currentUserId, WorkspaceMemberStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
+
+        if (workspace.getOwnerId().equals(currentUserId)) {
+            throw new ConflictError("Chủ sở hữu không thể rời Workspace. Hãy xóa Workspace nếu không còn dùng.");
+        }
+
+        member.setStatus(WorkspaceMemberStatus.REVOKED);
+        workspaceMemberRepository.save(member);
+        workspace.incrementPermissionVersion();
+        workspaceRepository.save(workspace);
+    }
+
     private Workspace validateOwnerAccess(UUID currentUserId, UUID workspaceId) {
         Workspace workspace = workspaceRepository.findById(workspaceId)
                 .orElseThrow(() -> new NotFoundError("Workspace không tồn tại"));
@@ -161,6 +232,20 @@ public class WorkspaceMemberService {
         }
 
         return workspace;
+    }
+
+    /** One membership as other members see it; no address, no inviter. */
+    private static WorkspaceMemberDirectoryEntry toDirectoryEntry(WorkspaceMember member, User user) {
+        if (user == null) {
+            return new WorkspaceMemberDirectoryEntry(member.getUserId(), null, false, null, member.getRole());
+        }
+        AvatarColor colour = user.getAvatarColor();
+        return new WorkspaceMemberDirectoryEntry(
+                member.getUserId(),
+                user.getDisplayName(),
+                user.hasAvatarImage(),
+                colour == null ? null : colour.key(),
+                member.getRole());
     }
 
     /**

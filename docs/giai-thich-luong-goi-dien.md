@@ -297,6 +297,31 @@ self-match là chuyện chỉ xảy ra với database thật.
 
 ---
 
+### Cập nhật 2026-12-14 — hai lỗi ở phía trình duyệt
+
+**Kẹt ở "Đang kết nối…".** A chỉ gửi OFFER sau khi lấy xong cấu hình STUN và mở được
+micro, trong khi B đã đổ chuông từ trước. B bấm Nghe nhanh thì OFFER tới sau, và
+`applySignal` cũ chỉ xử lý ANSWER và ICE nên bỏ qua nó. Giờ OFFER đến muộn vẫn được trả
+lời, và cuộc gọi không nối được sau 30 giây sẽ tự kết thúc.
+
+**Bấm "Kết thúc" không tắt.** `CallService.hangUp` chỉ báo cho người kia, vì coi như máy
+của người bấm đã tự biết. Frontend lại chờ server báo. Giờ trình duyệt tự đóng ngay rồi
+mới báo server; lỗi 409 nghĩa là cuộc gọi đã kết thúc sẵn nên không báo lỗi.
+
+**Bên kia kết thúc mà bên này vẫn gọi.** `PresenceTracker` nằm trong RAM của từng tiến
+trình. Khi hai Core API dùng chung database (bản deploy và máy cá nhân), máy này không thấy
+hai người đang gọi qua máy kia, tưởng họ đã bỏ đi và `AbandonedCallSweeper` đóng cuộc gọi
+sau vài giây. Âm thanh đi thẳng giữa hai trình duyệt nên vẫn nghe bình thường; tới khi B bấm
+Kết thúc, server trả 409 "đã kết thúc" và không báo cho A, nên A chờ tới lúc WebRTC tự đứt,
+khoảng 20 giây. Đã sửa hai chỗ:
+
+- `/end` và `/failed` luôn báo cho bên kia, kể cả khi cuộc gọi đã bị đóng trong database.
+- `AbandonedCallSweeper` chỉ đóng cuộc gọi của người **đã kết nối tới chính nó** trong lúc
+  gọi rồi rời đi. Ngoại lệ: cuộc gọi có từ trước khi tiến trình khởi động được coi là còn
+  sót lại, nên đừng khởi động thêm một Core API vào database đang có người gọi.
+
+---
+
 ## 9. Dữ liệu được lưu, và cố tình không lưu
 
 ### Lưu vĩnh viễn (bảng `calls`)
@@ -384,6 +409,8 @@ frontend/src/features/calls/
 ├── call-machine.ts              Reducer thuần cho trạng thái UI
 ├── call-provider.tsx            Context, nối state machine với WebRTC + socket
 ├── call-signalling.ts           Gửi/nhận frame qua WebSocket
+├── call-failure.ts              Phân loại lỗi và câu báo cho người dùng
+├── use-call-timers.ts           Tự ẩn thông báo, tự bỏ cuộc gọi quá 30 giây không nối được
 ├── peer-connection.ts           Wrapper quanh RTCPeerConnection
 └── components/
     ├── call-button.tsx          Nút gọi trong khung chat

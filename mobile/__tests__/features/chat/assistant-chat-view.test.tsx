@@ -122,6 +122,6 @@ describe('AssistantChatView', () => {
     jest.mocked(workspaceApi.getWorkspaceDocuments).mockResolvedValue({ content: [doc('c', 'PROCESSING')] } as never);
     const screen = await renderView();
 
-    expect(await screen.findByPlaceholderText('Nhóm chưa có tài liệu sẵn sàng')).toBeTruthy();
+    expect(await screen.findByPlaceholderText('Workspace chưa có tài liệu sẵn sàng')).toBeTruthy();
   });
 });

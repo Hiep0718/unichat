@@ -223,11 +223,16 @@ describe('SideNavBar', () => {
     expect(nav).toHaveClass('side-nav--expanded');
   });
 
-  it('enforces flex-shrink: 0 on nav items and overlay-only expansion without shifting main content', () => {
+  it('enforces flex-shrink: 0 on nav items and moves the main content aside while the rail is open', () => {
     const sideCss = readFileSync(join(process.cwd(), 'src/components/side-nav-bar.css'), 'utf8');
     const shellCss = readFileSync(join(process.cwd(), 'src/app/app-shell.css'), 'utf8');
 
     expect(sideCss).toMatch(/\.side-nav__item\s*\{[^}]*flex-shrink:\s*0/);
-    expect(shellCss).not.toContain('margin-left: var(--sidebar-width)');
+    // The conditions that move the page are the ones that widen the rail; a rail
+    // suppressed after a click is closed, so it must not move anything.
+    const moved = /\.app-shell:has\(([^{]*)\)\s*\.app-shell__main\s*\{\s*margin-left: var\(--sidebar-width\)/.exec(shellCss);
+    expect(moved?.[1]).toContain('.side-nav:not(.side-nav--suppressed):hover');
+    expect(moved?.[1]).toContain('.side-nav:not(.side-nav--suppressed) :focus-visible');
+    expect(moved?.[1]).toContain('.side-nav--expanded');
   });
 });

@@ -15,6 +15,7 @@ import com.unichat.core.workchat.call.domain.Call;
 import com.unichat.core.workchat.call.domain.CallEndReason;
 import com.unichat.core.workchat.call.domain.CallMedia;
 import com.unichat.core.workchat.call.domain.CallRepository;
+import com.unichat.core.workchat.domain.ConversationListChangedEvent;
 import com.unichat.core.workchat.domain.DirectConversation;
 import com.unichat.core.workchat.service.ConversationAccess;
 import com.unichat.core.workchat.ws.PresenceTracker;
@@ -89,8 +90,7 @@ public class CallService {
         Call call = callRepository.save(Call.ring(conversationId, callerId, calleeId, media, now));
 
         if (refusal != null) {
-            call.finish(refusal, now);
-            publishTo(callerId, call);
+            finish(call, refusal, now, callerId);
             return call;
         }
 
@@ -98,23 +98,29 @@ public class CallService {
         return call;
     }
 
-    /** The callee picked up. */
+    /**
+     * The callee picked up.
+     *
+     * <p>Both are told: the callee may have UniChat open in another tab or on
+     * another device, which is ringing too and has to stop.
+     */
     public Call answer(UUID calleeId, UUID callId) {
         Call call = require(callId);
         stateMachine.requireCanAnswer(call, calleeId);
 
         call.answer(Instant.now());
         publishTo(call.getCallerId(), call);
+        publishTo(calleeId, call);
         return call;
     }
 
-    /** The callee refused. */
+    /** The callee refused. Both are told, for the reason {@link #answer} gives. */
     public Call decline(UUID calleeId, UUID callId) {
         Call call = require(callId);
         stateMachine.requireCanDecline(call, calleeId);
 
-        call.finish(CallEndReason.DECLINED, Instant.now());
-        publishTo(call.getCallerId(), call);
+        finish(call, CallEndReason.DECLINED, Instant.now(), call.getCallerId());
+        publishTo(calleeId, call);
         return call;
     }
 
@@ -125,12 +131,7 @@ public class CallService {
      * already knows, and sending it back would race with their own teardown.
      */
     public Call hangUp(UUID actorId, UUID callId) {
-        Call call = require(callId);
-        stateMachine.requireCanHangUp(call, actorId);
-
-        call.finish(CallEndReason.HUNG_UP, Instant.now());
-        publishTo(call.otherParty(actorId), call);
-        return call;
+        return endFor(actorId, callId, CallEndReason.HUNG_UP);
     }
 
     /**
@@ -141,12 +142,7 @@ public class CallService {
      * passes through this server.
      */
     public Call reportFailed(UUID actorId, UUID callId) {
-        Call call = require(callId);
-        stateMachine.requireCanHangUp(call, actorId);
-
-        call.finish(CallEndReason.CONNECTION_FAILED, Instant.now());
-        publishTo(call.otherParty(actorId), call);
-        return call;
+        return endFor(actorId, callId, CallEndReason.CONNECTION_FAILED);
     }
 
     /** One conversation's calls, newest first, for the history panel. */
@@ -185,6 +181,37 @@ public class CallService {
     private Call require(UUID callId) {
         return callRepository.findById(callId)
                 .orElseThrow(() -> new NotFoundError("Không tìm thấy cuộc gọi"));
+    }
+
+    /**
+     * Ends a call on behalf of one side, and tells the other.
+     *
+     * <p>The other is told even when the call is already closed. A sweep can
+     * close a call without either browser hearing of it, and the two go on
+     * talking; refusing here left the one who did not hang up on a dead line
+     * until their connection timed out. What was recorded stays as it was.
+     */
+    private Call endFor(UUID actorId, UUID callId, CallEndReason reason) {
+        Call call = require(callId);
+        stateMachine.requireCanHangUp(call, actorId);
+
+        UUID other = call.otherParty(actorId);
+        if (call.getStatus().isLive()) {
+            finish(call, reason, Instant.now(), other);
+        } else {
+            publishTo(other, call);
+        }
+        return call;
+    }
+
+    /**
+     * Ends a call and says so: to one side about the call itself, and to both
+     * about their conversation list, where it is now the latest activity.
+     */
+    private void finish(Call call, CallEndReason reason, Instant now, UUID recipientId) {
+        call.finish(reason, now);
+        publishTo(recipientId, call);
+        events.publishEvent(new ConversationListChangedEvent(call.participants(), call.getConversationId()));
     }
 
     private void publishTo(UUID recipientId, Call call) {

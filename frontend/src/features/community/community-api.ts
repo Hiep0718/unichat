@@ -1,7 +1,8 @@
 /**
  * REST API client for discussions, reactions, and notifications.
  */
-import { fetchJson, getAccessToken } from '../../lib/api-client';
+import { fetchAuthorized, fetchJson } from '../../lib/api-client';
+import { uploadWithProgress } from '../../lib/upload-with-progress';
 
 import type { AvatarColorKey } from '../../components/entity-avatar';
 
@@ -140,6 +141,15 @@ export interface ReplyResponse {
   authorAvatarColor?: AvatarColorKey | null;
   /** Empty for a human reply. */
   citations: ReplyCitation[];
+  /** When the writer last changed the text; null or absent while never edited. */
+  editedAt?: string | null;
+  /** Whether the reader may change the text: they wrote it, and it is not the assistant's. */
+  canEdit?: boolean;
+  /**
+   * Whether the reader may delete this comment: they wrote it, or they own or
+   * edit the group. Absent from older servers, which read as "no".
+   */
+  canDelete?: boolean;
 }
 
 export interface NotificationResponse {
@@ -149,6 +159,16 @@ export interface NotificationResponse {
   payload: string;
   isRead: boolean;
   createdAt: string;
+  /** Who caused it; null when unknown. Absent from older servers, as are those below. */
+  actorName?: string | null;
+  /** The post to open; null when it is gone or the reader may no longer open it. */
+  discussionId?: string | null;
+  /** The comment it is about, or null when it is about the post itself. */
+  replyId?: string | null;
+  /** That comment's opening words as plain text; null when there are none to show. */
+  replyExcerpt?: string | null;
+  discussionTitle?: string | null;
+  workspaceName?: string | null;
 }
 
 /* ---------- Discussions ---------- */
@@ -241,9 +261,10 @@ export async function fetchPostReaders(
 /* ---------- Attachments ---------- */
 
 /**
- * Uploads one attachment to a post.
+ * Uploads one attachment to a post, reporting progress.
  *
- * Uses XHR rather than fetch so the composer can show upload progress.
+ * Goes through the shared upload helper so an expired access token is
+ * refreshed: after fifteen quiet minutes the first upload used to fail.
  */
 export function uploadPostAttachment(
   workspaceId: string,
@@ -253,41 +274,15 @@ export function uploadPostAttachment(
 ): Promise<PostAttachment> {
   const formData = new FormData();
   formData.append('file', file);
-  const token = getAccessToken();
-
-  return new Promise<PostAttachment>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/v1/workspaces/${workspaceId}/discussions/${discussionId}/attachments`);
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-    if (xhr.upload && onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-          onProgress(Math.round((event.loaded / event.total) * 100));
-        }
-      };
-    }
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText) as PostAttachment);
-        } catch {
-          reject(new Error('Phản hồi từ máy chủ không hợp lệ'));
-        }
-        return;
-      }
-      try {
-        const problem = JSON.parse(xhr.responseText);
-        reject(new Error(problem.detail || problem.title || 'Tải tệp đính kèm thất bại'));
-      } catch {
-        reject(new Error(`Tải tệp đính kèm thất bại (HTTP ${xhr.status})`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error('Lỗi kết nối khi tải tệp đính kèm'));
-    xhr.send(formData);
-  });
+  return uploadWithProgress<PostAttachment>(
+    `/workspaces/${workspaceId}/discussions/${discussionId}/attachments`,
+    formData,
+    {
+      onProgress,
+      fallbackMessage: 'Tải tệp đính kèm thất bại',
+      networkMessage: 'Lỗi kết nối khi tải tệp đính kèm',
+    },
+  );
 }
 
 export async function deletePostAttachment(
@@ -313,10 +308,10 @@ export async function fetchAttachmentObjectUrl(
   discussionId: string,
   attachmentId: string,
 ): Promise<string> {
-  const token = getAccessToken();
-  const response = await fetch(
-    `/api/v1/workspaces/${workspaceId}/discussions/${discussionId}/attachments/${attachmentId}/content`,
-    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+  // fetchAuthorized refreshes an expired token and honours the API base URL,
+  // which the hand-written fetch here did not.
+  const response = await fetchAuthorized(
+    `/workspaces/${workspaceId}/discussions/${discussionId}/attachments/${attachmentId}/content`,
   );
 
   if (!response.ok) {
@@ -337,6 +332,26 @@ export async function addReply(
   return fetchJson<ReplyResponse>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies`, {
     method: 'POST',
     body: JSON.stringify(data),
+  });
+}
+
+/** Changes a comment's text. Its writer only; the answer is the comment as it now stands. */
+export async function editReply(
+  workspaceId: string,
+  discussionId: string,
+  replyId: string,
+  body: string,
+): Promise<ReplyResponse> {
+  return fetchJson<ReplyResponse>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies/${replyId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ body }),
+  });
+}
+
+/** Deletes a comment and every reply under it. Its author, or an owner or editor. */
+export async function deleteReply(workspaceId: string, discussionId: string, replyId: string): Promise<void> {
+  await fetchJson<void>(`/workspaces/${workspaceId}/discussions/${discussionId}/replies/${replyId}`, {
+    method: 'DELETE',
   });
 }
 

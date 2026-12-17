@@ -1,0 +1,81 @@
+/* Account card at the foot of the side navigation: a circle around the avatar on
+   the resting rail, a pill once it opens. */
+
+.side-nav__user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 6px 8px;
+  margin-top: 2px;
+  border-radius: var(--radius-full);
+  background: var(--ray-noi);
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.side-nav__user:hover {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+}
+
+.side-nav__user--active {
+  box-shadow: inset 0 0 0 1.5px var(--ray-nhan);
+}
+
+.side-nav__user-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.side-nav__user-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.side-nav__user-name,
+.side-nav__user-sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-nav__user-name {
+  font: var(--font-label-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ray-muc);
+}
+
+.side-nav__user-sub {
+  font: var(--font-label-sm);
+  color: var(--ray-muc-nhat);
+}
+
+.side-nav__user-out {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 30px;
+  block-size: 30px;
+  border: none;
+  border-radius: var(--btn-radius);
+  background: transparent;
+  color: var(--ray-muc-nhat);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.side-nav__user-out:hover {
+  background: rgb(240 119 107 / 16%);
+  color: var(--color-error);
+}
+
+.side-nav__user-out:focus-visible {
+  outline: 2px solid var(--ray-nhan);
+  outline-offset: 2px;
+}

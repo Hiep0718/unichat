@@ -51,7 +51,7 @@ export function SourcesSheet({ visible, workspaceName, documents, loading, onClo
         ) : (
           <ScrollView contentContainerStyle={styles.list}>
             {(documents ?? []).map((doc) => <SourceRow key={doc.id} doc={doc} />)}
-            {(documents ?? []).length === 0 && <Text style={styles.empty}>Nhóm chưa có tài liệu nào.</Text>}
+            {(documents ?? []).length === 0 && <Text style={styles.empty}>Workspace chưa có tài liệu nào.</Text>}
           </ScrollView>
         )}
       </View>

@@ -85,7 +85,7 @@ describe('InvitePage', () => {
     givenSignedIn(true);
     renderPage();
 
-    expect(await screen.findByRole('button', { name: 'Tham gia nhóm' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Tham gia Workspace' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Đăng nhập/ })).not.toBeInTheDocument();
   });
 
@@ -99,7 +99,7 @@ describe('InvitePage', () => {
     );
     renderPage();
 
-    await user.click(await screen.findByRole('button', { name: 'Tham gia nhóm' }));
+    await user.click(await screen.findByRole('button', { name: 'Tham gia Workspace' }));
 
     // Anyone testing their own link lands here; refusing to move made the
     // button look broken.
@@ -116,7 +116,7 @@ describe('InvitePage', () => {
     renderPage();
 
     expect(await screen.findByText('Lời mời không dùng được')).toBeInTheDocument();
-    expect(screen.getByText(/hết hạn, đã dùng hết lượt, hoặc bị chủ nhóm thu hồi/)).toBeInTheDocument();
+    expect(screen.getByText(/hết hạn, đã dùng hết lượt, hoặc bị chủ Workspace thu hồi/)).toBeInTheDocument();
   });
 
   it('should not call a link dead when only loading its preview failed', async () => {

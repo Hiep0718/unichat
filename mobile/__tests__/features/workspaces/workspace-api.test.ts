@@ -32,6 +32,14 @@ describe('workspaceApi', () => {
     expect(result).toEqual(mockResponse);
   });
 
+  it('narrows getExploreWorkspaces to a topic when given one', async () => {
+    mockFetchJson.mockResolvedValueOnce({ content: [], totalElements: 0 });
+
+    await workspaceApi.getExploreWorkspaces({ topic: 'DATABASE' });
+
+    expect(mockFetchJson).toHaveBeenCalledWith('/workspaces/explore?page=0&size=20&topic=DATABASE');
+  });
+
   it('calls getWorkspace by ID', async () => {
     const mockDetail = { id: 'ws-1', name: 'AI Class', documentCount: 5, memberCount: 10, visibility: 'PUBLIC' };
     mockFetchJson.mockResolvedValueOnce(mockDetail);
@@ -54,6 +62,19 @@ describe('workspaceApi', () => {
       body: JSON.stringify(payload),
     });
     expect(result).toEqual(mockCreated);
+  });
+
+  it('sends the idempotency key when given one', async () => {
+    mockFetchJson.mockResolvedValueOnce({ id: 'ws-new' });
+    const payload = { name: 'Kinh tế lượng', visibility: 'SHARED' as const, topics: ['BUSINESS'] };
+
+    await workspaceApi.createWorkspace(payload, 'key-1');
+
+    expect(mockFetchJson).toHaveBeenCalledWith('/workspaces', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Idempotency-Key': 'key-1' },
+    });
   });
 
   it('calls joinWorkspace with POST method', async () => {

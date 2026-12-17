@@ -169,3 +169,33 @@ def test_should_return_unconfigured_to_authorized_admin_probe() -> None:
                                       json={"keyId": "gemini-primary"})
     assert response.status_code == 200
     assert response.json()["status"] == "UNCONFIGURED"
+
+
+def test_should_report_and_probe_distinct_secondary_gemini_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "primary-test-key")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "secondary-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_SECONDARY_MODEL", "gemini-3.5-flash-lite")
+    tracker = AiTelemetryTracker(str(tmp_path / "metrics.json"))
+
+    metrics = tracker.get_metrics(days=7)
+
+    supported_by_key = {entry["keyId"]: entry["supportedModels"] for entry in metrics["keys"]}
+    assert supported_by_key == {
+        "gemini-primary": ["gemini-2.5-flash"],
+        "gemini-secondary": ["gemini-3.5-flash-lite"],
+    }
+    assert metrics["configuredModels"] == ["gemini-2.5-flash", "gemini-3.5-flash-lite"]
+
+    context = Mock(spec=GenerationPolicy)
+    context.request_id, context.operation_id = "req-test", None
+    context.checkpoint.return_value = 30
+    with patch("app.services.provider_probes.genai.Client") as provider:
+        result = tracker.verify_key("gemini-secondary", context)
+
+    assert result["status"] == "HEALTHY"
+    provider.return_value.__enter__.return_value.models.get.assert_called_once_with(
+        model="gemini-3.5-flash-lite"
+    )

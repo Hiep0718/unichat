@@ -70,7 +70,7 @@ export function ContactPickerSheet({ visible, pendingUserId, onPick, onClose }: 
             style={styles.searchInput}
             value={query}
             onChangeText={setQuery}
-            placeholder="Tìm người cùng nhóm..."
+            placeholder="Tìm người cùng Workspace..."
             placeholderTextColor={palette.mucMo}
             testID="contact-search-input"
           />
@@ -88,7 +88,7 @@ export function ContactPickerSheet({ visible, pendingUserId, onPick, onClose }: 
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               <Text style={[styles.state, styles.stateText]}>
-                {query ? 'Không tìm thấy ai phù hợp.' : 'Bạn chưa cùng nhóm với ai để nhắn tin.'}
+                {query ? 'Không tìm thấy ai phù hợp.' : 'Bạn chưa cùng Workspace với ai để nhắn tin.'}
               </Text>
             }
             renderItem={({ item }) => (
@@ -121,7 +121,7 @@ function ContactRow({ contact, pending, disabled, onPick }: ContactRowProps) {
       <MemberAvatar name={contact.name} size={40} />
       <View style={styles.rowBody}>
         <Text style={styles.rowName} numberOfLines={1}>{contact.name}</Text>
-        <Text style={styles.rowGroup} numberOfLines={1}>Cùng nhóm {contact.sharedGroup}</Text>
+        <Text style={styles.rowGroup} numberOfLines={1}>Cùng Workspace {contact.sharedGroup}</Text>
       </View>
       {pending && <ActivityIndicator color={dock.accent} />}
     </Pressable>

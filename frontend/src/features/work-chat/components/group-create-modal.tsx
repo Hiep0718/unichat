@@ -157,7 +157,7 @@ function ContactChecklist({
     return (
       <p className="group-create__state">
         {contacts.length === 0
-          ? 'Bạn chưa cùng nhóm với ai để tạo nhóm chat.'
+          ? 'Bạn chưa cùng Workspace với ai để tạo nhóm chat.'
           : 'Không tìm thấy thành viên phù hợp.'}
       </p>
     );

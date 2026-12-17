@@ -12,13 +12,14 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../../components/icon';
 import { useAuth } from '../../auth/auth-context';
 import { allowsMembers } from '../../workspaces/workspace-visibility';
-import { InviteForm } from '../invite-form';
 import {
   useInviteMember,
+  useMemberDirectory,
   useMembers,
   useRemoveMember,
   useUpdateMemberRole,
 } from '../member-hooks';
+import { InviteDialog } from './invite-dialog';
 import { MemberList } from './member-list';
 
 import type { InviteMemberInput, MemberRole } from '../member-schema';
@@ -42,7 +43,13 @@ function messageOf(error: unknown, fallback: string): string {
 
 export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelProps) {
   const { user } = useAuth();
-  const { data, isPending, error: loadError } = useMembers(workspaceId);
+  // The owner reads the management list (with emails); everyone else reads
+  // the directory. Only one of the two is ever requested: the management list
+  // is refused to anyone but the owner, which used to leave editors and
+  // viewers with an error and an empty tab.
+  const managed = useMembers(workspaceId, isOwner);
+  const directory = useMemberDirectory(workspaceId, !isOwner);
+  const { data, isPending, error: loadError } = isOwner ? managed : directory;
   const invite = useInviteMember(workspaceId);
   const updateRole = useUpdateMemberRole(workspaceId);
   const remove = useRemoveMember(workspaceId);
@@ -76,7 +83,7 @@ export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelPro
     (userId: string) => {
       // Removing someone cannot be undone from here, and the row carries no
       // other signal that the icon is destructive.
-      if (!window.confirm('Gỡ thành viên này khỏi nhóm?')) return;
+      if (!window.confirm('Gỡ thành viên này khỏi Workspace?')) return;
       setActionError(null);
       remove.mutate(userId, {
         onError: (err) => setActionError(messageOf(err, 'Không gỡ được thành viên')),
@@ -103,7 +110,7 @@ export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelPro
 
       {isOwner && !canInvite && (
         <p className="member-section__private-notice">
-          Nhóm đang ở chế độ <strong>Riêng tư</strong> nên chỉ mình bạn truy cập được.
+          Workspace đang ở chế độ <strong>Riêng tư</strong> nên chỉ mình bạn truy cập được.
           Hãy{' '}
           <Link to={`/workspaces/${workspaceId}/settings?tab=access`}>
             chuyển sang chế độ Chia sẻ
@@ -123,12 +130,16 @@ export function MemberPanel({ workspaceId, isOwner, visibility }: MemberPanelPro
         onInviteClick={() => setInviteOpen(true)}
       />
 
-      <InviteForm
+      <InviteDialog
         isOpen={isInviteOpen}
+        workspaceId={workspaceId}
         isPending={invite.isPending}
         serverError={invite.error ? messageOf(invite.error, 'Không mời được thành viên') : null}
         onSubmit={handleInvite}
-        onClose={() => setInviteOpen(false)}
+        onClose={() => {
+          invite.reset();
+          setInviteOpen(false);
+        }}
       />
     </>
   );

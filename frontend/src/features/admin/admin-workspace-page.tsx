@@ -77,17 +77,17 @@ export function AdminWorkspacePage() {
   const remove = useMutation({
     mutationFn: (w: AdminWorkspaceItem) => deleteAdminWorkspace(w.id),
     onSuccess: refresh,
-    onError: (err) => setActionError(messageOf(err, 'Không thể xóa nhóm.')),
+    onError: (err) => setActionError(messageOf(err, 'Không thể xóa Workspace.')),
   });
 
   const handleToggle = (w: AdminWorkspaceItem) => {
     const next = VISIBILITY[nextVisibilityOf(w.visibility)].label;
-    if (!window.confirm(`Đổi nhóm "${w.name}" sang chế độ ${next}?`)) return;
+    if (!window.confirm(`Đổi Workspace "${w.name}" sang chế độ ${next}?`)) return;
     setActionError(null);
     toggle.mutate(w);
   };
   const handleDelete = (w: AdminWorkspaceItem) => {
-    if (!window.confirm(`Xóa nhóm "${w.name}"? Tài liệu và dữ liệu vector của nhóm sẽ được giải phóng.`)) return;
+    if (!window.confirm(`Xóa Workspace "${w.name}"? Tài liệu và dữ liệu vector của Workspace sẽ được giải phóng.`)) return;
     setActionError(null);
     remove.mutate(w);
   };
@@ -98,18 +98,18 @@ export function AdminWorkspacePage() {
   return (
     <section className="admin-page">
       <header className="admin-page__header">
-        <h2>Quản trị nhóm</h2>
-        <p>Theo dõi mọi nhóm trong hệ thống, đổi chế độ hiển thị hoặc gỡ nhóm vi phạm nội quy.</p>
+        <h2>Quản trị Workspace</h2>
+        <p>Theo dõi mọi Workspace trong hệ thống, đổi chế độ hiển thị hoặc gỡ Workspace vi phạm nội quy.</p>
       </header>
 
-      {isPending && <p className="admin-page__notice" role="status">Đang tải danh sách nhóm…</p>}
-      {error && <p className="admin-page__error" role="alert">{messageOf(error, 'Không tải được danh sách nhóm.')}</p>}
+      {isPending && <p className="admin-page__notice" role="status">Đang tải danh sách Workspace…</p>}
+      {error && <p className="admin-page__error" role="alert">{messageOf(error, 'Không tải được danh sách Workspace.')}</p>}
       {actionError && <p className="admin-page__error" role="alert">{actionError}</p>}
 
       <div className="admin-page__card">
         <table>
           <thead>
-            <tr><th>Tên nhóm</th><th>Chế độ</th><th>Số tài liệu</th><th>Ngày tạo</th><th>Thao tác</th></tr>
+            <tr><th>Tên Workspace</th><th>Chế độ</th><th>Số tài liệu</th><th>Ngày tạo</th><th>Thao tác</th></tr>
           </thead>
           <tbody>
             {workspaces.map((w) => (
@@ -118,7 +118,7 @@ export function AdminWorkspacePage() {
           </tbody>
         </table>
         {!isPending && !error && workspaces.length === 0 && (
-          <p className="admin-page__empty">Chưa có nhóm nào.</p>
+          <p className="admin-page__empty">Chưa có Workspace nào.</p>
         )}
       </div>
     </section>

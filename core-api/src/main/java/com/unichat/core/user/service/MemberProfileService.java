@@ -130,7 +130,7 @@ public class MemberProfileService {
         return memberships.stream()
                 .map(membership -> new MemberProfile.SharedGroup(
                         membership.getWorkspaceId(),
-                        names.getOrDefault(membership.getWorkspaceId(), "Nhóm"),
+                        names.getOrDefault(membership.getWorkspaceId(), "Workspace"),
                         membership.getRole() == null ? "VIEWER" : membership.getRole().name()))
                 // Owning a group is the fact worth seeing first.
                 .sorted(Comparator.comparingInt(MemberProfileService::roleRank)

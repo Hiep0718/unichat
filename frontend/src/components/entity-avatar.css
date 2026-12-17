@@ -17,7 +17,10 @@
 }
 
 /* A picture fills the same box as the letter, cropped rather than squashed —
-   the server already stores it square, this guards an odd one. */
+   the server already stores it square, this guards an odd one.
+   The global `img { max-width: 100% }` must not apply: an avatar has a fixed
+   size, and a parent squeezed to 0 px (the collapsed side rail) would erase it. */
 img.entity-avatar {
+  max-width: none;
   object-fit: cover;
 }

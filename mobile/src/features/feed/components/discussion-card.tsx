@@ -20,8 +20,10 @@ import {
   STATUS_INK,
   STATUS_TEXT,
 } from '../post-presentation';
+import { backgroundFor } from '../post-background';
 import { EMPTY_REACTIONS } from '../reactions';
 import { PostActions } from './post-actions';
+import { PostBackgroundPanel } from './post-background-panel';
 import { fonts } from '../../../design/typography';
 
 import type { FeedPost, ReactionSummary } from '../feed-types';
@@ -66,7 +68,6 @@ export function DiscussionCard({
   pinned = false,
 }: DiscussionCardProps) {
   const open = () => onOpen?.(post);
-  const preview = toPlainPreview(post.body);
   const isQuestion = hasResolutionState(post.label);
   const status = resolveAnswerStatus(post.replyCount, post.acceptedReplyId !== null);
 
@@ -89,11 +90,7 @@ export function DiscussionCard({
         <Text style={styles.title}>{post.title}</Text>
       </Pressable>
 
-      {preview ? (
-        <Text style={styles.preview} numberOfLines={2}>
-          {preview}
-        </Text>
-      ) : null}
+      <PostPreview post={post} onOpen={open} />
 
       {post.hasAiAnswer ? (
         <Pressable
@@ -130,6 +127,20 @@ export function DiscussionCard({
       />
     </Animated.View>
   );
+}
+
+/** Bài có nền thì chính phần nền là nội dung; một dòng xem trước chỉ lặp lại nó. */
+function PostPreview({ post, onOpen }: { readonly post: FeedPost; readonly onOpen: () => void }) {
+  const preset = backgroundFor(post.backgroundKey);
+  if (preset) {
+    return (
+      <Pressable onPress={onOpen} accessibilityRole="button">
+        <PostBackgroundPanel preset={preset} body={post.body} compact />
+      </Pressable>
+    );
+  }
+  const preview = toPlainPreview(post.body);
+  return preview ? <Text style={styles.preview} numberOfLines={2}>{preview}</Text> : null;
 }
 
 interface PostCardHeadProps {

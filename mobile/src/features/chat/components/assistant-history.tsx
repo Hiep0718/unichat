@@ -33,16 +33,16 @@ export function AssistantHistory(props: AssistantHistoryProps) {
         <View style={styles.headText}>
           <Text style={styles.title}>Lịch sử</Text>
           <Text style={styles.sub} numberOfLines={1}>
-            {scopeName ? `Trong ${scopeName}` : 'Mọi nhóm'} · {total} cuộc trò chuyện
+            {scopeName ? `Trong ${scopeName}` : 'Mọi Workspace'} · {total} cuộc trò chuyện
           </Text>
         </View>
         <Pressable style={styles.scope} onPress={onToggleScope} accessibilityRole="button" testID="history-scope-toggle">
-          <Text style={styles.scopeText}>{scopeName ? 'Xem mọi nhóm' : 'Chỉ nhóm này'}</Text>
+          <Text style={styles.scopeText}>{scopeName ? 'Xem mọi Workspace' : 'Chỉ Workspace này'}</Text>
         </Pressable>
       </View>
 
       {failedGroups > 0 && !failed && (
-        <Text style={styles.warn}>Không tải được lịch sử của {failedGroups} nhóm. Kéo xuống để thử lại.</Text>
+        <Text style={styles.warn}>Không tải được lịch sử của {failedGroups} Workspace. Kéo xuống để thử lại.</Text>
       )}
       <HistoryBody {...props} />
     </View>

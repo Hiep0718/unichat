@@ -5,7 +5,7 @@ import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 
 public record CreateReplyRequest(
-        @NotBlank(message = "Body is required")
+        @NotBlank(message = "Nội dung bình luận là bắt buộc")
         String body,
 
         UUID parentReplyId

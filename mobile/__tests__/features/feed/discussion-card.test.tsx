@@ -43,6 +43,20 @@ describe('DiscussionCard', () => {
     expect(getByText('4 bình luận')).toBeTruthy();
   });
 
+  it('should draw a coloured post on its background instead of a preview line', async () => {
+    const { getByTestId, getAllByText } = await renderCard({ backgroundKey: 'ocean', body: 'Họp lúc 3 giờ' });
+
+    expect(getByTestId('post-background').props.children).toBe('Họp lúc 3 giờ');
+    expect(getAllByText('Họp lúc 3 giờ')).toHaveLength(1);
+  });
+
+  it('should fall back to the preview for a background it does not know', async () => {
+    const { queryByTestId, getByText } = await renderCard({ backgroundKey: 'neon', body: 'Họp lúc 3 giờ' });
+
+    expect(queryByTestId('post-background')).toBeNull();
+    expect(getByText('Họp lúc 3 giờ')).toBeTruthy();
+  });
+
   it('should report a question as discussing once it has replies but no accepted one', async () => {
     expect((await renderCard()).getByText('Đang thảo luận')).toBeTruthy();
   });

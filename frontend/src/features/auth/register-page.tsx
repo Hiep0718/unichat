@@ -23,7 +23,7 @@ const FEATURES = [
   {
     icon: 'group',
     title: 'Học nhóm dễ dàng',
-    body: 'Chia sẻ không gian học tập và cùng nghiên cứu với các thành viên trong nhóm.',
+    body: 'Chia sẻ không gian học tập và cùng nghiên cứu với các thành viên trong Workspace.',
   },
 ] as const;
 

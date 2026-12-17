@@ -70,7 +70,7 @@ describe('MessagesScreen', () => {
     const screen = await renderScreen();
 
     expect(screen.getByRole('header', { name: 'Tin nhắn' })).toBeTruthy();
-    expect(screen.getByText('Trò chuyện riêng và nhóm chat với người cùng nhóm.')).toBeTruthy();
+    expect(screen.getByText('Trò chuyện riêng và nhóm chat.')).toBeTruthy();
   });
 
   it('lists direct and group conversations with their previews', async () => {
@@ -82,6 +82,19 @@ describe('MessagesScreen', () => {
     expect(screen.getByText('Chưa có tin nhắn')).toBeTruthy();
     expect(screen.getByText('1 tuần')).toBeTruthy();
     expect(screen.getByTestId('group-avatar')).toBeTruthy();
+  });
+
+  it('shows a call made since the last message, with its time', async () => {
+    const startedAt = new Date(Date.now() - 20_000).toISOString();
+    api.fetchConversations.mockResolvedValue([{
+      ...direct,
+      lastCall: { id: 'call-1', outgoing: true, media: 'AUDIO', status: 'ENDED', startedAt, talkSeconds: 19 },
+    }]);
+    const screen = await renderScreen();
+
+    expect(await screen.findByText('Cuộc gọi đi')).toBeTruthy();
+    expect(screen.getByText('Vừa xong')).toBeTruthy();
+    expect(screen.queryByText('hi')).toBeNull();
   });
 
   it('opens the thread when a conversation is pressed', async () => {

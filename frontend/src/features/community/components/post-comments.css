@@ -1,0 +1,94 @@
+/* The thread under an open post, one line apart from the post itself. */
+.post-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding-top: 14px;
+  border-top: 1px solid var(--ws-line, var(--color-outline-variant));
+}
+
+.post-comments__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.post-comments__state {
+  margin: 2px 0;
+  font: var(--font-label-md);
+  color: var(--color-on-surface-variant);
+}
+
+.post-comments__placeholders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 0 14px;
+}
+
+/* The face and the bubble of a comment, without the words. */
+.post-comments__placeholder {
+  display: flex;
+  gap: 10px;
+  animation: post-comments-wait 1.2s ease-in-out infinite alternate;
+}
+
+.post-comments__placeholder span {
+  width: min(360px, 70%);
+  height: 52px;
+  border-radius: var(--radius-xl);
+  background: var(--ws-chip);
+}
+
+.post-comments__placeholder span:first-child {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+@keyframes post-comments-wait {
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-comments__placeholder {
+    animation: none;
+  }
+}
+
+.post-comments__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: var(--font-label-md);
+  color: var(--color-error);
+}
+
+.post-comments__waiting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 42px;
+  font: var(--font-label-md);
+  color: var(--nhan);
+}
+
+.post-comments__list > * {
+  /* Clear of the box below when a new comment is scrolled into view. */
+  scroll-margin-bottom: 90px;
+}
+
+/* Always at hand at the foot of the dialog, over the comments. The negative
+   margins take it across the dialog's own padding. */
+.post-comments__composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: auto -20px 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--ws-line, var(--color-outline-variant));
+  background: var(--ws-card);
+}

@@ -15,6 +15,10 @@ const FAST_ATTEMPTS = 30;
 const SLOW_INTERVAL_MS = 5000;
 const SLOW_ATTEMPTS = 36;
 
+/** How long the server gives the assistant: the whole schedule above, 240 s. */
+export const AI_ANSWER_DEADLINE_MS =
+  FAST_INTERVAL_MS * FAST_ATTEMPTS + SLOW_INTERVAL_MS * SLOW_ATTEMPTS;
+
 /**
  * Same rule as the server: the handle must stand alone, so an address such as
  * `x@ai.edu.vn` or a name such as `@aiden` does not call the assistant.
@@ -25,6 +29,35 @@ const AI_HANDLE = /(^|[^\w.@])@ai\b(?!\.\w)/i;
 /** True when a comment asks the assistant to answer. */
 export function mentionsAi(body: string): boolean {
   return AI_HANDLE.test(body);
+}
+
+/**
+ * The newest comment that asked the assistant and is still within its
+ * deadline with no answer yet.
+ *
+ * Lets a page pick the wait back up after a reload: the server keeps no
+ * "answering" flag, but an answer, or the note explaining why there is none,
+ * is always saved as an assistant reply to the comment that asked.
+ *
+ * @param now the current time in milliseconds, passed in so this stays pure
+ */
+export function findUnansweredAiMention(
+  replies: readonly ReplyResponse[],
+  now: number,
+): ReplyResponse | null {
+  const answered = new Set(
+    replies.filter((reply) => reply.isAiAnswer && reply.parentReplyId)
+      .map((reply) => reply.parentReplyId),
+  );
+  const waiting = replies.filter((reply) =>
+    !reply.isAiAnswer
+    && !answered.has(reply.id)
+    && mentionsAi(reply.body)
+    && now - Date.parse(reply.createdAt) < AI_ANSWER_DEADLINE_MS);
+  return waiting.reduce<ReplyResponse | null>(
+    (newest, reply) => (!newest || reply.createdAt > newest.createdAt ? reply : newest),
+    null,
+  );
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -39,6 +72,8 @@ function intervalFor(attempt: number): number {
  *
  * @param isCancelled called before each attempt; stops the wait when it returns
  *                    true, so a reader who navigates away is not polled after
+ * @param giveUpAt    epoch milliseconds after which to stop; a wait resumed
+ *                    after a reload ends at the server's deadline, not later
  * @returns the assistant's reply, or null if it never arrived in time
  * @throws whatever {@link fetchReplies} throws, so the caller can tell the
  *         reader the wait failed rather than letting it look like silence
@@ -48,10 +83,11 @@ export async function awaitAiReply(
   discussionId: string,
   triggerReplyId: string,
   isCancelled: () => boolean = () => false,
+  giveUpAt: number = Number.POSITIVE_INFINITY,
 ): Promise<ReplyResponse | null> {
   for (let attempt = 0; attempt < FAST_ATTEMPTS + SLOW_ATTEMPTS; attempt += 1) {
     await delay(intervalFor(attempt));
-    if (isCancelled()) {
+    if (isCancelled() || Date.now() > giveUpAt) {
       return null;
     }
     const replies = await fetchReplies(workspaceId, discussionId);

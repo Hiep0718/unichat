@@ -6,33 +6,60 @@
   flex-shrink: 0;
 }
 
-/* A group's faces, overlapped so the row stays as tall as a single avatar. */
+/* A group's faces inside the same square one person's avatar fills, so a
+   group row's name starts where every other row's does. The ring colour is a
+   variable because the row behind it changes on hover and selection; a fixed
+   white ring showed as a halo on the selected row's tint. */
 .conversation-avatar__stack {
-  display: flex;
-  align-items: center;
+  position: relative;
+  display: block;
   flex-shrink: 0;
+  width: var(--stack-size, 36px);
+  height: var(--stack-size, 36px);
 }
 
-/* Proportional, not a fixed -10px: that was tuned against a 26px face and
-   swallowed half of one at the 72px size the settings panel uses. */
-.conversation-avatar__stack > * + * {
-  margin-left: calc(var(--stack-face, 26px) * -0.38);
+.conversation-avatar__stack > .entity-avatar {
+  position: absolute;
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--ws-card));
 }
 
-.conversation-avatar__stack > * {
-  box-shadow: 0 0 0 2px var(--ws-card);
+/* Back face top-left, front face bottom-right: the front one overlaps, so it
+   carries the ring that separates the two. */
+.conversation-avatar__stack > .entity-avatar:first-child {
+  top: 0;
+  left: 0;
 }
 
+.conversation-avatar__stack > .entity-avatar:nth-child(2) {
+  right: 0;
+  bottom: 0;
+}
+
+/* One face (a two-person group) fills the square and needs no ring. */
+.conversation-avatar__stack > .entity-avatar:only-child {
+  inset: 0;
+  box-shadow: none;
+}
+
+/* Top-right is the corner the diagonal leaves empty, so the count sits there
+   without covering either face. Sized from the square, not fixed: the same
+   stack is drawn at 34px in the thread header and 76px in the settings panel. */
 .conversation-avatar__stack-more {
+  position: absolute;
+  top: calc(var(--stack-size, 36px) * -0.06);
+  right: calc(var(--stack-size, 36px) * -0.06);
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  margin-left: -6px;
-  padding: 0 4px;
+  min-width: calc(var(--stack-size, 36px) * 0.38);
+  height: calc(var(--stack-size, 36px) * 0.38);
+  padding: 0 3px;
   border-radius: var(--radius-full);
-  background: var(--ws-chip);
-  color: var(--ws-ink-muted);
-  font: var(--font-label-sm);
+  background: var(--ws-ink-soft);
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--ws-card));
+  color: var(--ws-card);
+  font-size: max(9px, calc(var(--stack-size, 36px) * 0.22));
+  font-weight: 700;
+  line-height: 1;
 }

@@ -55,7 +55,7 @@ public class AttachmentSummaryStore {
     @Transactional(readOnly = true)
     public PostAttachment read(UUID workspaceId, UUID discussionId, UUID attachmentId, UUID userId) {
         memberRepository.findByWorkspaceIdAndUserIdAndStatus(workspaceId, userId, WorkspaceMemberStatus.ACTIVE)
-                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của nhóm này"));
+                .orElseThrow(() -> new AuthorizationError("Bạn không phải thành viên của Workspace này"));
         return find(workspaceId, discussionId, attachmentId)
                 .orElseThrow(() -> new NotFoundError("Tệp đính kèm không tồn tại"));
     }
@@ -73,7 +73,7 @@ public class AttachmentSummaryStore {
             throw new ConflictError("Ảnh không có tóm tắt AI.");
         }
         if (attachment.getDocumentId() == null) {
-            throw new ConflictError("Tài liệu đang chờ trưởng nhóm duyệt, chưa tóm tắt được.");
+            throw new ConflictError("Tài liệu đang chờ chủ Workspace duyệt, chưa tóm tắt được.");
         }
         return attachment;
     }

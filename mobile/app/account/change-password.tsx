@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { colors, spacing, radii, palette } from '../../src/design/tokens';
 import { typography } from '../../src/design/typography';
 import { UCScreenContainer } from '../../src/components/uc-screen-container';
+import { UCScreenHeader } from '../../src/components/uc-screen-header';
 import { UCTextInput } from '../../src/components/uc-text-input';
 import { UCButton } from '../../src/components/uc-button';
 import { useToast } from '../../src/lib/toast-context';
@@ -32,6 +33,11 @@ const changePasswordSchema = z
     message: 'Mật khẩu xác nhận không khớp',
     path: ['confirmPassword'],
   });
+
+function goBack(): void {
+  if (router.canGoBack()) router.back();
+  else router.replace('/(tabs)/account' as never);
+}
 
 export default function ChangePasswordScreen() {
   const { showToast } = useToast();
@@ -92,7 +98,8 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <UCScreenContainer>
+    <UCScreenContainer surface="canvas">
+      <UCScreenHeader title="Đổi mật khẩu" onBack={goBack} />
       <KeyboardAvoidingView
         style={styles.keyboardWrap}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

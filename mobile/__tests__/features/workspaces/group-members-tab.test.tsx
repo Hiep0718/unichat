@@ -3,7 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native';
 
 import { GroupMembersTab } from '../../../src/features/workspaces/components/group-members-tab';
 
-import type { GroupMember } from '../../../src/features/workspaces/workspace-types';
+import type { GroupMember, GroupMemberRow } from '../../../src/features/workspaces/workspace-types';
 
 const ME = 'me-0001';
 
@@ -30,7 +30,7 @@ const owner = member({
 
 function renderTab(
   options: {
-    members?: GroupMember[];
+    members?: GroupMemberRow[];
     loading?: boolean;
     isOwner?: boolean;
     onInvite?: () => void;
@@ -76,14 +76,30 @@ describe('GroupMembersTab', () => {
     expect(getByText('taolahieptqn122@gmail.com')).toBeTruthy();
   });
 
-  it('should say plainly that only the owner may read this list', async () => {
-    // Arrange, Act: Core API từ chối danh sách này với vai trò khác, nên một
-    // danh sách rỗng ở đây sẽ trông như nhóm không có ai.
-    const { getByText, queryByText } = await renderTab({ isOwner: false, members: [] });
+  it('should show an editor or viewer who is in the group, by name', async () => {
+    // Arrange: the directory a non-owner reads carries no email.
+    const directory: GroupMemberRow[] = [
+      { userId: ME, displayName: 'Lê Quốc Bảo', hasAvatar: false, avatarColor: null, role: 'VIEWER' },
+      { userId: 'u-owner', displayName: 'Chủ nhóm', hasAvatar: false, avatarColor: null, role: 'OWNER' },
+    ];
+
+    // Act
+    const { getByText, queryByText } = await renderTab({ isOwner: false, members: directory });
 
     // Assert
-    expect(getByText(/Chỉ chủ sở hữu xem được danh sách thành viên/)).toBeTruthy();
+    expect(getByText('Lê Quốc Bảo')).toBeTruthy();
+    expect(getByText('Chủ nhóm')).toBeTruthy();
+    expect(getByText('Người xem · Bạn')).toBeTruthy();
+    expect(queryByText(/Chỉ chủ sở hữu xem được/)).toBeNull();
+  });
+
+  it('should leave a non-owner no way to invite or remove anyone', async () => {
+    // Arrange, Act
+    const { queryByText, queryByLabelText } = await renderTab({ isOwner: false });
+
+    // Assert
     expect(queryByText('Mời thành viên')).toBeNull();
+    expect(queryByLabelText('Mời thành viên')).toBeNull();
   });
 
   it('should offer to invite someone once the list has been read', async () => {

@@ -24,6 +24,10 @@ import com.unichat.core.user.domain.User;
 import com.unichat.core.user.domain.UserRepository;
 import com.unichat.core.workchat.api.ConversationSummary;
 import com.unichat.core.workchat.api.ParticipantSummary;
+import com.unichat.core.workchat.call.domain.Call;
+import com.unichat.core.workchat.call.domain.CallEndReason;
+import com.unichat.core.workchat.call.domain.CallMedia;
+import com.unichat.core.workchat.call.domain.CallRepository;
 import com.unichat.core.workchat.domain.ConversationKind;
 import com.unichat.core.workchat.domain.ConversationParticipant;
 import com.unichat.core.workchat.domain.ConversationParticipantRepository;
@@ -40,6 +44,7 @@ class ConversationSummaryAssemblerTest {
 
     private ConversationParticipantRepository participantRepository;
     private DirectMessageRepository messageRepository;
+    private CallRepository callRepository;
     private ConversationSummaryAssembler assembler;
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-10-09T09:00:00Z"), ZoneOffset.UTC);
@@ -51,6 +56,7 @@ class ConversationSummaryAssemblerTest {
     void setUp() {
         participantRepository = mock(ConversationParticipantRepository.class);
         messageRepository = mock(DirectMessageRepository.class);
+        callRepository = mock(CallRepository.class);
         UserRepository userRepository = mock(UserRepository.class);
 
         // Built before the stubbing below: creating a mock inside a when(...)
@@ -63,7 +69,7 @@ class ConversationSummaryAssemblerTest {
                         participant(bob, ParticipantRole.MEMBER)));
 
         assembler = new ConversationSummaryAssembler(
-                participantRepository, messageRepository, userRepository);
+                participantRepository, messageRepository, callRepository, userRepository);
     }
 
     @Test
@@ -157,6 +163,47 @@ class ConversationSummaryAssemblerTest {
     }
 
     @Test
+    void shouldShowACallMadeAfterTheLastMessageFromTheReadersSide() {
+        // Arrange: Alice rang, Bob did not pick up.
+        DirectConversation conversation = pairLastWrittenIn(Instant.now(clock).minusSeconds(60));
+        when(callRepository.findLatestFinishedPerConversation(anyList())).thenReturn(List.of(missedCall()));
+
+        // Act
+        ConversationSummary callers = assembler.assembleOne(conversation, alice);
+        ConversationSummary callees = assembler.assembleOne(conversation, bob);
+
+        // Assert
+        assertEquals(Instant.now(clock), callers.lastCall().startedAt());
+        assertEquals("MISSED", callers.lastCall().status());
+        assertTrue(callers.lastCall().outgoing());
+        assertFalse(callees.lastCall().outgoing());
+    }
+
+    @Test
+    void shouldShowACallInAThreadNobodyHasWrittenIn() {
+        // Arrange
+        when(callRepository.findLatestFinishedPerConversation(anyList())).thenReturn(List.of(missedCall()));
+
+        // Act and Assert
+        assertEquals("MISSED", assembler.assembleOne(pair(), alice).lastCall().status());
+    }
+
+    @Test
+    void shouldShowTheMessageAgainOnceSomebodyWritesAfterTheCall() {
+        // Arrange: written after the call started, which is below it in the thread.
+        DirectConversation conversation = pairLastWrittenIn(Instant.now(clock).plusSeconds(1));
+        when(callRepository.findLatestFinishedPerConversation(anyList())).thenReturn(List.of(missedCall()));
+
+        // Act and Assert
+        assertNull(assembler.assembleOne(conversation, alice).lastCall());
+    }
+
+    @Test
+    void shouldHaveNoCallWhenNobodyHasCalled() {
+        assertNull(assembler.assembleOne(pair(), alice).lastCall());
+    }
+
+    @Test
     void shouldNotQueryAtAllForAnEmptyPage() {
         // Act
         List<ConversationSummary> rows = assembler.assemble(List.of(), alice);
@@ -168,6 +215,18 @@ class ConversationSummaryAssemblerTest {
 
     private DirectConversation pair() {
         return DirectConversation.between(conversationId, alice, bob, Instant.now(clock));
+    }
+
+    private DirectConversation pairLastWrittenIn(Instant when) {
+        DirectConversation conversation = pair();
+        conversation.setLastMessageAt(when);
+        return conversation;
+    }
+
+    private Call missedCall() {
+        Call call = Call.ring(conversationId, alice, bob, CallMedia.AUDIO, Instant.now(clock));
+        call.finish(CallEndReason.NO_ANSWER, Instant.now(clock).plusSeconds(45));
+        return call;
     }
 
     private DirectConversation group() {

@@ -22,13 +22,16 @@ import type { DocumentItem } from '../workspace-types';
 
 interface GroupDocumentsTabProps {
   readonly workspaceId: string;
-  /** Chỉ chủ sở hữu và biên tập viên xoá được tệp đã có. */
-  readonly canEdit: boolean;
+  /**
+   * Chỉ chủ sở hữu xoá được tệp, khớp với máy chủ: xoá tệp làm mọi thành viên
+   * mất nguồn khi hỏi AI và các câu trả lời cũ mất trích dẫn.
+   */
+  readonly canDelete: boolean;
   /** Dải bìa và thanh tab, cuộn cùng danh sách. */
   readonly header: React.ReactElement;
 }
 
-export function GroupDocumentsTab({ workspaceId, canEdit, header }: GroupDocumentsTabProps) {
+export function GroupDocumentsTab({ workspaceId, canDelete, header }: GroupDocumentsTabProps) {
   const { showToast } = useToast();
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,7 +79,7 @@ export function GroupDocumentsTab({ workspaceId, canEdit, header }: GroupDocumen
         <View style={styles.summary}>
           <Text style={styles.summaryText}>
             {total === 0 ? (
-              'Chưa có tệp nào trong nhóm'
+              'Chưa có tệp nào trong Workspace'
             ) : (
               <>
                 <Text style={styles.summaryStrong}>{`${ready}/${total}`}</Text>
@@ -128,7 +131,7 @@ export function GroupDocumentsTab({ workspaceId, canEdit, header }: GroupDocumen
             setRefreshing(true);
             load();
           }}
-          onDelete={canEdit ? handleDelete : undefined}
+          onDelete={canDelete ? handleDelete : undefined}
           header={listHeader}
           inset={spacing.md}
         />

@@ -23,15 +23,54 @@
 }
 
 .message-thread__messages {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 24px;
+  min-height: 0;
   overflow-y: auto;
   /* A faint tint separates the transcript from the chrome above and below
      without drawing another line across the panel. */
   background: var(--nen);
+}
+
+/* One box around the messages, so its size says when a picture has loaded. */
+.message-thread__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+  padding: 24px;
+}
+
+/* Quiet, centred above the oldest message: a way back in time, not an action
+   competing with the composer. */
+.message-thread__older {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--ws-chip);
+  color: var(--ws-ink-soft);
+  font: var(--font-label-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.message-thread__older:hover:not(:disabled) {
+  background: var(--ws-accent-soft);
+  color: var(--ws-accent-ink);
+}
+
+.message-thread__older:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+.message-thread__older:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .message-thread__empty {

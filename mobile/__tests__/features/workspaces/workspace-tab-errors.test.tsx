@@ -3,9 +3,11 @@ import { render, waitFor } from '@testing-library/react-native';
 import { ToastProvider } from '../../../src/lib/toast-context';
 import { workspaceApi } from '../../../src/features/workspaces/workspace-api';
 import { ApiError } from '../../../src/lib/api-error';
+import { WithTopics } from '../../support/topics';
 import WorkspaceTabScreen from '../../../app/(tabs)/index';
 
 jest.mock('../../../src/features/workspaces/workspace-api');
+jest.mock('../../../src/features/notifications/use-notifications', () => ({ useUnreadCount: () => 0 }));
 jest.mock('../../../src/features/auth/auth-context', () => ({
   useAuth: () => ({
     user: { id: 'u1', email: 'sinhvien@hcmut.edu.vn', role: 'USER' },
@@ -17,7 +19,8 @@ async function renderScreen() {
   return await render(
     <ToastProvider>
       <WorkspaceTabScreen />
-    </ToastProvider>
+    </ToastProvider>,
+    { wrapper: WithTopics },
   );
 }
 
@@ -33,7 +36,7 @@ describe('Workspace tab load failures', () => {
     await waitFor(() => expect(getByText('Không tải được dữ liệu')).toBeTruthy());
     // Shown on the card and in the toast, so the reader sees it whichever they look at.
     expect(getAllByText(/lỗi 500/i).length).toBeGreaterThan(0);
-    expect(queryByText('Chưa có nhóm nào')).toBeNull();
+    expect(queryByText('Chưa có Workspace nào')).toBeNull();
   });
 
   it('should name an expired session rather than show a bare server code', async () => {
@@ -51,7 +54,7 @@ describe('Workspace tab load failures', () => {
 
     const { getByText, queryByText } = await renderScreen();
 
-    await waitFor(() => expect(getByText('Chưa có nhóm nào')).toBeTruthy());
+    await waitFor(() => expect(getByText('Chưa có Workspace nào')).toBeTruthy());
     expect(queryByText('Không tải được dữ liệu')).toBeNull();
   });
 });
