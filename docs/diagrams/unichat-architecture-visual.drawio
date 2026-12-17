@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="UniChat-Thesis" version="24.7.17">
+  <diagram id="unichat-arch-visual" name="Kiến trúc Triển khai &amp; Cô lập Mạng">
+    <mxGraphModel dx="1400" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="840" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client_web" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="190" y="30" width="290" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_web_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23DCFCE7%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%2228%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222.2%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%2219%22%20x2%3D%2238%22%20y2%3D%2219%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2214.5%22%20cy%3D%2215.5%22%20r%3D%221.2%22%20fill%3D%22%2315803D%22%2F%3E%3Ccircle%20cx%3D%2218.5%22%20cy%3D%2215.5%22%20r%3D%221.2%22%20fill%3D%22%2315803D%22%2F%3E%3Cline%20x1%3D%2220%22%20y1%3D%2234%22%20x2%3D%2228%22%20y2%3D%2234%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2216%22%20y1%3D%2237%22%20x2%3D%2232%22%20y2%3D%2237%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="client_web">
+          <mxGeometry x="14" y="15" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_web_ttl" value="Web SPA &amp; Admin" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="client_web">
+          <mxGeometry x="70" y="14" width="208" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_web_sub" value="React 19 · 17 phân hệ" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="client_web">
+          <mxGeometry x="70" y="40" width="208" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="580" y="30" width="290" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23DCFCE7%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2210%22%20width%3D%2216%22%20height%3D%2228%22%20rx%3D%223.2%22%20fill%3D%22none%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222.2%22%2F%3E%3Cline%20x1%3D%2221%22%20y1%3D%2214%22%20x2%3D%2227%22%20y2%3D%2214%22%20stroke%3D%22%2315803D%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2234%22%20r%3D%221.4%22%20fill%3D%22%2315803D%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="client_mobile">
+          <mxGeometry x="14" y="15" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile_ttl" value="Ứng dụng Di động" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="client_mobile">
+          <mxGeometry x="70" y="14" width="208" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="client_mobile_sub" value="Expo 58 · React Native" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="client_mobile">
+          <mxGeometry x="70" y="40" width="208" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_webrtc" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#FFF5F5;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="30" width="290" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_webrtc_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Cpath%20d%3D%22M15%2030%20A13%2013%200%200%201%2015%2014%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2014%20A13%2013%200%200%201%2033%2030%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M19%2027%20A8%208%200%200%201%2019%2017%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M29%2017%20A8%208%200%200%201%2029%2027%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2222%22%20r%3D%222.6%22%20fill%3D%22%23DC2626%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2224.5%22%20x2%3D%2224%22%20y2%3D%2236%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2219%22%20y1%3D%2236%22%20x2%3D%2229%22%20y2%3D%2236%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="edge_webrtc">
+          <mxGeometry x="14" y="15" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_webrtc_ttl" value="WebRTC STUN / ICE" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="edge_webrtc">
+          <mxGeometry x="70" y="14" width="208" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_webrtc_sub" value="Vượt NAT gọi thoại/video" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="edge_webrtc">
+          <mxGeometry x="70" y="40" width="208" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2_zone" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#0F2A5F;strokeWidth=2;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="146" width="1336" height="438" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2_hdr" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#0F2A5F;strokeColor=#0F2A5F;" vertex="1" connectable="0" parent="ec2_zone">
+          <mxGeometry x="16" y="8" width="400" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2_hdr_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%226.5%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2213.5%22%20width%3D%2218%22%20height%3D%226.5%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227.2%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2216.8%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%227.2%22%20x2%3D%2217%22%20y2%3D%227.2%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%2216.8%22%20x2%3D%2217%22%20y2%3D%2216.8%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="ec2_hdr">
+          <mxGeometry x="10" y="5" width="18" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2_hdr_txt" value="MÁY CHỦ AWS EC2 · Amazon Linux 2023 (unichat.id.vn)" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.8;fontStyle=1;fontColor=#FFFFFF;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="ec2_hdr">
+          <mxGeometry x="32" y="3" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cicd_pill" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=5 4;" vertex="1" connectable="0" parent="ec2_zone">
+          <mxGeometry x="998" y="46" width="310" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cicd_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23F1F5F9%22%2F%3E%3Cpath%20d%3D%22M33%2019%20A10%2010%200%200%200%2015.5%2017%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2230%2014%2034%2019%2028.5%2021%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M15%2029%20A10%2010%200%200%200%2032.5%2031%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2218%2034%2014%2029%2019.5%2027%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23475569%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="cicd_pill">
+          <mxGeometry x="12" y="8" width="34" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cicd_ttl" value="Tự động triển khai" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="cicd_pill">
+          <mxGeometry x="54" y="6" width="246" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="cicd_sub" value="CI/CD · GitHub Actions · systemd" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="cicd_pill">
+          <mxGeometry x="54" y="26" width="246" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="caddy" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;shadow=0;" vertex="1" parent="ec2_zone">
+          <mxGeometry x="274" y="46" width="448" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="caddy_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23DBEAFE%22%2F%3E%3Cpath%20d%3D%22M24%2010%20L36%2015%20V24%20C36%2031.5%2030.8%2036.5%2024%2039%20C17.2%2036.5%2012%2031.5%2012%2024%20V15%20Z%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2219.5%22%20y%3D%2223%22%20width%3D%229%22%20height%3D%227%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M21%2023%20V20.5%20A3%203%200%200%201%2027%2020.5%20V23%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="caddy">
+          <mxGeometry x="14" y="12" width="42" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="caddy_ttl" value="Caddy 2 Reverse Proxy" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="caddy">
+          <mxGeometry x="66" y="10" width="212" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="caddy_bdg" value="Công khai :80 / :443" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1;fontFamily=Segoe UI;fontSize=10.5;fontStyle=1;fontColor=#1E40AF;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="caddy">
+          <mxGeometry x="288" y="11" width="144" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="caddy_sub" value="TLS tự động · Tắt gom đệm SSE &amp; WSS" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="caddy">
+          <mxGeometry x="66" y="36" width="366" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker_net" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;dashed=1;dashPattern=8 6;shadow=0;" vertex="1" parent="ec2_zone">
+          <mxGeometry x="24" y="140" width="1288" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker_hdr" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;" vertex="1" connectable="0" parent="ec2_zone">
+          <mxGeometry x="40" y="127" width="476" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker_hdr_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%2212%22%20height%3D%229%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%227%22%20y1%3D%2210%22%20x2%3D%227%22%20y2%3D%2219%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.6%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%2210%22%20x2%3D%2211%22%20y2%3D%2219%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.6%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%227%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.8%22%2F%3E%3Crect%20x%3D%2215.5%22%20y%3D%2213%22%20width%3D%226.5%22%20height%3D%226%22%20rx%3D%221.2%22%20fill%3D%22%23DBEAFE%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M17%2013%20V11%20A1.8%201.8%200%200%201%2020.5%2011%20V13%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="docker_hdr">
+          <mxGeometry x="12" y="4" width="18" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker_hdr_txt" value="MẠNG NỘI BỘ DOCKER: unichat-app (Container không đặc quyền)" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=1;fontColor=#1E40AF;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="docker_hdr">
+          <mxGeometry x="35" y="3" width="434" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;" vertex="1" parent="docker_net">
+          <mxGeometry x="28" y="32" width="1232" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23DBEAFE%22%2F%3E%3Cpolygon%20points%3D%2212%2C13%2036%2C13%2027%2C24%2027%2C35%2021%2C37%2021%2C24%22%20fill%3D%22none%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2215%22%20y1%3D%2218%22%20x2%3D%2233%22%20y2%3D%2218%22%20stroke%3D%22%231D4ED8%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="nginx">
+          <mxGeometry x="12" y="7" width="40" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx_ttl" value="Nginx 1.27 Gateway" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="nginx">
+          <mxGeometry x="62" y="15" width="178" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx_port" value="Nội bộ :80" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1;fontFamily=Segoe UI;fontSize=10.5;fontStyle=1;fontColor=#1E40AF;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="nginx">
+          <mxGeometry x="242" y="16" width="86" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx_sub" value="Phục vụ SPA · Định tuyến /api/* &amp; /ws/*" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="nginx">
+          <mxGeometry x="344" y="15" width="430" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="nginx_block" value="Chặn /actuator &amp; /internal → 404" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#991B1B;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="nginx">
+          <mxGeometry x="982" y="15" width="234" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_api" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;shadow=0;" vertex="1" parent="docker_net">
+          <mxGeometry x="28" y="124" width="420" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEF3C7%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2212%22%20width%3D%2220%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222.2%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2223%22%20width%3D%2216%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2216%22%20r%3D%221.2%22%20fill%3D%22%23B45309%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2227%22%20r%3D%221.2%22%20fill%3D%22%23B45309%22%2F%3E%3Cpath%20d%3D%22M32%2021%20L38%2023.5%20V28.5%20C38%2033%2035%2035.8%2032%2037%20C29%2035.8%2026%2033%2026%2028.5%20V23.5%20Z%22%20fill%3D%22%23FFFBEB%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2229.5%2C28.5%2031.5%2C30.5%2035%2C27%22%20fill%3D%22none%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="14" y="15" width="48" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_ttl" value="&lt;b&gt;Core API&lt;/b&gt; &lt;span style=&quot;font-weight:400;font-size:12px;color:#475569&quot;&gt;(Spring Boot 4.1 · Java 21)&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14.5;fontStyle=0;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="72" y="15" width="334" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_lock" value="Chỉ mở 127.0.0.1:8082 (SSH)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#92400E;align=left;verticalAlign=middle;spacingLeft=26;spacingRight=8;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="72" y="45" width="218" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_lock_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%2211%22%20width%3D%2214%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M8%2011%20V8%20A4%204%200%200%201%2016%208%20V11%22%20fill%3D%22none%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2216%22%20r%3D%221.3%22%20fill%3D%22%23B45309%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="79" y="50" width="14" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_p1" value="JWT RS256 · RBAC" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#92400E;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="14" y="93" width="166" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="core_p2" value="STOMP · Outbox · D_allowed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#92400E;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="core_api">
+          <mxGeometry x="190" y="93" width="214" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="service_keys" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;" vertex="1" parent="docker_net">
+          <mxGeometry x="476" y="206" width="176" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="keys_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23E2E8F0%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2224%22%20r%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.4%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2224%22%20x2%3D%2237%22%20y2%3D%2224%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2232%22%20y1%3D%2224%22%20x2%3D%2232%22%20y2%3D%2229%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2236%22%20y1%3D%2224%22%20x2%3D%2236%22%20y2%3D%2228%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="service_keys">
+          <mxGeometry x="10" y="9" width="30" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="keys_ttl" value=".service-keys" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="service_keys">
+          <mxGeometry x="46" y="6" width="122" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="keys_sub" value="Chỉ đọc (:ro)" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="service_keys">
+          <mxGeometry x="46" y="24" width="122" height="16" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_service" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;shadow=0;" vertex="1" parent="docker_net">
+          <mxGeometry x="680" y="124" width="420" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23EDE9FE%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.2%22%2F%3E%3Cline%20x1%3D%2219%22%20y1%3D%2210%22%20x2%3D%2219%22%20y2%3D%2215%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2210%22%20x2%3D%2224%22%20y2%3D%2215%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2229%22%20y1%3D%2210%22%20x2%3D%2229%22%20y2%3D%2215%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2219%22%20y1%3D%2233%22%20x2%3D%2219%22%20y2%3D%2238%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2233%22%20x2%3D%2224%22%20y2%3D%2238%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2229%22%20y1%3D%2233%22%20x2%3D%2229%22%20y2%3D%2238%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%2219%22%20x2%3D%2215%22%20y2%3D%2219%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%2224%22%20x2%3D%2215%22%20y2%3D%2224%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%2229%22%20x2%3D%2215%22%20y2%3D%2229%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2233%22%20y1%3D%2219%22%20x2%3D%2238%22%20y2%3D%2219%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2233%22%20y1%3D%2224%22%20x2%3D%2238%22%20y2%3D%2224%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2233%22%20y1%3D%2229%22%20x2%3D%2238%22%20y2%3D%2229%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M24%2018.5%20L25.4%2022.6%20L29.5%2024%20L25.4%2025.4%20L24%2029.5%20L22.6%2025.4%20L18.5%2024%20L22.6%2022.6%20Z%22%20fill%3D%22%236D28D9%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="14" y="15" width="48" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_ttl" value="&lt;b&gt;Private AI Service&lt;/b&gt; &lt;span style=&quot;font-weight:400;font-size:12px;color:#475569&quot;&gt;(FastAPI · Python 3.13)&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=14.5;fontStyle=0;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="72" y="15" width="334" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_lock" value="Nội bộ :8001 · Không mở ra host" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#5B21B6;align=left;verticalAlign=middle;spacingLeft=26;spacingRight=8;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="72" y="45" width="242" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_lock_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%2211%22%20width%3D%2214%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M8%2011%20V8%20A4%204%200%200%201%2016%208%20V11%22%20fill%3D%22none%22%20stroke%3D%22%236D28D9%22%20stroke-width%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2216%22%20r%3D%221.3%22%20fill%3D%22%236D28D9%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="79" y="50" width="14" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_p1" value="Adaptive RAG · 6 ý định" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#5B21B6;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="14" y="93" width="188" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai_p2" value="Cổng bằng chứng · Hậu kiểm" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;fontColor=#5B21B6;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=4;" vertex="1" connectable="0" parent="ai_service">
+          <mxGeometry x="212" y="93" width="194" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="hf_cache" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;" vertex="1" parent="docker_net">
+          <mxGeometry x="1132" y="143" width="132" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="hf_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23E2E8F0%22%2F%3E%3Cpath%20d%3D%22M12%2022%20L15.5%2014%20H32.5%20L36%2022%20V33%20H12%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%2223%22%20x2%3D%2236%22%20y2%3D%2223%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2228%22%20r%3D%221.5%22%20fill%3D%22%23475569%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2228%22%20r%3D%221.5%22%20fill%3D%22%23475569%22%2F%3E%3Cline%20x1%3D%2227%22%20y1%3D%2228%22%20x2%3D%2232%22%20y2%3D%2228%22%20stroke%3D%22%23475569%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="hf_cache">
+          <mxGeometry x="46" y="10" width="40" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="hf_ttl" value="hf-cache" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=12.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="hf_cache">
+          <mxGeometry x="8" y="54" width="116" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="hf_sub" value="Trọng số E5 (~1,1 GB)" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=10.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="hf_cache">
+          <mxGeometry x="6" y="74" width="120" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="cloud_zone" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=#FFF5F5;strokeColor=#DC2626;strokeWidth=1.8;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="680" width="1336" height="146" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_smtp" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="54" y="696" width="244" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_smtp_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2215%22%20width%3D%2226%22%20height%3D%2218%22%20rx%3D%222.8%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%2F%3E%3Cpolyline%20points%3D%2212%2C16.5%2024%2C25.5%2036%2C16.5%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="c_smtp">
+          <mxGeometry x="99" y="9" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_smtp_ttl" value="Email SMTP" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=13.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_smtp">
+          <mxGeometry x="10" y="57" width="224" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_smtp_sub" value="STARTTLS :587 · Gửi OTP" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_smtp">
+          <mxGeometry x="10" y="77" width="224" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_supa" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="316" y="696" width="244" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_supa_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2215%22%20rx%3D%2211%22%20ry%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M13%2015%20V33%20C13%2035.2%2017.9%2037%2024%2037%20C30.1%2037%2035%2035.2%2035%2033%20V15%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M13%2021%20C13%2023.2%2017.9%2025%2024%2025%20C30.1%2025%2035%2023.2%2035%2021%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M13%2027%20C13%2029.2%2017.9%2031%2024%2031%20C30.1%2031%2035%2029.2%2035%2027%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="c_supa">
+          <mxGeometry x="99" y="9" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_supa_ttl" value="Supabase Platform" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=13.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_supa">
+          <mxGeometry x="10" y="57" width="224" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_supa_sub" value="PostgreSQL 15 · Storage" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_supa">
+          <mxGeometry x="10" y="77" width="224" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_amqp" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="578" y="696" width="244" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_amqp_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%2216%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2230%22%20width%3D%2216%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%2F%3E%3Cpath%20d%3D%22M31%2018%20H37%20M34%2015%20L37%2018%20L34%2021%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M31%2030%20H37%20M34%2027%20L37%2030%20L34%2033%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="c_amqp">
+          <mxGeometry x="99" y="9" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_amqp_ttl" value="CloudAMQP" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=13.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_amqp">
+          <mxGeometry x="10" y="57" width="224" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_amqp_sub" value="RabbitMQ · Nạp &amp; Tóm tắt" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_amqp">
+          <mxGeometry x="10" y="77" width="224" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_chroma" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="840" y="696" width="244" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_chroma_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Cpolygon%20points%3D%2224%2C11%2035%2C17.5%2035%2C30.5%2024%2C37%2013%2C30.5%2013%2C17.5%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2213%2C17.5%2024%2C24%2035%2C17.5%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2224%22%20x2%3D%2224%22%20y2%3D%2237%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.2%22%20fill%3D%22%23DC2626%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="c_chroma">
+          <mxGeometry x="99" y="9" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_chroma_ttl" value="Chroma Cloud" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=13.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_chroma">
+          <mxGeometry x="10" y="57" width="224" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_chroma_sub" value="HNSW Vector · Lọc D_allowed" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_chroma">
+          <mxGeometry x="10" y="77" width="224" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_llm" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#EF4444;strokeWidth=1.5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1102" y="696" width="244" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_llm_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2211%22%20fill%3D%22%23FEE2E2%22%2F%3E%3Cpath%20d%3D%22M16%2033%20H33%20A5.5%205.5%200%200%200%2033.8%2022.1%20A7.8%207.8%200%200%200%2018.8%2019.8%20A6.5%206.5%200%200%200%2016%2033%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M24%2020.5%20L25.1%2024.4%20L29%2025.5%20L25.1%2026.6%20L24%2030.5%20L22.9%2026.6%20L19%2025.5%20L22.9%2024.4%20Z%22%20fill%3D%22%23DC2626%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="c_llm">
+          <mxGeometry x="99" y="9" width="46" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_llm_ttl" value="LLM Cloud" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=13.5;fontStyle=1;fontColor=#0F172A;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_llm">
+          <mxGeometry x="10" y="57" width="224" height="21" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_llm_sub" value="Gemini 3.5 → DeepSeek" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=0;fontColor=#475569;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="c_llm">
+          <mxGeometry x="10" y="77" width="224" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="cloud_hdr" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#DC2626;strokeColor=#DC2626;" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="410" y="808" width="580" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="cloud_hdr_ico" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;aspect=fixed;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7.5%2018%20H17%20A3.5%203.5%200%200%200%2017.5%2011%20A5%205%200%200%200%207.8%209.8%20A4%204%200%200%200%207.5%2018%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2213%22%20width%3D%224.5%22%20height%3D%223.5%22%20rx%3D%220.8%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E;" vertex="1" connectable="0" parent="cloud_hdr">
+          <mxGeometry x="14" y="4" width="18" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="cloud_hdr_txt" value="HẠ TẦNG ĐÁM MÂY QUẢN LÝ &amp; DỊCH VỤ NGOÀI (KẾT NỐI MÃ HÓA TLS)" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Segoe UI;fontSize=11.5;fontStyle=1;fontColor=#FFFFFF;strokeColor=none;fillColor=none;spacingLeft=0;spacingRight=0;" vertex="1" connectable="0" parent="cloud_hdr">
+          <mxGeometry x="38" y="3" width="532" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_mob_webrtc" value="ICE / STUN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;dashPattern=6 4;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#B91C1C;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.0" relative="1" as="geometry">
+            <mxPoint x="870" y="68" as="sourcePoint"/>
+            <mxPoint x="1050" y="68" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_web_webrtc" value="ICE / STUN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;dashPattern=6 4;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#B91C1C;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.0" relative="1" as="geometry">
+            <mxPoint x="335" y="30" as="sourcePoint"/>
+            <mxPoint x="1195" y="30" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="335" y="12"/>
+              <mxPoint x="1195" y="12"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_web_merge" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0F2A5F;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry as="geometry">
+            <mxPoint x="335" y="106" as="sourcePoint"/>
+            <mxPoint x="530" y="128" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="335" y="128"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mob_merge" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0F2A5F;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry as="geometry">
+            <mxPoint x="725" y="106" as="sourcePoint"/>
+            <mxPoint x="530" y="128" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="725" y="128"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_clients_caddy" value="HTTPS / WSS / SSE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0F2A5F;strokeWidth=2;endArrow=classic;endFill=1;fontColor=#0F2A5F;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#F8FAFC;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.32" relative="1" as="geometry">
+            <mxPoint x="530" y="128" as="sourcePoint"/>
+            <mxPoint x="530" y="192" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cicd_docker" value="Deploy / Rollback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=5 4;endArrow=classic;endFill=1;html=1;fontFamily=Segoe UI;fontSize=10.5;fontStyle=1;fontColor=#475569;labelBackgroundColor=#F8FAFC;" edge="1" parent="1">
+          <mxGeometry x="-0.12" relative="1" as="geometry">
+            <mxPoint x="1185" y="242" as="sourcePoint"/>
+            <mxPoint x="1185" y="286" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_caddy_nginx" value="HTTP :80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;endFill=1;fontColor=#1D4ED8;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.45" relative="1" as="geometry">
+            <mxPoint x="618" y="258" as="sourcePoint"/>
+            <mxPoint x="618" y="318" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_nginx_core" value="/api/* &amp; /ws/*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#D97706;strokeWidth=2;endArrow=classic;endFill=1;fontColor=#B45309;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="-0.16" relative="1" as="geometry">
+            <mxPoint x="294" y="372" as="sourcePoint"/>
+            <mxPoint x="294" y="410" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_core_ai" value="HTTP :8001&lt;br/&gt;Service JWT + D_allowed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0F2A5F;strokeWidth=2.5;endArrow=classic;endFill=1;fontColor=#0F2A5F;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.0" relative="1" as="geometry">
+            <mxPoint x="504" y="444" as="sourcePoint"/>
+            <mxPoint x="736" y="444" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_keys_core" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=none;" edge="1" parent="1">
+          <mxGeometry as="geometry">
+            <mxPoint x="532" y="516" as="sourcePoint"/>
+            <mxPoint x="504" y="516" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_keys_ai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=none;" edge="1" parent="1">
+          <mxGeometry as="geometry">
+            <mxPoint x="708" y="516" as="sourcePoint"/>
+            <mxPoint x="736" y="516" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_hf_ai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry as="geometry">
+            <mxPoint x="1188" y="479" as="sourcePoint"/>
+            <mxPoint x="1156" y="479" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_core_smtp" value="SMTP :587" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#B45309;strokeWidth=1.8;endArrow=classic;endFill=1;fontColor=#92400E;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.14" relative="1" as="geometry">
+            <mxPoint x="176" y="548" as="sourcePoint"/>
+            <mxPoint x="176" y="696" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_core_supa" value="JDBC TLS &amp; Tệp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#B45309;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#92400E;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.14" relative="1" as="geometry">
+            <mxPoint x="388" y="548" as="sourcePoint"/>
+            <mxPoint x="388" y="696" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_core_amqp" value="AMQPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#B45309;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#92400E;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.36" relative="1" as="geometry">
+            <mxPoint x="468" y="548" as="sourcePoint"/>
+            <mxPoint x="664" y="696" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="468" y="654"/>
+              <mxPoint x="664" y="654"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_supa" value="Tải tệp gốc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=7;strokeColor=#6D28D9;strokeWidth=1.8;dashed=1;dashPattern=6 4;endArrow=classic;endFill=1;fontColor=#5B21B6;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="-0.04" relative="1" as="geometry">
+            <mxPoint x="766" y="548" as="sourcePoint"/>
+            <mxPoint x="524" y="696" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="766" y="612"/>
+              <mxPoint x="524" y="612"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_amqp" value="Worker" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6D28D9;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#5B21B6;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.27" relative="1" as="geometry">
+            <mxPoint x="826" y="548" as="sourcePoint"/>
+            <mxPoint x="736" y="696" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="826" y="654"/>
+              <mxPoint x="736" y="654"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_chroma" value="Vector E5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6D28D9;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#5B21B6;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.14" relative="1" as="geometry">
+            <mxPoint x="962" y="548" as="sourcePoint"/>
+            <mxPoint x="962" y="696" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_llm" value="HTTPS / SSE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6D28D9;strokeWidth=1.8;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontColor=#5B21B6;html=1;fontFamily=Segoe UI;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1">
+          <mxGeometry x="0.075" relative="1" as="geometry">
+            <mxPoint x="1104" y="548" as="sourcePoint"/>
+            <mxPoint x="1224" y="696" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1104" y="632"/>
+              <mxPoint x="1224" y="632"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
