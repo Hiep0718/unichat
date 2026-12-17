@@ -5549,3 +5549,11 @@ Người dùng đã duyệt commit và push nhánh.
 - Kiểm chứng: test mới `DiscussionDeletedPostTest` (3 ca), thêm ca bài đã xoá vào `PostAttachmentServiceTest` (2 ca) và `PostReadServiceTest` (1 ca). Toàn bộ test core-api chạy bằng `./mvnw test`: 753 test qua, 0 lỗi. Chưa chạy các IT cần Docker.
 - Tài liệu: báo cáo rà soát chuyển S4 sang ✅; phiếu web 10 cập nhật code `addReply` và thêm ý về bài đã xoá; sửa lại số dòng bị lệch trong phiếu 09, phiếu 10 và chủ đề phân quyền.
 - Ranh giới: người dùng duyệt commit (ngày 16/12) với code và test S4 cùng mục này; báo cáo rà soát và thư mục chuẩn bị bảo vệ chưa commit. Chưa push, chưa thử trên app đang chạy.
+
+## 2026-12-17 — Mobile: nút "Hỏi Trợ lý AI" trong Workspace báo "Cuộc trò chuyện không tồn tại"
+
+- Hiện tượng: trên app mobile, bấm "Hỏi Trợ lý AI" (đầu trang Workspace) hoặc ô "Trợ lý AI của Workspace" (tab Giới thiệu) mở ra màn báo "Cuộc trò chuyện không tồn tại.". Nút "Cuộc trò chuyện mới" trong Lịch sử hội thoại cùng lỗi.
+- Nguyên nhân: `app/workspace/[id]/index.tsx` (`askAssistant`) và `app/workspace/[id]/conversations.tsx` (`newChat`) điều hướng tới `/workspace/<id>/chat/index`. Expo Router coi chữ `index` trên URL là tham số `conversationId`, nên mở màn `chat/[conversationId].tsx`; `index` không phải UUID nên màn đó báo không tồn tại. Tab "Hỏi AI" không lỗi vì dùng `newChatPath()` (`/workspace/<id>/chat`).
+- Quyết định: cả hai chỗ dùng `newChatPath()` trong `src/features/chat/assistant-routes.ts`, để chỉ còn một nơi tạo đường dẫn. Sửa test `conversation-list.test.tsx` (trước đó khẳng định đường dẫn sai), thêm test "Group screen ask assistant" trong `group-screen.test.tsx`.
+- Kiểm chứng: `jest __tests__/features/workspaces __tests__/features/chat` 27 bộ, 189 test qua. `tsc --noEmit` qua. `eslint` các file đã sửa không lỗi. Người dùng đã thử lại trên điện thoại và xác nhận chạy đúng.
+- Ranh giới: người dùng duyệt commit (ngày 17/12) với code, test và mục này. Chưa push.

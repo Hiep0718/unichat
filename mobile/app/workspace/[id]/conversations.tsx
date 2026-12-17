@@ -3,6 +3,7 @@ import { Alert, RefreshControl, ScrollView, Text, TouchableOpacity } from 'react
 import { router, useLocalSearchParams } from 'expo-router';
 import { UCScreenContainer } from '../../../src/components/uc-screen-container';
 import { UCSkeletonList } from '../../../src/components/uc-skeleton';
+import { newChatPath } from '../../../src/features/chat/assistant-routes';
 import { chatApi } from '../../../src/features/chat/chat-api';
 import { useConversationList } from '../../../src/features/chat/use-conversation-list';
 import { ConversationListHeader } from '../../../src/features/chat/conversation-list-header';
@@ -21,7 +22,7 @@ function ConversationListScreen({ workspaceId }: { workspaceId: string }) {
   const [query, setQuery] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const newChat = () => router.push(`/workspace/${workspaceId}/chat/index`);
+  const newChat = () => router.push(newChatPath(workspaceId) as never);
   const remove = async (item: ConversationItem) => {
     const generation = getSessionSnapshot().generation;
     setDeletingId(item.id); setDeleteError(null);

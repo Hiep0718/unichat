@@ -60,6 +60,29 @@ describe('Group screen loading and errors', () => {
   });
 });
 
+describe('Group screen ask assistant', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: ID });
+  });
+
+  it('opens a new chat with the group assistant, not a conversation named "index"', async () => {
+    // Arrange
+    api.getWorkspace.mockResolvedValue(
+      { id: ID, name: 'Mongodb', visibility: 'PRIVATE', documentCount: 1, memberCount: 2 } as never,
+    );
+    api.getWorkspacePosts.mockResolvedValue({ content: [] } as never);
+    const screen = await render(<WorkspaceDetailScreen />);
+    await screen.findByText('Mongodb');
+
+    // Act
+    await fireEvent.press(screen.getByLabelText('Hỏi Trợ lý AI'));
+
+    // Assert
+    expect(router.push).toHaveBeenCalledWith(`/workspace/${ID}/chat`);
+  });
+});
+
 describe('DocumentList inset', () => {
   it('pads each file card, not the header, so the cover keeps full width', async () => {
     const doc = { id: 'd1', name: 'a.pdf', mimeType: 'application/pdf', fileSizeBytes: 10, status: 'PROCESSED' as const, createdAt: '' };
