@@ -171,6 +171,19 @@ describe('PostDetailScreen', () => {
     expect(screen.queryByTestId('accept-r1')).toBeNull();
   });
 
+  it('hides accepting on a post that is not a question, even from its author', async () => {
+    // Arrange: a discussion asks nobody for a solution, so there is nothing to settle.
+    api.getDiscussion.mockResolvedValue({ ...DETAIL, label: 'DISCUSSION' });
+
+    // Act: wait for the post as well, since the control depends on its kind.
+    const screen = await renderDetail();
+    await screen.findByText('Hỏi về SOLID');
+    await screen.findByText('Single responsibility');
+
+    // Assert
+    expect(screen.queryByTestId('accept-r1')).toBeNull();
+  });
+
   it('shows the assistant is answering after an @AI comment', async () => {
     api.addReply.mockResolvedValue(reply('r3', '@AI giải thích'));
     const screen = await renderDetail();

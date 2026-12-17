@@ -122,9 +122,8 @@ describe('WorkspaceConversationsScreen', () => {
     });
 
     await fireEvent.press(getByTestId('conversations-new-chat-btn'));
-    expect(router.push).toHaveBeenCalledWith(
-      `/workspace/${mockWorkspaceId}/chat/index`
-    );
+    // Không có `/index`: chữ đó bị hiểu là mã cuộc trò chuyện và mở nhầm màn cũ.
+    expect(router.push).toHaveBeenCalledWith(`/workspace/${mockWorkspaceId}/chat`);
   });
 
   it('navigates back when back button pressed', async () => {

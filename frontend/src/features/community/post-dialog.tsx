@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
 
 import { Icon } from '../../components/icon';
+import { hasResolutionState } from './components/answer-status';
 import { PostArticle } from './components/post-article';
 import { PostComments } from './components/post-comments';
 import { usePost } from './use-post';
@@ -74,6 +75,7 @@ function PostDialogContent({ postId, workspaceId, commenting, onClose, titleId }
           <>
             <PostArticle post={post} onChange={change} onDeleted={onClose} />
             <PostComments workspaceId={post.workspaceId} discussionId={post.id} postAuthorId={post.authorId}
+              isQuestion={hasResolutionState(post.label)}
               acceptedReplyId={post.acceptedReplyId} expectedCount={post.replyCount} autoFocus={commenting}
               onReplyCountChange={reportCount} onAcceptedReplyChange={reportAccepted} />
           </>

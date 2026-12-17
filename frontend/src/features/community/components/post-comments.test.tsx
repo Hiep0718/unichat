@@ -49,7 +49,7 @@ const reply: ReplyResponse = {
 
 function renderThread(props: Partial<ComponentProps<typeof PostComments>> = {}) {
   return render(
-    <PostComments workspaceId="w1" discussionId="p1" postAuthorId="u1" acceptedReplyId={null} {...props} />,
+    <PostComments workspaceId="w1" discussionId="p1" postAuthorId="u1" isQuestion acceptedReplyId={null} {...props} />,
   );
 }
 
@@ -165,6 +165,20 @@ describe('accepting an answer', () => {
 
     // Act
     renderThread();
+    await screen.findByText('Thử EXPLAIN ANALYZE xem');
+
+    // Assert
+    expect(screen.queryByText(/Chấp nhận/)).not.toBeInTheDocument();
+  });
+
+  it('should not offer it on a post that is not a question', async () => {
+    // Arrange: a discussion or an announcement asks nobody for a solution,
+    // so there is nothing to settle, even for its author.
+    signedInAs('u1');
+    serve(reply);
+
+    // Act
+    renderThread({ isQuestion: false });
     await screen.findByText('Thử EXPLAIN ANALYZE xem');
 
     // Assert
