@@ -43,6 +43,9 @@ public class PostAttachmentService {
     private static final long MAX_ATTACHMENT_SIZE = 20L * 1024 * 1024;
     private static final int MAX_ATTACHMENTS_PER_POST = 10;
 
+    /** Status a soft-deleted post carries; see {@code Discussion.markDeleted}. */
+    private static final String DELETED_STATUS = "DELETED";
+
     private static final List<String> IMAGE_TYPES =
             List.of("image/png", "image/jpeg", "image/webp", "image/gif");
     private static final List<String> DOCUMENT_TYPES = List.of(
@@ -203,8 +206,13 @@ public class PostAttachmentService {
         return discussion;
     }
 
+    /**
+     * The post in this workspace, unless it has been deleted: a deleted post is
+     * gone for everything hanging off it, not only from the lists.
+     */
     private Discussion requirePostInWorkspace(UUID workspaceId, UUID discussionId) {
         Discussion discussion = discussionRepository.findById(discussionId)
+                .filter(found -> !DELETED_STATUS.equals(found.getStatus()))
                 .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
         if (!discussion.getWorkspaceId().equals(workspaceId)) {
             throw new AuthorizationError("Bài viết không thuộc Workspace này");

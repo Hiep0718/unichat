@@ -5532,3 +5532,28 @@ Người dùng đã duyệt commit và push nhánh.
 - Quyết định: thêm `max-width: none` cho `img.entity-avatar` trong `entity-avatar.css`, không sửa riêng CSS của thanh bên. Lý do: ảnh đại diện luôn có cỡ cố định, nên luật này không được làm co nó ở bất kỳ chỗ hẹp nào khác.
 - Kiểm chứng: test mới trong `e2e/side-nav-hover.spec.ts` ("should show the account picture in the resting rail…") hỏng khi bỏ dòng sửa và qua khi có nó. `npm run typecheck` qua; `npx eslint src` không lỗi; `npx vitest run` 903 test qua. Playwright chạy tuần tự: `side-nav-hover` 7 test qua; `page-headers`, `comment-actions`, `post-dialog`, `notifications` 65 test qua.
 - Ranh giới: chưa commit. Trang unichat.id.vn chỉ có bản sửa này sau khi thay đổi được commit và triển khai.
+
+## 2026-12-15 — Cộng đồng: chỉ bài Câu hỏi mới chấp nhận lời giải; thống nhất tên trạng thái
+
+- Hiện tượng 1: nút "Chấp nhận" hiện ở cả bài Thảo luận và Thông báo, backend cũng nhận. Riêng `acceptReply` tìm bài bằng `findById`, nên chấp nhận được trên bài đã xoá, hoặc gọi qua đường dẫn của một Workspace khác.
+- Quyết định 1: `DiscussionService.acceptReply` chuyển sang dùng `requirePost`, giống `clearAcceptedReply`, và trả `ValidationError` khi bài không phải `QUESTION`. Web (`PostComments` nhận thêm `isQuestion`) và mobile (`canAccept`) chỉ hiện nút khi tác giả xem bài Câu hỏi. "Bỏ chấp nhận" vẫn cho mọi loại bài để gỡ được dữ liệu cũ. Đã kiểm tra database: không có bài nào không phải Câu hỏi mà có `accepted_reply_id`.
+- Hiện tượng 2: thẻ bảng tin ghi "Đã có lời giải", còn trang chi tiết bài (web) và mobile ghi "Đã giải đáp".
+- Quyết định 2: dùng chung một tên "Đã có lời giải", cho cặp với "Chưa có lời giải". Web dùng chung `ANSWER_STATUS_TEXT` trong `answer-status.tsx`; mobile sửa `post-presentation.ts`.
+- Kiểm chứng: backend `DiscussionAcceptReplyTest` 5 test mới và `DiscussionBackgroundTest` 8 test qua. Web: `npm run typecheck` qua, `eslint src/features/community` không lỗi, `vitest run src/features/community` 207 test qua. Mobile: `tsc --noEmit` qua, eslint các file đã sửa không lỗi, `jest __tests__/features/feed` 129 test qua.
+- Ranh giới: chưa commit, chưa thử trên app đang chạy.
+
+## 2026-12-15 — Cộng đồng: bài đã xoá trả 404 ở mọi đường (S4)
+
+- Hiện tượng: xoá bài chỉ đặt `status = 'DELETED'`. `getReplies`, `addReply`, `PostAttachmentService` (đọc và đính kèm tệp) và `PostReadService` (đánh dấu và xem ai đã đọc) tự tìm bài bằng `findById`, chỉ kiểm Workspace, nên ai biết id bài vẫn đọc và bình luận được qua API.
+- Quyết định: `getReplies` và `addReply` dùng `requirePost`, giống các thao tác ghi khác. Hai hàm `requirePostInWorkspace` riêng của `PostAttachmentService` và `PostReadService` lọc bài `DELETED` (trả 404). Giữ nguyên cách báo lỗi: Workspace khác vẫn trả `AuthorizationError` như cũ. Không gộp các hàm tìm bài thành một bean chung (`ReplyLookup.requireLivePost` đã có) để thay đổi nhỏ, ít rủi ro trước buổi bảo vệ.
+- Kiểm chứng: test mới `DiscussionDeletedPostTest` (3 ca), thêm ca bài đã xoá vào `PostAttachmentServiceTest` (2 ca) và `PostReadServiceTest` (1 ca). Toàn bộ test core-api chạy bằng `./mvnw test`: 753 test qua, 0 lỗi. Chưa chạy các IT cần Docker.
+- Tài liệu: báo cáo rà soát chuyển S4 sang ✅; phiếu web 10 cập nhật code `addReply` và thêm ý về bài đã xoá; sửa lại số dòng bị lệch trong phiếu 09, phiếu 10 và chủ đề phân quyền.
+- Ranh giới: người dùng duyệt commit (ngày 16/12) với code và test S4 cùng mục này; báo cáo rà soát và thư mục chuẩn bị bảo vệ chưa commit. Chưa push, chưa thử trên app đang chạy.
+
+## 2026-12-17 — Mobile: nút "Hỏi Trợ lý AI" trong Workspace báo "Cuộc trò chuyện không tồn tại"
+
+- Hiện tượng: trên app mobile, bấm "Hỏi Trợ lý AI" (đầu trang Workspace) hoặc ô "Trợ lý AI của Workspace" (tab Giới thiệu) mở ra màn báo "Cuộc trò chuyện không tồn tại.". Nút "Cuộc trò chuyện mới" trong Lịch sử hội thoại cùng lỗi.
+- Nguyên nhân: `app/workspace/[id]/index.tsx` (`askAssistant`) và `app/workspace/[id]/conversations.tsx` (`newChat`) điều hướng tới `/workspace/<id>/chat/index`. Expo Router coi chữ `index` trên URL là tham số `conversationId`, nên mở màn `chat/[conversationId].tsx`; `index` không phải UUID nên màn đó báo không tồn tại. Tab "Hỏi AI" không lỗi vì dùng `newChatPath()` (`/workspace/<id>/chat`).
+- Quyết định: cả hai chỗ dùng `newChatPath()` trong `src/features/chat/assistant-routes.ts`, để chỉ còn một nơi tạo đường dẫn. Sửa test `conversation-list.test.tsx` (trước đó khẳng định đường dẫn sai), thêm test "Group screen ask assistant" trong `group-screen.test.tsx`.
+- Kiểm chứng: `jest __tests__/features/workspaces __tests__/features/chat` 27 bộ, 189 test qua. `tsc --noEmit` qua. `eslint` các file đã sửa không lỗi. Người dùng đã thử lại trên điện thoại và xác nhận chạy đúng.
+- Ranh giới: người dùng duyệt commit (ngày 17/12) với code, test và mục này. Chưa push.

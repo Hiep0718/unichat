@@ -19,13 +19,26 @@ interface AnswerStatusProps {
   readonly compact?: boolean;
 }
 
+/**
+ * What each state is called, wherever a question's state is shown.
+ *
+ * The feed card and the post page once kept a table each, and a settled
+ * question read "Đã có lời giải" in one and "Đã giải đáp" in the other. The
+ * resolved name mirrors "Chưa có lời giải" so the pair reads as one scale.
+ */
+export const ANSWER_STATUS_TEXT: Readonly<Record<AnswerStatus, string>> = {
+  UNANSWERED: 'Chưa có lời giải',
+  DISCUSSING: 'Đang thảo luận',
+  RESOLVED: 'Đã có lời giải',
+};
+
 const STATUS_META: Record<
   AnswerStatus,
   { label: string; icon: string; short: string }
 > = {
-  UNANSWERED: { label: 'Chưa có lời giải', icon: 'help', short: 'Chưa giải' },
-  DISCUSSING: { label: 'Đang thảo luận', icon: 'forum', short: 'Đang bàn' },
-  RESOLVED: { label: 'Đã giải đáp', icon: 'check_circle', short: 'Đã giải' },
+  UNANSWERED: { label: ANSWER_STATUS_TEXT.UNANSWERED, icon: 'help', short: 'Chưa giải' },
+  DISCUSSING: { label: ANSWER_STATUS_TEXT.DISCUSSING, icon: 'forum', short: 'Đang bàn' },
+  RESOLVED: { label: ANSWER_STATUS_TEXT.RESOLVED, icon: 'check_circle', short: 'Đã giải' },
 };
 
 /**

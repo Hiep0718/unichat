@@ -13,7 +13,7 @@ import { formatRelativeTime } from '../../../lib/format-time';
 import type { FeedPostResponse } from '../feed-api';
 import { publishPostChange } from '../post-changes';
 import { cancelPreload, preloadRepliesSoon, rememberPost } from '../post-preload';
-import { hasResolutionState, resolveAnswerStatus } from './answer-status';
+import { ANSWER_STATUS_TEXT, hasResolutionState, resolveAnswerStatus } from './answer-status';
 import { toPlainPreview } from './plain-preview';
 import { ReactionBar } from './reaction-bar';
 import { PostAttachments } from './post-attachments';
@@ -41,12 +41,6 @@ const LABEL_TEXT: Record<string, string> = {
   QUESTION: 'Câu hỏi',
   DISCUSSION: 'Thảo luận',
   ANNOUNCEMENT: 'Thông báo',
-};
-
-const STATUS_TEXT: Record<string, string> = {
-  RESOLVED: 'Đã có lời giải',
-  DISCUSSING: 'Đang thảo luận',
-  UNANSWERED: 'Chưa có lời giải',
 };
 
 /**
@@ -127,7 +121,7 @@ export function FeedCard({
         {isQuestion && (
           <span className={`feed-card__status feed-card__status--${status.toLowerCase()}`}>
             {status === 'RESOLVED' && <Icon name="check" size={14} />}
-            {STATUS_TEXT[status]}
+            {ANSWER_STATUS_TEXT[status]}
           </span>
         )}
         {!isQuestion && post.label && post.label !== 'DISCUSSION' && (

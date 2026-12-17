@@ -22,6 +22,7 @@ import { UCScreenContainer } from '../../../src/components/uc-screen-container';
 import { ApiError } from '../../../src/lib/api-error';
 import { useToast } from '../../../src/lib/toast-context';
 import { useAuth } from '../../../src/features/auth/auth-context';
+import { newChatPath } from '../../../src/features/chat/assistant-routes';
 import { workspaceApi } from '../../../src/features/workspaces/workspace-api';
 import { GroupHero } from '../../../src/features/workspaces/components/group-hero';
 import { GroupTabBar } from '../../../src/features/workspaces/components/group-tab-bar';
@@ -137,7 +138,9 @@ export default function WorkspaceDetailScreen() {
     [workspace?.postCount, workspace?.documentCount, workspace?.memberCount],
   );
 
-  const askAssistant = () => router.push(`/workspace/${id}/chat/index` as never);
+  // `/chat`, không phải `/chat/index`: chữ `index` trên URL bị hiểu là mã cuộc
+  // trò chuyện, nên màn `[conversationId]` báo "Cuộc trò chuyện không tồn tại".
+  const askAssistant = () => router.push(newChatPath(id) as never);
 
   const handleMenu = () => {
     const options: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [

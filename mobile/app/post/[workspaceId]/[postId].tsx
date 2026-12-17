@@ -15,6 +15,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { UCScreenHeader } from '../../../src/components/uc-screen-header';
 import { workplace } from '../../../src/design/tokens';
 import { useAuth } from '../../../src/features/auth/auth-context';
+import { hasResolutionState } from '../../../src/features/feed/answer-status';
 import { CommentComposer } from '../../../src/features/feed/components/comment-composer';
 import { PostDetailBody } from '../../../src/features/feed/components/post-detail-body';
 import { ReplyRow } from '../../../src/features/feed/components/reply-row';
@@ -72,6 +73,8 @@ function PostDetail({ workspaceId, postId, saved }: PostDetailProps) {
   const rows = useMemo(() => buildReplyRows(post.replies.data ?? []), [post.replies.data]);
   const detail = post.detail.data;
   const isAuthor = detail !== undefined && user?.id === detail.authorId;
+  // Only a question asks for a solution, so only its asker may settle it.
+  const canSettle = isAuthor && hasResolutionState(detail?.label ?? null);
 
   const fail = useCallback((message: string) => showToast({ message, type: 'error' }), [showToast]);
 
@@ -97,12 +100,12 @@ function PostDetail({ workspaceId, postId, saved }: PostDetailProps) {
     <ReplyRow
       row={item}
       accepted={detail?.acceptedReplyId === item.reply.id}
-      canAccept={isAuthor}
+      canAccept={canSettle}
       onReply={(id, name) => setReplyTarget({ id, name })}
       onToggleAccepted={handleAccept}
       onReactionsChange={post.setReplyReactions}
     />
-  ), [detail?.acceptedReplyId, isAuthor, handleAccept, post.setReplyReactions]);
+  ), [detail?.acceptedReplyId, canSettle, handleAccept, post.setReplyReactions]);
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

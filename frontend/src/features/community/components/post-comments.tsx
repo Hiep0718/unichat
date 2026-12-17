@@ -27,6 +27,8 @@ interface PostCommentsProps {
   readonly discussionId: string;
   /** Only the asker may settle their own question. */
   readonly postAuthorId: string;
+  /** Only a question asks for a solution, so only one can have an answer accepted. */
+  readonly isQuestion: boolean;
   /** The reply already accepted, null while the question is open. */
   readonly acceptedReplyId: string | null;
   /** How many comments the post is said to have, while they are loading. */
@@ -58,6 +60,7 @@ export function PostComments({
   workspaceId,
   discussionId,
   postAuthorId,
+  isQuestion,
   acceptedReplyId,
   expectedCount = 1,
   autoFocus = false,
@@ -189,6 +192,7 @@ export function PostComments({
   };
 
   const isPostAuthor = user?.id === postAuthorId;
+  const canSettle = isPostAuthor && isQuestion;
 
   return (
     <section className="post-comments" aria-label="Bình luận">
@@ -205,7 +209,7 @@ export function PostComments({
               repliesByParent={repliesByParent}
               onAddReply={handleAddReply}
               replyLoading={posting}
-              onAcceptReply={isPostAuthor ? (id) => void handleAcceptReply(id) : undefined}
+              onAcceptReply={canSettle ? (id) => void handleAcceptReply(id) : undefined}
               onEditReply={handleEditReply}
               onDeleteReply={(id) => void handleDeleteReply(id)}
               acceptedReplyId={acceptedReplyId}

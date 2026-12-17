@@ -46,6 +46,9 @@ public class PostReadService {
      */
     private static final int MAX_NAMED_MEMBERS = 40;
 
+    /** Status a soft-deleted post carries; see {@code Discussion.markDeleted}. */
+    private static final String DELETED_STATUS = "DELETED";
+
     private final PostReadRepository readRepository;
     private final DiscussionRepository discussionRepository;
     private final WorkspaceMemberRepository memberRepository;
@@ -146,8 +149,13 @@ public class PostReadService {
         }
     }
 
+    /**
+     * The post in this workspace, unless it has been deleted: a deleted post is
+     * gone for everything hanging off it, not only from the lists.
+     */
     private Discussion requirePostInWorkspace(UUID workspaceId, UUID discussionId) {
         Discussion discussion = discussionRepository.findById(discussionId)
+                .filter(found -> !DELETED_STATUS.equals(found.getStatus()))
                 .orElseThrow(() -> new NotFoundError("Bài viết không tồn tại"));
         if (!discussion.getWorkspaceId().equals(workspaceId)) {
             throw new AuthorizationError("Bài viết không thuộc Workspace này");

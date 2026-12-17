@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.unichat.core.common.error.AuthorizationError;
+import com.unichat.core.common.error.NotFoundError;
 import com.unichat.core.common.error.ValidationError;
 import com.unichat.core.communitychat.domain.Discussion;
 import com.unichat.core.communitychat.domain.DiscussionRepository;
@@ -211,5 +212,21 @@ class PostReadServiceTest {
         assertEquals(41, summary.memberCount());
         assertTrue(summary.readers().isEmpty());
         assertTrue(summary.notYetRead().isEmpty());
+    }
+
+    @Test
+    void shouldNotTrackReadsOnADeletedAnnouncement() {
+        // Arrange: a deleted post is gone for everything hanging off it.
+        when(discussionRepository.findById(discussionId)).thenReturn(Optional.of(
+                new Discussion(discussionId, workspaceId, teacherId, "Thông báo",
+                        "body", "ANNOUNCEMENT", true, "DELETED", Instant.now())));
+        givenMember(teacherId, WorkspaceRole.OWNER);
+
+        // Act and Assert
+        assertThrows(NotFoundError.class,
+                () -> service.markRead(workspaceId, discussionId, teacherId));
+        assertThrows(NotFoundError.class,
+                () -> service.summarise(workspaceId, discussionId, teacherId));
+        verify(readRepository, never()).save(any());
     }
 }

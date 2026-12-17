@@ -15,7 +15,7 @@ import type { ReactionType } from './feed-types';
 export const STATUS_TEXT: Record<AnswerStatus, string> = {
   UNANSWERED: 'Chưa có lời giải',
   DISCUSSING: 'Đang thảo luận',
-  RESOLVED: 'Đã giải đáp',
+  RESOLVED: 'Đã có lời giải',
 };
 
 /** Bài này là loại gì. */
