@@ -1,0 +1,101 @@
+{
+  "runId": "benchmark-strict-1790506422311",
+  "ragMode": "strict",
+  "timestamp": "2026-09-27T10:53:42.311Z",
+  "totalQuestions": 120,
+  "successCount": 120,
+  "timeoutCount": 0,
+  "errorCount": 0,
+  "decisionAccuracy": 0.725,
+  "intentAccuracy": 0.8083333333333333,
+  "avgKeywordHitRate": 0.47319444444444453,
+  "citationPresenceRate": 0.8137254901960784,
+  "refusalPrecision": 0.3076923076923077,
+  "refusalRecall": 0.6666666666666666,
+  "refusalF1": 0.42105263157894735,
+  "avgLatencyMs": 19084.25,
+  "latencyP50Ms": 15513,
+  "latencyP95Ms": 44908.75,
+  "perWorkspace": {
+    "Lập trình hướng đối tượng": {
+      "workspace": "Lập trình hướng đối tượng",
+      "total": 40,
+      "decisionAccuracy": 0.775,
+      "avgKeywordHitRate": 0.5251785714285714,
+      "citationPresenceRate": 0.7647058823529411,
+      "avgLatencyMs": 14973.95,
+      "latencyP50Ms": 14731,
+      "latencyP95Ms": 29122.34999999997
+    },
+    "MongoDB Basic": {
+      "workspace": "MongoDB Basic",
+      "total": 40,
+      "decisionAccuracy": 0.95,
+      "avgKeywordHitRate": 0.49107142857142855,
+      "citationPresenceRate": 0.9411764705882353,
+      "avgLatencyMs": 18667.025,
+      "latencyP50Ms": 15937,
+      "latencyP95Ms": 41921.04999999998
+    },
+    "Quản lý dự án": {
+      "workspace": "Quản lý dự án",
+      "total": 40,
+      "decisionAccuracy": 0.45,
+      "avgKeywordHitRate": 0.4033333333333333,
+      "citationPresenceRate": 0.7352941176470589,
+      "avgLatencyMs": 23611.775,
+      "latencyP50Ms": 25240,
+      "latencyP95Ms": 48121.7
+    }
+  },
+  "perIntent": {
+    "DEFINITION": {
+      "intent": "DEFINITION",
+      "total": 24,
+      "decisionCorrect": 23,
+      "decisionAccuracy": 0.9583333333333334,
+      "avgKeywordHitRate": 0.6527777777777778,
+      "avgLatencyMs": 25854.083333333332
+    },
+    "FACT": {
+      "intent": "FACT",
+      "total": 24,
+      "decisionCorrect": 16,
+      "decisionAccuracy": 0.6666666666666666,
+      "avgKeywordHitRate": 0.6901785714285715,
+      "avgLatencyMs": 26178.125
+    },
+    "COMPARISON": {
+      "intent": "COMPARISON",
+      "total": 18,
+      "decisionCorrect": 13,
+      "decisionAccuracy": 0.7222222222222222,
+      "avgKeywordHitRate": 0.6111111111111112,
+      "avgLatencyMs": 21934.666666666668
+    },
+    "SUMMARY": {
+      "intent": "SUMMARY",
+      "total": 18,
+      "decisionCorrect": 12,
+      "decisionAccuracy": 0.6666666666666666,
+      "avgKeywordHitRate": 0.4556878306878307,
+      "avgLatencyMs": 20091
+    },
+    "REASONING": {
+      "intent": "REASONING",
+      "total": 18,
+      "decisionCorrect": 11,
+      "decisionAccuracy": 0.6111111111111112,
+      "avgKeywordHitRate": 0.2972222222222223,
+      "avgLatencyMs": 13344.277777777777
+    },
+    "OUT_OF_SCOPE": {
+      "intent": "OUT_OF_SCOPE",
+      "total": 18,
+      "decisionCorrect": 12,
+      "decisionAccuracy": 0.6666666666666666,
+      "avgKeywordHitRate": 0,
+      "avgLatencyMs": 2482.1111111111113
+    }
+  }
+}

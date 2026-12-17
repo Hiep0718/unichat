@@ -1,0 +1,9 @@
+NAMES                  IMAGE                                                         STATUS                  PORTS
+unichat-frontend-1     unichat/frontend:3520afe1aeeae20194b0b35a2f2d9d898b65e172     Up 23 hours (healthy)   127.0.0.1:8080->80/tcp
+unichat-core-api-1     unichat/core-api:3520afe1aeeae20194b0b35a2f2d9d898b65e172     Up 23 hours (healthy)   127.0.0.1:8082->8082/tcp
+unichat-ai-service-1   unichat/ai-service:3520afe1aeeae20194b0b35a2f2d9d898b65e172   Up 23 hours (healthy)   8001/tcp
+unichat-caddy          caddy:2-alpine                                                Up 6 days               0.0.0.0:80->80/tcp, :::80->80/tcp, 0.0.0.0:443->443/tcp, :::443->443/tcp, 0.0.0.0:443->443/udp, :::443->443/udp, 2019/tcp
+---
+/home/ec2-user/unichat
+3520afe
+2026-11-30T13:03:39Z

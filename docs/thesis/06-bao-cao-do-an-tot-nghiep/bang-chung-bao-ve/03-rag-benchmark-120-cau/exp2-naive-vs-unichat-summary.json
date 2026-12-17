@@ -1,0 +1,471 @@
+{
+  "measured_at": "2026-12-02T05:49:04Z",
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "corpus": "Chroma Cloud unichat_chunks_v2 (802 chunks across 3 courses)",
+  "systems": {
+    "naive_rag": {
+      "system": "naive_rag",
+      "acc_dec": {
+        "pct": 57.5,
+        "k": 69,
+        "n": 120,
+        "ci95_lo": 48.6,
+        "ci95_hi": 66.0
+      },
+      "rec_ref": {
+        "pct": 100.0,
+        "k": 18,
+        "n": 18,
+        "ci95_lo": 82.4,
+        "ci95_hi": 100.0
+      },
+      "prec_ref": {
+        "pct": 26.1,
+        "k": 18,
+        "n": 69,
+        "ci95_lo": 17.2,
+        "ci95_hi": 37.5
+      },
+      "f1_ref": 0.414,
+      "khr_pct": 41.9,
+      "cpr": {
+        "pct": 92.2,
+        "k": 94,
+        "n": 102,
+        "ci95_lo": 85.3,
+        "ci95_hi": 96.0
+      },
+      "factual_correctness_answered": {
+        "mean": 79.4,
+        "ci95_lo": 71.6,
+        "ci95_hi": 87.3,
+        "n": 51
+      },
+      "answer_correctness_answered": {
+        "mean": 82.4,
+        "ci95_lo": 76.5,
+        "ci95_hi": 88.2,
+        "n": 51
+      },
+      "answer_correctness_e2e": {
+        "mean": 41.2,
+        "ci95_lo": 32.1,
+        "ci95_hi": 49.9,
+        "n": 102
+      },
+      "faithfulness_full": {
+        "mean": 96.5,
+        "ci95_lo": 93.8,
+        "ci95_hi": 98.8,
+        "n": 51
+      },
+      "faithfulness_document_only": {
+        "mean": 96.5,
+        "ci95_lo": 93.8,
+        "ci95_hi": 98.8,
+        "n": 51
+      },
+      "citation_precision_cited": {
+        "mean": 97.7,
+        "ci95_lo": 95.0,
+        "ci95_hi": 99.6,
+        "n": 51
+      },
+      "citation_recall_full": {
+        "mean": 86.2,
+        "ci95_lo": 80.6,
+        "ci95_hi": 91.2,
+        "n": 51
+      },
+      "citation_recall_document_only": {
+        "mean": 86.2,
+        "ci95_lo": 80.6,
+        "ci95_hi": 91.2,
+        "n": 51
+      },
+      "latency_s": {
+        "avg": 2.41,
+        "p50": 2.05,
+        "p95": 4.76
+      },
+      "tokens": {
+        "llm_invocations": 120,
+        "total_prompt_tokens": 170083,
+        "total_completion_tokens": 23638,
+        "avg_prompt_per_query_all120": 1417.4,
+        "avg_completion_per_query_all120": 197.0,
+        "avg_total_per_query_all120": 1614.3,
+        "cost_usd_per_1k_gemini35flash": 3.9,
+        "cost_usd_per_1k_deepseek_v41_flash": 0.331,
+        "by_intent": {
+          "DEFINITION": {
+            "n": 24,
+            "avg_prompt_tokens": 1539.5,
+            "avg_completion_tokens": 168.7,
+            "avg_total_tokens": 1708.1,
+            "avg_latency_s": 2.49
+          },
+          "FACT": {
+            "n": 24,
+            "avg_prompt_tokens": 1495.8,
+            "avg_completion_tokens": 135.9,
+            "avg_total_tokens": 1631.8,
+            "avg_latency_s": 1.81
+          },
+          "COMPARISON": {
+            "n": 18,
+            "avg_prompt_tokens": 1478.2,
+            "avg_completion_tokens": 271.8,
+            "avg_total_tokens": 1749.9,
+            "avg_latency_s": 3.25
+          },
+          "SUMMARY": {
+            "n": 18,
+            "avg_prompt_tokens": 1631.6,
+            "avg_completion_tokens": 228.8,
+            "avg_total_tokens": 1860.4,
+            "avg_latency_s": 2.32
+          },
+          "REASONING": {
+            "n": 18,
+            "avg_prompt_tokens": 1539.1,
+            "avg_completion_tokens": 274.9,
+            "avg_total_tokens": 1814.0,
+            "avg_latency_s": 2.67
+          },
+          "OUT_OF_SCOPE": {
+            "n": 18,
+            "avg_prompt_tokens": 753.2,
+            "avg_completion_tokens": 131.6,
+            "avg_total_tokens": 884.8,
+            "avg_latency_s": 2.07
+          }
+        }
+      },
+      "validator_stats": {
+        "citation_retries": 0,
+        "citation_retry_rate_pct": 0.0,
+        "validation_failed": 0,
+        "external_citation_leaks": 0
+      }
+    },
+    "unichat_strict": {
+      "system": "unichat_strict",
+      "acc_dec": {
+        "pct": 92.5,
+        "k": 111,
+        "n": 120,
+        "ci95_lo": 86.4,
+        "ci95_hi": 96.0
+      },
+      "rec_ref": {
+        "pct": 100.0,
+        "k": 18,
+        "n": 18,
+        "ci95_lo": 82.4,
+        "ci95_hi": 100.0
+      },
+      "prec_ref": {
+        "pct": 66.7,
+        "k": 18,
+        "n": 27,
+        "ci95_lo": 47.8,
+        "ci95_hi": 81.4
+      },
+      "f1_ref": 0.8,
+      "khr_pct": 56.8,
+      "cpr": {
+        "pct": 100.0,
+        "k": 102,
+        "n": 102,
+        "ci95_lo": 96.4,
+        "ci95_hi": 100.0
+      },
+      "factual_correctness_answered": {
+        "mean": 55.9,
+        "ci95_lo": 47.8,
+        "ci95_hi": 64.0,
+        "n": 93
+      },
+      "answer_correctness_answered": {
+        "mean": 63.9,
+        "ci95_lo": 57.7,
+        "ci95_hi": 70.1,
+        "n": 93
+      },
+      "answer_correctness_e2e": {
+        "mean": 58.2,
+        "ci95_lo": 51.3,
+        "ci95_hi": 65.2,
+        "n": 102
+      },
+      "faithfulness_full": {
+        "mean": 86.2,
+        "ci95_lo": 83.3,
+        "ci95_hi": 88.8,
+        "n": 93
+      },
+      "faithfulness_document_only": {
+        "mean": 86.2,
+        "ci95_lo": 83.3,
+        "ci95_hi": 88.8,
+        "n": 93
+      },
+      "citation_precision_cited": {
+        "mean": 91.1,
+        "ci95_lo": 88.3,
+        "ci95_hi": 93.6,
+        "n": 93
+      },
+      "citation_recall_full": {
+        "mean": 60.2,
+        "ci95_lo": 56.7,
+        "ci95_hi": 63.9,
+        "n": 93
+      },
+      "citation_recall_document_only": {
+        "mean": 60.2,
+        "ci95_lo": 56.7,
+        "ci95_hi": 63.9,
+        "n": 93
+      },
+      "latency_s": {
+        "avg": 5.02,
+        "p50": 4.84,
+        "p95": 11.16
+      },
+      "tokens": {
+        "llm_invocations": 102,
+        "total_prompt_tokens": 470629,
+        "total_completion_tokens": 86506,
+        "avg_prompt_per_query_all120": 3921.9,
+        "avg_completion_per_query_all120": 720.9,
+        "avg_total_per_query_all120": 4642.8,
+        "cost_usd_per_1k_gemini35flash": 12.37,
+        "cost_usd_per_1k_deepseek_v41_flash": 1.021,
+        "by_intent": {
+          "DEFINITION": {
+            "n": 24,
+            "avg_prompt_tokens": 3759.0,
+            "avg_completion_tokens": 752.6,
+            "avg_total_tokens": 4511.6,
+            "avg_latency_s": 5.06
+          },
+          "FACT": {
+            "n": 24,
+            "avg_prompt_tokens": 4199.2,
+            "avg_completion_tokens": 605.2,
+            "avg_total_tokens": 4804.5,
+            "avg_latency_s": 4.82
+          },
+          "COMPARISON": {
+            "n": 18,
+            "avg_prompt_tokens": 4902.6,
+            "avg_completion_tokens": 937.9,
+            "avg_total_tokens": 5840.6,
+            "avg_latency_s": 6.6
+          },
+          "SUMMARY": {
+            "n": 18,
+            "avg_prompt_tokens": 5504.2,
+            "avg_completion_tokens": 922.0,
+            "avg_total_tokens": 6426.2,
+            "avg_latency_s": 6.21
+          },
+          "REASONING": {
+            "n": 18,
+            "avg_prompt_tokens": 5128.2,
+            "avg_completion_tokens": 1135.6,
+            "avg_total_tokens": 6263.7,
+            "avg_latency_s": 7.48
+          },
+          "OUT_OF_SCOPE": {
+            "n": 18,
+            "avg_prompt_tokens": 0.0,
+            "avg_completion_tokens": 0.0,
+            "avg_total_tokens": 0.0,
+            "avg_latency_s": 0.0
+          }
+        }
+      },
+      "validator_stats": {
+        "citation_retries": 0,
+        "citation_retry_rate_pct": 0.0,
+        "validation_failed": 0,
+        "external_citation_leaks": 0
+      }
+    },
+    "unichat_expanded": {
+      "system": "unichat_expanded",
+      "acc_dec": {
+        "pct": 95.8,
+        "k": 115,
+        "n": 120,
+        "ci95_lo": 90.6,
+        "ci95_hi": 98.2
+      },
+      "rec_ref": {
+        "pct": 100.0,
+        "k": 18,
+        "n": 18,
+        "ci95_lo": 82.4,
+        "ci95_hi": 100.0
+      },
+      "prec_ref": {
+        "pct": 78.3,
+        "k": 18,
+        "n": 23,
+        "ci95_lo": 58.1,
+        "ci95_hi": 90.3
+      },
+      "f1_ref": 0.878,
+      "khr_pct": 74.1,
+      "cpr": {
+        "pct": 99.0,
+        "k": 101,
+        "n": 102,
+        "ci95_lo": 94.7,
+        "ci95_hi": 99.8
+      },
+      "factual_correctness_answered": {
+        "mean": 73.7,
+        "ci95_lo": 68.0,
+        "ci95_hi": 78.9,
+        "n": 97
+      },
+      "answer_correctness_answered": {
+        "mean": 77.1,
+        "ci95_lo": 72.9,
+        "ci95_hi": 81.1,
+        "n": 97
+      },
+      "answer_correctness_e2e": {
+        "mean": 73.3,
+        "ci95_lo": 68.1,
+        "ci95_hi": 78.1,
+        "n": 102
+      },
+      "faithfulness_full": {
+        "mean": 58.5,
+        "ci95_lo": 55.4,
+        "ci95_hi": 61.5,
+        "n": 97
+      },
+      "faithfulness_document_only": {
+        "mean": 94.0,
+        "ci95_lo": 91.6,
+        "ci95_hi": 96.1,
+        "n": 97
+      },
+      "citation_precision_cited": {
+        "mean": 94.4,
+        "ci95_lo": 91.8,
+        "ci95_hi": 96.7,
+        "n": 97
+      },
+      "citation_recall_full": {
+        "mean": 44.7,
+        "ci95_lo": 41.9,
+        "ci95_hi": 47.3,
+        "n": 97
+      },
+      "citation_recall_document_only": {
+        "mean": 75.9,
+        "ci95_lo": 71.4,
+        "ci95_hi": 80.1,
+        "n": 97
+      },
+      "latency_s": {
+        "avg": 10.08,
+        "p50": 10.78,
+        "p95": 18.65
+      },
+      "tokens": {
+        "llm_invocations": 102,
+        "total_prompt_tokens": 524021,
+        "total_completion_tokens": 186312,
+        "avg_prompt_per_query_all120": 4366.8,
+        "avg_completion_per_query_all120": 1552.6,
+        "avg_total_per_query_all120": 5919.4,
+        "cost_usd_per_1k_gemini35flash": 20.52,
+        "cost_usd_per_1k_deepseek_v41_flash": 1.587,
+        "by_intent": {
+          "DEFINITION": {
+            "n": 24,
+            "avg_prompt_tokens": 4090.8,
+            "avg_completion_tokens": 1745.1,
+            "avg_total_tokens": 5835.9,
+            "avg_latency_s": 11.15
+          },
+          "FACT": {
+            "n": 24,
+            "avg_prompt_tokens": 5169.2,
+            "avg_completion_tokens": 1533.6,
+            "avg_total_tokens": 6702.8,
+            "avg_latency_s": 10.04
+          },
+          "COMPARISON": {
+            "n": 18,
+            "avg_prompt_tokens": 5477.2,
+            "avg_completion_tokens": 1852.5,
+            "avg_total_tokens": 7329.7,
+            "avg_latency_s": 12.27
+          },
+          "SUMMARY": {
+            "n": 18,
+            "avg_prompt_tokens": 5681.2,
+            "avg_completion_tokens": 1856.7,
+            "avg_total_tokens": 7537.9,
+            "avg_latency_s": 12.03
+          },
+          "REASONING": {
+            "n": 18,
+            "avg_prompt_tokens": 5607.3,
+            "avg_completion_tokens": 2269.8,
+            "avg_total_tokens": 7877.1,
+            "avg_latency_s": 14.65
+          },
+          "OUT_OF_SCOPE": {
+            "n": 18,
+            "avg_prompt_tokens": 0.0,
+            "avg_completion_tokens": 0.0,
+            "avg_total_tokens": 0.0,
+            "avg_latency_s": 0.0
+          }
+        }
+      },
+      "validator_stats": {
+        "citation_retries": 9,
+        "citation_retry_rate_pct": 8.8,
+        "validation_failed": 1,
+        "external_citation_leaks": 0
+      }
+    }
+  },
+  "comparisons": {
+    "unichat_strict_vs_naive_rag": {
+      "acc_dec_mcnemar": {
+        "b_naive_only": 0,
+        "c_unichat_only": 42,
+        "p_exact": 4.547473508864641e-13
+      },
+      "oos_refusal_mcnemar": {
+        "b_naive_only": 0,
+        "c_unichat_only": 0,
+        "p_exact": 1.0
+      }
+    },
+    "unichat_expanded_vs_naive_rag": {
+      "acc_dec_mcnemar": {
+        "b_naive_only": 0,
+        "c_unichat_only": 46,
+        "p_exact": 2.842170943040401e-14
+      },
+      "oos_refusal_mcnemar": {
+        "b_naive_only": 0,
+        "c_unichat_only": 0,
+        "p_exact": 1.0
+      }
+    }
+  }
+}

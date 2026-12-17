@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniChat (Nhóm N18) — Kho Bằng Chứng Bảo Vệ Đồ Án Tốt Nghiệp 2026</title>
+  <style>
+    :root { --navy: #0f2447; --blue: #1d4ed8; --teal: #0f766e; --bg: #f4f7fb; --card: #ffffff; --border: #dbe3ef; --text: #1e293b; --muted: #475569; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, #0b1b36 0%, var(--navy) 65%, #163a70 100%); color: #fff; padding: 24px 28px; border-bottom: 4px solid #f59e0b; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .sub a { color: #93c5fd; font-weight: 600; text-decoration: none; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .kpi { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    .kpi strong { display: block; font-size: 16px; color: #fbbf24; }
+    main { padding: 20px 28px 48px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; position: sticky; top: 0; background: var(--bg); padding: 10px 0; z-index: 5; border-bottom: 1px solid var(--border); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { border: 1px solid var(--border); background: #fff; color: var(--navy); padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .search { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 270px; font-size: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(15,36,71,0.05); }
+    .panel h2 { margin: 0 0 12px; font-size: 17px; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #eef3fa; color: var(--navy); font-weight: 700; }
+    a.btn, button.btn { display: inline-block; padding: 4px 10px; margin: 2px 4px 2px 0; border-radius: 6px; font-size: 12.5px; font-weight: 600; text-decoration: none; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--navy); cursor: pointer; }
+    a.btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    a.btn:hover, button.btn:hover { filter: brightness(0.95); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 22px 0 10px; }
+    .section-head h2 { margin: 0; font-size: 18px; color: var(--navy); }
+    .section-head span { font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15,36,71,0.05); }
+    .thumb-wrap { background: #fff; border-bottom: 1px solid var(--border); height: 215px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; padding: 8px; }
+    .thumb-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0ecff; color: var(--blue); margin-bottom: 4px; }
+    .card h3 { margin: 2px 0 6px; font-size: 15.5px; color: var(--navy); }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 6px; border-top: 1px dashed #e2e8f0; }
+    .hidden { display: none !important; }
+    #lightbox { position: fixed; inset: 0; background: rgba(9, 17, 34, 0.88); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 24px; z-index: 100; }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 94vw; max-height: 84vh; background: #fff; border-radius: 8px; padding: 6px; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+    #lightbox-cap { color: #f8fafc; margin-top: 12px; font-size: 14px; text-align: center; }
+    #lightbox-close { position: fixed; top: 16px; right: 24px; background: #fff; color: var(--navy); border: none; border-radius: 8px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <h1>UniChat — Kho Bằng Chứng Bảo Vệ Đồ Án Tốt Nghiệp (IUH 2026)</h1>
+        <p class="sub">Nhóm N18: Nguyễn Thanh Hiệp &amp; Hoàng Phi Hùng · GVHD: ThS. Trần Thế Trung · Demo trực tiếp: <a href="https://unichat.id.vn" target="_blank" rel="noopener noreferrer">https://unichat.id.vn</a></p>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><strong>2.167 tests</strong>2.132 unit/API + 35 PostgresITs · 307 tệp</div>
+      <div class="kpi"><strong>176,85 req/s</strong>200 CCU REST · Đỉnh 254 · 0% lỗi</div>
+      <div class="kpi"><strong>65,32 ms E2E</strong>100 CCU STOMP · 1.400/1.400 khung</div>
+      <div class="kpi"><strong>90,0% / 90,9% Paired</strong>Holdout 90,1% · McNemar p = 2,1×10⁻⁵</div>
+      <div class="kpi"><strong>Turnitin 3% · κ = 0,84</strong>46 bảng · 74 FK · 49 Flyway · 77 AI mod</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="all">Tất cả (5 nhóm)</button>
+      <button class="tab" data-filter="ci">01 · Automation &amp; CI</button>
+      <button class="tab" data-filter="load">02 · Load &amp; Stress Test</button>
+      <button class="tab" data-filter="rag">03 · RAG Benchmark 120 câu</button>
+      <button class="tab" data-filter="ec2">04 · AWS EC2 &amp; Sản phẩm</button>
+      <button class="tab" data-filter="turnitin">05 · Turnitin 3%</button>
+    </div>
+    <input class="search" id="searchInput" type="search" placeholder="Tìm nhanh: 200 CCU, STOMP, McNemar, 406, Turnitin...">
+  </div>
+
+  <section class="panel" data-section="quickmap">
+    <h2>Tra cứu nhanh khi Hội đồng phản biện (Hỏi gì → Mở ngay file đó)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Slide / Chủ đề</th>
+          <th>Số liệu trình bày</th>
+          <th>Mở xem nhanh (HTML / Biểu đồ / Raw Data)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Slide 14–15 · Automation Test &amp; CI</strong></td>
+          <td>2.132 unit/API + 35 PostgresITs = 2.167 ca đạt / 307 tệp (100 Core · 612, 47 AI · 441, 97 Web · 673, 63 Mobile · 406) + 9+9 kịch bản Playwright E2E; cổng <code>dependency-audit-policy</code> cảnh báo CVE gói đóng gói thượng nguồn (không ảnh hưởng runtime)</td>
+          <td>
+            <a class="btn primary" href="01-automation-tests-va-ci/playwright-html-report.html" target="_blank">Playwright HTML Report</a>
+            <a class="btn" href="01-automation-tests-va-ci/hinh-6.1-ci-github-actions-va-4-bo-test.png" target="_blank">Ảnh CI &amp; 4 bộ test</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/core-api-junit.txt" target="_blank">Log Core</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/ai-service-pytest.txt" target="_blank">Log AI</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/frontend-vitest.txt" target="_blank">Log Web</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/mobile-jest.txt" target="_blank">Log Mobile</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Slide 15 · Load Test &amp; Rate-Limit</strong></td>
+          <td>REST 200 CCU: 176,85 req/s (đỉnh 254, 0% lỗi) · STOMP 100 CCU: 1.400/1.400 (65,32 ms) · Burst Login: 97/100 HTTP 429</td>
+          <td>
+            <a class="btn primary" href="02-load-test-va-stress-test/hinh-6.3-load-test-200ccu-stomp-100ccu.png" target="_blank">Biểu đồ Load Test (Hình 6.3)</a>
+            <a class="btn" href="02-load-test-va-stress-test/loadtest-results-raw.json" target="_blank">JSON gốc</a>
+            <a class="btn" href="02-load-test-va-stress-test/run-loadtest.mjs" target="_blank">Script đo</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Stress Test · RAG Concurrency</strong></td>
+          <td>Retrieval+Gate C=1..20 (0% lỗi, đỉnh 11,83 QPS @ C=10) · E2E SSE C=1..5 (0% lỗi), C=10 (10% 429), C=20 (60% 429)</td>
+          <td>
+            <a class="btn primary" href="02-load-test-va-stress-test/rag-concurrency-va-naive-comparison.png" target="_blank">Biểu đồ Concurrency &amp; Naive</a>
+            <a class="btn" href="02-load-test-va-stress-test/exp3-rag-concurrency-summary.json" target="_blank">Exp3 JSON</a>
+            <a class="btn" href="02-load-test-va-stress-test/run-exp3-rag-concurrency.py" target="_blank">Script Exp3</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Slide 11 · Ma trận Bảng 4.1 (v2)</strong></td>
+          <td>Top-K / Floor / Gate: DEF 6/0,72/0,74 · FACT 8/0,70/0,72 · CMP 14/0,64/0,68 · SUM 20/0,58/0,64 · RSN 14/0,62/0,68 · OOS 0</td>
+          <td>
+            <a class="btn primary" href="03-rag-benchmark-120-cau/strategy-selector-v2.py" target="_blank">strategy-selector-v2.py</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Slide 16 · RAG Benchmark 120 câu</strong></td>
+          <td>90,0% (N=120) · Holdout 90,1% (n=81) · Đồng thuận 98,8% · Paired 73,6% → 90,9% (p=2,1×10⁻⁵) · 96,1% CPR · 18/18 OOS · TB 34,47 s · Audit 30 câu (80,0% / 16,7% / 3,3%) · κ = 0,84</td>
+          <td>
+            <a class="btn primary" href="03-rag-benchmark-120-cau/benchmark-report.html" target="_blank">HTML Benchmark Report</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/hinh-6.4a-paired-ab-mcnemar.png" target="_blank">Hình 6.4a Paired</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/hinh-6.4b-6-intent-breakdown.png" target="_blank">Hình 6.4b Intents</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/slide15-audit-30-cau-donut.png" target="_blank">Audit N=30</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/golden-dataset-120-cau.json" target="_blank">120 câu gốc</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Slide 4, 7–8, 13–14 · Kiến trúc &amp; AWS EC2</strong></td>
+          <td>46 bảng · 74 FK · 49 Flyway · 31 Controller · 77 mô-đun AI · 17 phân hệ Web · 16 màn hình Mobile · 3 container healthy + Caddy 2 HTTPS tại unichat.id.vn</td>
+          <td>
+            <a class="btn primary" href="04-trien-khai-aws-ec2-va-san-pham/hinh-5.10-aws-ec2-containers-healthy.png" target="_blank">Hình 5.10 EC2 docker ps</a>
+            <a class="btn" href="04-trien-khai-aws-ec2-va-san-pham/ec2-docker-ps-raw.txt" target="_blank">Log docker ps</a>
+            <a class="btn" href="04-trien-khai-aws-ec2-va-san-pham/hinh-5.7-admin-ai-studio-telemetry.png" target="_blank">AI Studio</a>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Slide 18 · Liêm chính Turnitin</strong></td>
+          <td>3% Overall Similarity (Digital Receipt &amp; bản Turnitin đầy đủ)</td>
+          <td>
+            <a class="btn primary" href="05-liem-chinh-hoc-thuat-turnitin/turnitin-receipt-nhom-18.pdf" target="_blank">Receipt Nhóm 18</a>
+            <a class="btn" href="05-liem-chinh-hoc-thuat-turnitin/bao-cao-turnitin-3-phan-tram.pdf" target="_blank">Full Turnitin PDF</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="group" data-cat="ci">
+    <div class="section-head">
+      <h2>01 · Automation Tests &amp; CI/CD (2.167 ca · 307 tệp · Playwright E2E)</h2>
+      <span>Thư mục: <code>01-automation-tests-va-ci/</code> · Bấm vào ảnh để phóng to</span>
+    </div>
+    <div class="grid">
+      <article class="card" data-cat="ci" data-tags="ci github actions 2167 406 jest vitest pytest junit postgresit">
+        <div class="thumb-wrap" data-zoom="01-automation-tests-va-ci/hinh-6.1-ci-github-actions-va-4-bo-test.png" data-title="Hình 6.1 — GitHub Actions CI &amp; Terminal 4 phân hệ (2.167 tests)">
+          <img src="01-automation-tests-va-ci/hinh-6.1-ci-github-actions-va-4-bo-test.png" alt="Hình 6.1 CI GitHub Actions">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 14 · HÌNH 6.1</span>
+            <h3>GitHub Actions CI &amp; Log 4 bộ kiểm thử tự động</h3>
+            <p>4/4 bộ kiểm thử đạt (100 Core · 612 unit/API + 35 PostgresIT, 47 AI · 441 pytest / 80,36% cov, 97 Web · 673 Vitest, 63 Mobile · 406 Jest = 2.167 ca / 307 tệp). Job thứ 5 <code>dependency-audit-policy</code> cảnh báo CVE gói phụ thuộc đóng gói thượng nguồn (không ảnh hưởng runtime).</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="01-automation-tests-va-ci/ci-workflow.yml" target="_blank">ci.yml</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/core-api-junit.txt" target="_blank">core.txt</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/ai-service-pytest.txt" target="_blank">ai.txt</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/frontend-vitest.txt" target="_blank">web.txt</a>
+            <a class="btn" href="01-automation-tests-va-ci/logs/mobile-jest.txt" target="_blank">mobile.txt</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="ci" data-tags="playwright e2e html report 5/5 accessibility">
+        <div class="thumb-wrap" data-zoom="01-automation-tests-va-ci/hinh-6.2-playwright-e2e-report.png" data-title="Hình 6.2 — Playwright E2E HTML Report">
+          <img src="01-automation-tests-va-ci/hinh-6.2-playwright-e2e-report.png" alt="Hình 6.2 Playwright HTML Report">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 15 · HÌNH 6.2</span>
+            <h3>Báo cáo Playwright E2E trực quan (HTML + JSON)</h3>
+            <p>Chứa dữ liệu nhúng Playwright Trace/Results mở xem offline trực tiếp trên trình duyệt cùng báo cáo Markdown.</p>
+          </div>
+          <div class="links">
+            <a class="btn primary" href="01-automation-tests-va-ci/playwright-html-report.html" target="_blank">Mở Playwright HTML</a>
+            <a class="btn" href="01-automation-tests-va-ci/automation-test-report.md" target="_blank">Report MD</a>
+            <a class="btn" href="01-automation-tests-va-ci/playwright-test-results.json" target="_blank">Results JSON</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="group" data-cat="load">
+    <div class="section-head">
+      <h2>02 · Load Test &amp; Stress Test (200 CCU REST · 100 CCU STOMP · RAG C=1..20)</h2>
+      <span>Thư mục: <code>02-load-test-va-stress-test/</code></span>
+    </div>
+    <div class="grid">
+      <article class="card" data-cat="load" data-tags="200 ccu 100 ccu stomp 176.85 254 65.32 ms 97/100 429 load test">
+        <div class="thumb-wrap" data-zoom="02-load-test-va-stress-test/hinh-6.3-load-test-200ccu-stomp-100ccu.png" data-title="Hình 6.3 — Load Test 200 CCU REST &amp; 100 CCU WebSocket STOMP">
+          <img src="02-load-test-va-stress-test/hinh-6.3-load-test-200ccu-stomp-100ccu.png" alt="Hình 6.3 Load Test">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 15 · HÌNH 6.3</span>
+            <h3>Đo chịu tải Core API 200 CCU &amp; STOMP 100 CCU</h3>
+            <p>2.771/2.771 HTTP 200 (TB 176,85 req/s, đỉnh 254 req/s), 1.400/1.400 sự kiện STOMP (65,32 ms TB), 97/100 burst login bị chặn HTTP 429.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="02-load-test-va-stress-test/loadtest-results-raw.json" target="_blank">loadtest-results-raw.json</a>
+            <a class="btn" href="02-load-test-va-stress-test/run-loadtest.mjs" target="_blank">run-loadtest.mjs</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="load" data-tags="stress test concurrency rag sse c=1 c=5 c=10 c=20 naive qps 429">
+        <div class="thumb-wrap" data-zoom="02-load-test-va-stress-test/rag-concurrency-va-naive-comparison.png" data-title="RAG Concurrency Stress Test (C=1..20) &amp; So sánh Naive RAG">
+          <img src="02-load-test-va-stress-test/rag-concurrency-va-naive-comparison.png" alt="RAG Concurrency Stress Test">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">STRESS TEST · EXP 2 &amp; 3</span>
+            <h3>RAG Concurrency (C = 1, 5, 10, 20) &amp; Naive RAG</h3>
+            <p>Retrieval + Evidence Gate đạt 0% lỗi tới C=20 (đỉnh 11,83 QPS @ C=10); E2E SSE đạt 0% lỗi tới C=5, phơi bày giới hạn upstream HTTP 429 ở C=10..20.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="02-load-test-va-stress-test/exp3-rag-concurrency-summary.json" target="_blank">exp3-rag-concurrency-summary.json</a>
+            <a class="btn" href="02-load-test-va-stress-test/run-exp3-rag-concurrency.py" target="_blank">run-exp3-rag-concurrency.py</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="group" data-cat="rag">
+    <div class="section-head">
+      <h2>03 · RAG Benchmark 120 Câu, Paired A/B &amp; Kiểm toán Thủ công</h2>
+      <span>Thư mục: <code>03-rag-benchmark-120-cau/</code></span>
+    </div>
+    <div class="grid">
+      <article class="card" data-cat="rag" data-tags="benchmark 120 paired mcnemar 73.6 90.9 html report">
+        <div class="thumb-wrap" data-zoom="03-rag-benchmark-120-cau/hinh-6.4a-paired-ab-mcnemar.png" data-title="Hình 6.4a — Paired A/B STRICT vs EXPANDED (n=110, McNemar p = 2,1×10⁻⁵)">
+          <img src="03-rag-benchmark-120-cau/hinh-6.4a-paired-ab-mcnemar.png" alt="Hình 6.4a Paired A/B">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 16 · HÌNH 6.4a</span>
+            <h3>Đối chiếu ghép cặp A/B &amp; HTML Benchmark Report</h3>
+            <p>Mở <strong>benchmark-report.html</strong> để trình bày bảng so sánh chi tiết từng câu, từng môn (OOP, MongoDB, QLDA) kèm ảnh chụp thật.</p>
+          </div>
+          <div class="links">
+            <a class="btn primary" href="03-rag-benchmark-120-cau/benchmark-report.html" target="_blank">Mở Benchmark HTML</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/golden-dataset-120-cau.json" target="_blank">120 câu hỏi</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/benchmark-metrics-hybrid-expanded.json" target="_blank">Metrics EXPANDED</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/benchmark-metrics-strict.json" target="_blank">Metrics STRICT</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="rag" data-tags="6 intent breakdown sum cmp rsn oos 18/18 94.4 72.2">
+        <div class="thumb-wrap" data-zoom="03-rag-benchmark-120-cau/hinh-6.4b-6-intent-breakdown.png" data-title="Hình 6.4b — Hiệu năng theo 6 nhóm ý định">
+          <img src="03-rag-benchmark-120-cau/hinh-6.4b-6-intent-breakdown.png" alt="Hình 6.4b 6 Intents">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 16 · HÌNH 6.4b</span>
+            <h3>Phân tách 6 nhóm ý định &amp; Kiểm toán ngữ nghĩa Exp1/Exp2</h3>
+            <p>SUM &amp; OOS 100% (18/18), CMP 94,4%, DEF &amp; FACT 87,5%, RSN 72,2%. Kèm JSON đánh giá chéo mô hình và bảng đối chiếu phản biện.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="03-rag-benchmark-120-cau/strategy-selector-v2.py" target="_blank">Bảng 4.1 (v2 code)</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/exp1-semantic-audit-summary.json" target="_blank">Exp1 Audit JSON</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/exp2-naive-vs-unichat-summary.json" target="_blank">Exp2 Naive JSON</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/benchmark-results-120-raw.json" target="_blank">120-Q Raw JSON</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/doi-chieu-so-lieu-va-phan-bien.md" target="_blank">Đối chiếu số liệu</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="rag" data-tags="audit 30 query donut 80% 24/30 grounding overview">
+        <div class="thumb-wrap" data-zoom="03-rag-benchmark-120-cau/slide15-audit-30-cau-donut.png" data-title="Slide 16 — Kiểm toán thủ công 30 câu trả lời RAG">
+          <img src="03-rag-benchmark-120-cau/slide15-audit-30-cau-donut.png" alt="Slide 16 Manual Audit Donut">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 16 · AUDIT N=30</span>
+            <h3>Kiểm toán thủ công 30 câu &amp; Tổng quan Hình 6.4</h3>
+            <p>80,0% (24/30) bám trực tiếp slide, 16,7% (5/30) ngữ cảnh mở rộng có nhãn, 3,3% (1/30) cắt ngắn — 0 ca bịa nguồn.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="03-rag-benchmark-120-cau/hinh-6.4-rag-eval-tong-hop.png" target="_blank">Hình 6.4 tổng hợp</a>
+            <a class="btn" href="03-rag-benchmark-120-cau/screenshots/benchmark-final-overview.png" target="_blank">Overview Playwright</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="group" data-cat="ec2">
+    <div class="section-head">
+      <h2>04 · Triển khai AWS EC2 Production &amp; Ảnh Chụp Sản Phẩm Thực Tế</h2>
+      <span>Thư mục: <code>04-trien-khai-aws-ec2-va-san-pham/</code></span>
+    </div>
+    <div class="grid">
+      <article class="card" data-cat="ec2" data-tags="ec2 aws docker ps healthy caddy unichat.id.vn">
+        <div class="thumb-wrap" data-zoom="04-trien-khai-aws-ec2-va-san-pham/hinh-5.10-aws-ec2-containers-healthy.png" data-title="Hình 5.10 — 3 container non-root &amp; Caddy 2 HTTPS trên AWS EC2">
+          <img src="04-trien-khai-aws-ec2-va-san-pham/hinh-5.10-aws-ec2-containers-healthy.png" alt="Hình 5.10 EC2 Containers">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 8 · HÌNH 5.10</span>
+            <h3>Trạng thái vận hành Production trên AWS EC2</h3>
+            <p>3 container ứng dụng ở trạng thái <code>healthy</code> sau Caddy 2 TLS tự động, không mở cổng AI Service ra Internet.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="04-trien-khai-aws-ec2-va-san-pham/ec2-docker-ps-raw.txt" target="_blank">ec2-docker-ps-raw.txt</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="ec2" data-tags="knowledge studio pdf citation ai studio telemetry mobile expo">
+        <div class="thumb-wrap" data-zoom="04-trien-khai-aws-ec2-va-san-pham/hinh-5.4-knowledge-studio-pdf-citation.png" data-title="Hình 5.4 — Knowledge Studio &amp; Trình xem PDF nhảy trang trích dẫn">
+          <img src="04-trien-khai-aws-ec2-va-san-pham/hinh-5.4-knowledge-studio-pdf-citation.png" alt="Hình 5.4 Knowledge Studio">
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 13–14 · SẢN PHẨM THẬT</span>
+            <h3>Knowledge Studio, Admin AI Studio &amp; Expo Mobile</h3>
+            <p>Ảnh chụp màn hình thực tế đối chiếu trích dẫn trang PDF, biểu đồ lỗi/điều tiết AI Studio và ứng dụng di động Expo.</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="04-trien-khai-aws-ec2-va-san-pham/hinh-5.7-admin-ai-studio-telemetry.png" target="_blank">Hình 5.7 AI Studio</a>
+            <a class="btn" href="04-trien-khai-aws-ec2-va-san-pham/hinh-5.9-mobile-app-expo.png" target="_blank">Hình 5.9 Mobile App</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="group" data-cat="turnitin">
+    <div class="section-head">
+      <h2>05 · Kiểm tra Liêm chính Học thuật (Turnitin 3%)</h2>
+      <span>Thư mục: <code>05-liem-chinh-hoc-thuat-turnitin/</code></span>
+    </div>
+    <div class="grid">
+      <article class="card" data-cat="turnitin" data-tags="turnitin 3% 4% receipt liem chinh dao van">
+        <div class="card-body">
+          <div>
+            <span class="badge">SLIDE 18 · TURNITIN 3%</span>
+            <h3>Biên nhận kỹ thuật số &amp; Báo cáo Turnitin Nhóm 18</h3>
+            <p>Xác nhận chỉ số tương đồng tổng thể <strong>3%</strong> (Academic Integrity &amp; Production Verification).</p>
+          </div>
+          <div class="links">
+            <a class="btn primary" href="05-liem-chinh-hoc-thuat-turnitin/turnitin-receipt-nhom-18.pdf" target="_blank">Digital Receipt (Nhóm 18)</a>
+            <a class="btn" href="05-liem-chinh-hoc-thuat-turnitin/bao-cao-turnitin-3-phan-tram.pdf" target="_blank">Báo cáo Turnitin đầy đủ (PDF)</a>
+            <a class="btn" href="05-liem-chinh-hoc-thuat-turnitin/turnitin-receipt-ban-cap-nhat.pdf" target="_blank">Receipt bản cập nhật</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+  <button id="lightbox-close" type="button">Đóng (ESC)</button>
+  <img id="lightbox-img" src="" alt="">
+  <div id="lightbox-cap"></div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const groups = document.querySelectorAll('.group');
+  const cards = document.querySelectorAll('.card');
+  const searchInput = document.getElementById('searchInput');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCap = document.getElementById('lightbox-cap');
+  let activeCat = 'all';
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    groups.forEach((grp) => {
+      const cat = grp.dataset.cat;
+      const catMatch = activeCat === 'all' || cat === activeCat;
+      let visibleInGroup = 0;
+      grp.querySelectorAll('.card').forEach((card) => {
+        const haystack = (card.textContent + ' ' + (card.dataset.tags || '')).toLowerCase();
+        const show = catMatch && (!q || haystack.includes(q));
+        card.classList.toggle('hidden', !show);
+        if (show) visibleInGroup += 1;
+      });
+      grp.classList.toggle('hidden', !catMatch || visibleInGroup === 0);
+    });
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  searchInput.addEventListener('input', applyFilters);
+
+  document.querySelectorAll('.thumb-wrap').forEach((box) => {
+    box.addEventListener('click', () => {
+      lightboxImg.src = box.dataset.zoom;
+      lightboxImg.alt = box.dataset.title || '';
+      lightboxCap.textContent = box.dataset.title || '';
+      lightbox.classList.add('open');
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+</script>
+</body>
+</html>
+
